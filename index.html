@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cyborg Collective</title>
 <meta name="description" content="A window the person opens, not a feed that is taken: live brain-sensing shared on the person's own terms, and the record of a year of wearable EEG experiments.">
-<link rel="stylesheet" href="style.css?v=1795074944">
+<link rel="stylesheet" href="style.css?v=1795816827">
 <noscript><style>.needs-js { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -134,6 +134,18 @@
     <div class="bars" id="months"></div>
     <div class="bars-x" id="months-x"></div>
   </div>
+
+  <h3 class="needs-js" id="shared">Shared live sessions</h3>
+  <p class="sub needs-js">Every live share the person allowed to be logged: when, how long, at which tier, what they were doing, every mood they stated while the window was open, and the summary numbers the page showed. Never the signal. Each person can remove theirs from their phone.</p>
+  <div class="table-scroll needs-js">
+  <table class="sessions shares">
+    <thead><tr><th>when</th><th>who</th><th>doing</th><th>length</th><th>tier</th><th>moods stated</th><th>estimate (usable)</th><th>pulse</th><th>ended</th></tr></thead>
+    <tbody id="share-rows"></tbody>
+  </table>
+  </div>
+  <p class="status more needs-js" id="share-note">loading…</p>
+
+  <h3 class="needs-js" id="sessions">Every session</h3>
   <div class="filters needs-js">
     <label>Project <select id="f-project"><option value="">all</option></select></label>
     <label>Month <select id="f-month"><option value="">all</option></select></label>
@@ -157,16 +169,6 @@
   </table>
   </div>
   <p class="status more needs-js" id="checkin-note">loading…</p>
-
-  <h3 class="needs-js">Shared live sessions</h3>
-  <p class="sub needs-js">Every live share the person allowed to be logged: when, how long, at which tier, what they were doing, every mood they stated while the window was open, and the summary numbers the page showed. Never the signal. Each person can remove theirs from their phone.</p>
-  <div class="table-scroll needs-js">
-  <table class="sessions shares">
-    <thead><tr><th>when</th><th>who</th><th>doing</th><th>length</th><th>tier</th><th>moods stated</th><th>estimate (usable)</th><th>pulse</th><th>ended</th></tr></thead>
-    <tbody id="share-rows"></tbody>
-  </table>
-  </div>
-  <p class="status more needs-js" id="share-note">loading…</p>
 
   <h3 class="needs-js">Camera recordings</h3>
   <p class="sub needs-js">What the cameras recorded, as ROS 2 bags (MCAP): one bag per hour per camera, JPEG frames on a <code>sensor_msgs/msg/CompressedImage</code> topic stamped in wall-clock time, with rosbag2's <code>metadata.yaml</code> beside each. The files stay on the computer the cameras hang off; they are listed and download from there while its gateway is on.</p>
@@ -195,9 +197,9 @@
     <li>The chains: under the brain-wave panel, while the music plays, are the two chains the band runs on, drawn for the bar that is sounding from that bar and the numbers it was generated from: the chord walk (which step of which progression, and the generator's own reason for it) and the signal chain (what sets the concentration C, which devices C opens, which voices sound). Nothing in the drawing is decided by the drawing; <a href="music/listen.html?relay=1">the desk</a> shows the same chains with every rule beside them.</li>
   </ul>
 </footer>
-<script src="video-rtc.js?v=1795074944"></script>
-<script src="splat-view.js?v=1795074944"></script>
-<script src="app.js?v=1795074944"></script>
+<script src="video-rtc.js?v=1795816827"></script>
+<script src="splat-view.js?v=1795816827"></script>
+<script src="app.js?v=1795816827"></script>
 <script>
 // The head. Three layers, each standing where the one above it is missing:
 //   1. the still picture, always there, a link to the head's own page, with the electrodes' names written over it
@@ -290,7 +292,7 @@
 </script>
 <script type="module">
 // Asked for at run time, so that a band that is missing or broken says so on the page and takes nothing else down with it.
-import("./music/player.js?v=1795074944")
+import("./music/player.js?v=1795816827")
   .then(({ mountPlayer }) => mountPlayer({ button: document.getElementById("listen"), status: document.getElementById("listen-status"),
               mark: document.getElementById("mark-6ense"), note: document.getElementById("listen-note"),
               panel: document.getElementById("swim"), caption: document.getElementById("swim-caption"),
