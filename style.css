@@ -320,3 +320,50 @@ table.numbers td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
 #trust .door.wide img.figure { width: 100%; max-width: 100%; height: auto; margin: 0; border-radius: 8px; }
 #trust .door.wide table.numbers { font-size: 12.5px; }
 @media (max-width: 900px) { #trust .doors, #trust .door.wide { grid-template-columns: minmax(0, 1fr); } }
+/* people: a page for each person who put their name to their data. Measured on one side, generated on the other,
+   and a line between them (people/, written by build_people.py). */
+.person-page main > header.top { padding-top: 22px; }
+.person-page header.top .tag { max-width: 90ch; }
+.crumbs { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+.crumbs a { color: inherit; }
+.agreed { font-size: 13.5px; margin: 12px 0 6px; padding: 10px 12px; border-left: 3px solid var(--good); background: var(--card); border-radius: 0 8px 8px 0; max-width: 100ch; }
+.split { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 28px; margin-top: 8px; }
+.split > .half { margin: 14px 0; min-width: 0; }
+.split > .half.generated { border-left: 2px dashed var(--line); padding-left: 28px; }
+@media (max-width: 900px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .split > .half.generated { border-left: 0; padding-left: 0; border-top: 2px dashed var(--line); padding-top: 16px; }
+}
+.half > h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.person-page .tier { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); white-space: nowrap; }
+.person-page .tier-measured { color: var(--accent); } .person-page .tier-estimated { color: var(--ok); } .person-page .tier-generated { color: var(--accent2); }
+.model-off b { display: block; font-size: 16px; }
+.model-off span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+.person-head { margin: 6px 0 12px; }
+.no-scan { display: block; width: 100%; max-width: 220px; height: auto; color: var(--noclaim); }
+.signature { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; }
+@media (max-width: 700px) { .signature { grid-template-columns: minmax(0, 1fr); } }
+.signature svg { display: block; width: 100%; height: auto; font: 11px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.sig-ch { font-size: 13px; font-weight: 700; fill: var(--ink); }
+.sig-n, .sig-tick { font-size: 10.5px; fill: var(--muted); }
+.sig-band, .sig-val { font-size: 11.5px; fill: var(--ink); }
+.sig-grid { stroke: var(--line); stroke-width: 1; }
+.sig-ref { fill: var(--noclaim); opacity: 0.4; }
+.sig-med { stroke: var(--ink); stroke-width: 1.5; opacity: 0.6; }
+.sig-dot { stroke: var(--card); stroke-width: 1.5; }
+table.compare small { color: var(--muted); font-weight: 400; }
+table.compare td:first-child { min-width: 22ch; }
+table.compare td:nth-child(4) { min-width: 24ch; color: var(--muted); }
+table.person-shares td.n, table.lab td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.person-shares td:first-child { white-space: nowrap; }
+.previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }
+.previews figure { margin: 0; }
+.previews .preview { width: 100%; }
+.previews figcaption { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.bars.hours { height: 70px; }
+#limits ul { padding-left: 18px; max-width: 100ch; color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+.person-page footer p { margin: 0; }
+/* a person as a door, on the home page and on the list: a small picture beside the name */
+.door.person { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 2px 14px; align-content: center; }
+.door.person img, .door.person svg { grid-row: 1 / span 3; align-self: center; width: 96px; height: 96px; max-width: none; margin: 0; border-radius: 10px; background: transparent; }
+.door.person b, .door.person span { grid-column: 2; }

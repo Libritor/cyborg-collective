@@ -824,9 +824,23 @@
   // ---------------- shared live sessions (listed under the record) ----------------
   // Shares the person allowed to be logged: from the relay (same origin or
   // configured), else from data/shares.json exported at deploy time.
+  // who has a page of their own: people/index.json says which logged share belongs to whom, so a name typed by
+  // somebody else never becomes a link to that person's page
+  let peopleByShare = null;
+  async function loadPeople() {
+    if (peopleByShare) return peopleByShare;
+    peopleByShare = {};
+    try {
+      const r = await fetch("people/index.json", { cache: "no-store" });
+      if (r.ok) for (const p of ((await r.json()).people || [])) for (const id of (p.share_ids || [])) peopleByShare[id] = p;
+    } catch {}
+    return peopleByShare;
+  }
+
   async function loadShares() {
     const rows = $("share-rows"), note = $("share-note");
     if (!rows) return;
+    const people = await loadPeople();
     let list = null, source = "";
     const relay = relayUrl() || DEFAULT_RELAY;
     const bases = [];
@@ -856,7 +870,15 @@
       const cells = [
         when, s.name || s.pseudonym || "", s.activity || "", fmtLen(s.duration_s || 0), tierLabel(s.tier),
       ];
-      for (const v of cells) { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); }
+      cells.forEach((v, i) => {
+        const td = document.createElement("td"), person = i === 1 && people[s.id];
+        if (person) {
+          const a = document.createElement("a");
+          a.href = `people/${person.slug}/`; a.textContent = v; a.title = `${person.name}: everything under this name`;
+          td.appendChild(a);
+        } else td.textContent = v;
+        tr.appendChild(td);
+      });
       // moods stated during the share, as coloured chips with the time
       const tdm = document.createElement("td");
       for (const h of (s.mood_history || []).slice(-8)) {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cyborg Collective</title>
 <meta name="description" content="A window the person opens, not a feed that is taken: live brain-sensing shared on the person's own terms, and the record of a year of wearable EEG experiments.">
-<link rel="stylesheet" href="style.css?v=1795816827">
+<link rel="stylesheet" href="style.css?v=1795832250">
 <noscript><style>.needs-js { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -23,7 +23,7 @@
   </div>
 </header>
 <nav>
-  <a href="#live">Live</a><a href="#record">The record</a><a href="#trust">Trust</a><button id="listen" class="nav-btn needs-js" aria-pressed="false" disabled title="The band plays by default: the brainwaves of the people sharing live; when nobody is, a piece generated from the record. This button stops it for this visit">♪ listen</button><span id="listen-status" class="nav-note needs-js">loading the band</span><a href="music/listen.html?relay=1" title="Mar(G)off: the full instrument, with the desk and the keys">The desk</a><a href="mood.html" title="How the room is feeling, counted anonymously from the phones that chose to be counted">Room mood</a><a href="space/" title="Rooms rebuilt from a headset's pictures, to walk through in 3-D, each with the film of its depth maps">Rooms in 3-D</a><a href="scans/" title="Things and places scanned with a headset, as Gaussian splats to turn round or look round, with the solids made from them for a 3-D printer">Scans in 3-D</a>
+  <a href="#live">Live</a><a href="#people">People</a><a href="#record">The record</a><a href="#trust">Trust</a><button id="listen" class="nav-btn needs-js" aria-pressed="false" disabled title="The band plays by default: the brainwaves of the people sharing live; when nobody is, a piece generated from the record. This button stops it for this visit">♪ listen</button><span id="listen-status" class="nav-note needs-js">loading the band</span><a href="music/listen.html?relay=1" title="Mar(G)off: the full instrument, with the desk and the keys">The desk</a><a href="mood.html" title="How the room is feeling, counted anonymously from the phones that chose to be counted">Room mood</a><a href="space/" title="Rooms rebuilt from a headset's pictures, to walk through in 3-D, each with the film of its depth maps">Rooms in 3-D</a><a href="scans/" title="Things and places scanned with a headset, as Gaussian splats to turn round or look round, with the solids made from them for a 3-D printer">Scans in 3-D</a>
 </nav>
 <aside id="listen-note" class="listen-note" aria-live="polite" hidden></aside>
 <div class="band-col needs-js">
@@ -34,7 +34,7 @@
 </div>
 </div>
 <main>
-<noscript><p class="noscript-note">JavaScript is off in this browser, so the parts of this page that are live are left out: who is sharing now, the band, and the record's filters. What lasts is here without it: what this page is, above; how it is honest, at the foot; <a href="record.html">the record as a plain page</a>; <a href="space/">the rooms</a>, whose films play without scripts too; and <a href="scans/">the scans</a>, listed with their pictures.</p></noscript>
+<noscript><p class="noscript-note">JavaScript is off in this browser, so the parts of this page that are live are left out: who is sharing now, the band, and the record's filters. What lasts is here without it: what this page is, above; how it is honest, at the foot; <a href="record.html">the record as a plain page</a>; <a href="people/">the people who put their names to their data</a>; <a href="space/">the rooms</a>, whose films play without scripts too; and <a href="scans/">the scans</a>, listed with their pictures.</p></noscript>
 
 <section id="live">
   <h2>Live now</h2>
@@ -50,6 +50,15 @@
   <div class="grid needs-js" id="grid"></div>
   <div class="empty needs-js" id="empty">Nobody is sharing right now. The record below is always here.</div>
   <p class="status more">The relay keeps nothing of the signal unless the person left “keep this share” on in the app; then what they streamed, at the tier they chose, is kept and listed under The record below with its summary (when, how long, activity, moods stated, contact, bands, pulse), and they can remove it from their phone. A name, an activity and a mood on a card are what that person typed; the mood is their own rating on the affect grid, never read from the signal. This page listens to the Collective's relay (<code>cyborg-collective-relay.onrender.com</code>); to point it at another, add <code>?relay=wss://host/live</code> to the address once; it is remembered in this browser only.</p>
+</section>
+
+<section id="people">
+  <h2>People</h2>
+  <p class="sub">Everyone in the record is a pseudonym, except the people who put their names to what the Collective holds on them. Each has a page with two sides and a line between them: what was measured from the person, set against the rest of the record; and a model of the person, an AI that answers only from what they have published. The model cannot read the measurements, and nothing it says is counted as data.</p>
+  <div class="doors people">
+    <a class="card door person" href="people/steve-mann/"><img src="head/still.png" width="96" height="96" alt=""><b>Steve Mann</b><span>His head from a CT scan, the live shares and lab files under his name, and where his numbers sit in the record.</span></a>
+    <a class="card door person" href="people/alexander-vicol/"><svg class="no-scan" viewBox="0 0 120 120" role="img" aria-label="The outline of a head: no scan yet"><path d="M60 14c-22 0-37 16-37 38 0 9 2 15 5 21 3 7 4 12 4 19v14h44v-12h8c6 0 9-3 9-9v-12l8-3c2-1 3-3 2-5l-9-17c-1-20-14-34-34-34z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"/></svg><b>Alexander Vicol</b><span>The live shares and lab files under the name, and where the numbers sit in the record. No head scan yet.</span></a>
+  </div>
 </section>
 
 <section id="scans">
@@ -191,15 +200,16 @@
     <li>Cameras: shown only while the computer they hang off runs its gateway; the picture goes from that computer to your browser and never through the relay, which carries only the camera's name and address. Recordings are ROS 2 bags that stay on that computer; the Collective keeps none of the video.</li>
     <li>Splats: a headset's card can show what its depth sensing sees as coloured blobs in 3-D. They are laid down straight from depth and the camera's colour, one for each 2 cm of surface; nothing is trained, so this is not an optimised Gaussian-splat scene. Unlike a camera's picture they do pass through the relay on their way to you. The relay keeps none of them; the recording (a ROS 2 bag and a splat file) stays on the computer the headset hangs off.</li>
     <li>Scans: each one says whether a headset saw it or whether it is a test of the method, drawn on a computer from a shape that is known so that the result can be measured. What is published of a scan was computed from its pictures (the splat, the solid, renders, print files); the camera pictures themselves are not here. The live Gaussians on <a href="scans/live.html">the live page</a> are placed from depth, not trained. A scan from a phone is a splat trained afterwards from the phone's pictures on a computer, never on the phone or the relay; a head scan shows a face, and is here because the person it belongs to sent it.</li>
+    <li>People: a named page exists only for someone who agreed to it, and says what the agreement covers. A live share is on a person's page because that name was typed on the phone that sent it and the keeper of this site accepted it; a lab file because its own name carried the person's first name. The comparison on each page is with the rest of this record, which is one lab's recordings and not a sample of people. A pulse is printed under a name only where the optical reading was steady. The model of the person is kept apart from the measurements: it cannot read them, and nothing it says is counted as data.</li>
     <li>Trust: the two cards under Trust keep the same rule as the rest of the page. The benchmark numbers are copied from the preprint linked there (its Tables 2 and 3) and the figure was drawn from the same results; the tier table says, for each kind of number on this page, what was checked and what was not; the third card's numbers come from a pre-registered run whose design, every cell and the language model's own claims and reasons are published beside it, and whose raw recordings are not.</li>
     <li>The relay keeps a stream only when the person switched “keep this share” on; it then holds what was streamed, lists the session under The record, and removes all of it when the person asks from their phone. Published check-ins work the same way. Raw recordings stay with the person who made them.</li>
     <li>The band's waves: the dots in the brain-wave panel at the top of the page are samples, not decoration, drawn in microvolts against seconds. With nobody live, and while the band is silent, they are one minute of one electrode of the session the day's piece is made from, published exactly as the recording stores it by the person who recorded it (<a href="music/eeg/index.json"><code>music/eeg/</code></a> lists every session this is done for; nothing else of any recording is here). With a live sharer who opened their headband to the music and sends the raw trace, they are that trace as it arrives. Where there are only band powers, the waves show those, and the note under the menu says which of the three you are looking at.</li>
     <li>The chains: under the brain-wave panel, while the music plays, are the two chains the band runs on, drawn for the bar that is sounding from that bar and the numbers it was generated from: the chord walk (which step of which progression, and the generator's own reason for it) and the signal chain (what sets the concentration C, which devices C opens, which voices sound). Nothing in the drawing is decided by the drawing; <a href="music/listen.html?relay=1">the desk</a> shows the same chains with every rule beside them.</li>
   </ul>
 </footer>
-<script src="video-rtc.js?v=1795816827"></script>
-<script src="splat-view.js?v=1795816827"></script>
-<script src="app.js?v=1795816827"></script>
+<script src="video-rtc.js?v=1795832250"></script>
+<script src="splat-view.js?v=1795832250"></script>
+<script src="app.js?v=1795832250"></script>
 <script>
 // The head. Three layers, each standing where the one above it is missing:
 //   1. the still picture, always there, a link to the head's own page, with the electrodes' names written over it
@@ -292,7 +302,7 @@
 </script>
 <script type="module">
 // Asked for at run time, so that a band that is missing or broken says so on the page and takes nothing else down with it.
-import("./music/player.js?v=1795816827")
+import("./music/player.js?v=1795832250")
   .then(({ mountPlayer }) => mountPlayer({ button: document.getElementById("listen"), status: document.getElementById("listen-status"),
               mark: document.getElementById("mark-6ense"), note: document.getElementById("listen-note"),
               panel: document.getElementById("swim"), caption: document.getElementById("swim-caption"),

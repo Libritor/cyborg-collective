@@ -176,6 +176,32 @@ def file_checks():
     else:
         print("  (PyMuPDF not importable: the receipt card's numbers were not read against the preprint)")
 
+    # people: a page only for someone in the list; a share is on a page only if the list gives it to that person;
+    # nobody else's typed name is on anyone's page; each page is written whole, with one script on top of it
+    pidx = json.loads(read("people/index.json"))["people"]
+    slugs = [p["slug"] for p in pidx]
+    check(len(slugs) >= 1 and all(os.path.exists(os.path.join(ROOT, "people", s, "index.html")) for s in slugs), "people: everyone in people/index.json has a page", slugs)
+    stray = [d for d in os.listdir(os.path.join(ROOT, "people")) if os.path.isdir(os.path.join(ROOT, "people", d)) and d not in slugs]
+    check(not stray, "people: there is no page for anyone who is not in the list", stray)
+    claimed = [i for p in pidx for i in p["share_ids"]]
+    check(len(claimed) == len(set(claimed)), "people: no share is listed under two people")
+    logged = json.loads(read("data/shares.json")).get("shares", [])
+    theirs = {s.get("name") for s in logged if s.get("id") in set(claimed)}
+    others = {s.get("name") for s in logged if s.get("name") and s.get("id") not in set(claimed)} - theirs
+    for p in pidx:
+        text = read("people/%s/index.html" % p["slug"])
+        on_page = set(re.findall(r'<tr data-id="(\d+-[0-9a-f]+)"', text))
+        check(on_page == set(p["share_ids"]), "people/%s: the shares on the page are the ones the list gives that person" % p["slug"], (len(on_page), len(p["share_ids"])))
+        check('class="agreed"' in text and p["name"] in text, "people/%s: the page says what the person agreed to" % p["slug"])
+        tags = re.findall(r"<script\b[^>]*>", text)
+        check(tags == ['<script src="../../people.js">'], "people/%s: one script, on top of a page written without it" % p["slug"], tags)
+        check('href="people/%s/"' % p["slug"] in home, "home: links to the page of %s" % p["name"])
+        gone = [n for n in re.findall(r'src="(previews/[^"]+)"', text) if not os.path.exists(os.path.join(ROOT, "people", p["slug"], n))]
+        check(not gone, "people/%s: every picture the page shows is in the repository" % p["slug"], gone[:3])
+        leaks = [n for n in others if re.search(r"\b%s\b" % re.escape(n), text)]
+        check(not leaks, "people/%s: a name somebody else typed is not on the page" % p["slug"], leaks)
+        check("bpm" not in text or "not steady" in text or "steady" in text, "people/%s: a pulse is printed with its rule beside it" % p["slug"])
+
 
 # ------------------------------------------------------------------ the pages in a browser, layers taken away
 ROWS = "() => document.querySelectorAll('#rows tr.row').length"
@@ -443,7 +469,7 @@ def browser_checks(url, serve):
         pg.context.close()
 
         print("7. a phone: nothing slides sideways")
-        for path in ("", "record.html", "space/", "head/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/"):
+        for path in ("", "record.html", "space/", "head/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
             pg, _ = page(width=390, height=844)
             pg.goto(url + path, wait_until="load")
             if path == "":
@@ -452,6 +478,43 @@ def browser_checks(url, serve):
             over = pg.evaluate(SIDEWAYS)
             check(over <= 0, "phone, %s: the page is as wide as the screen" % (path or "home"), "%d px too wide" % over)
             pg.context.close()
+
+        print("8. people: each page stands with scripts off; with them on the head turns and names link")
+        pidx = json.loads(read("people/index.json"))["people"]
+        for person in pidx:
+            path = "people/%s/" % person["slug"]
+            pg, _ = page(js=False)
+            pg.goto(url + path, wait_until="load")
+            check(pg.inner_text("h1").strip() == person["name"] and pg.locator(".agreed").is_visible(), "%s, scripts off: the name and what was agreed" % path)
+            check(pg.locator("table.compare tbody tr").count() >= 10 and pg.locator(".signature svg").count() == 4, "%s, scripts off: the signature and the comparison are on the page" % path)
+            check(pg.locator("table.person-shares tbody tr").count() == len(person["share_ids"]), "%s, scripts off: every share the list gives is a row" % path)
+            check(pg.locator(".head-slider:visible").count() == 0, "%s, scripts off: no slider that would do nothing" % path)
+            check("measured" in pg.inner_text("#person h2") and "generated" in pg.inner_text("#model h2"), "%s: measured and generated are labelled apart" % path)
+            pg.context.close()
+        pg, errors = page()
+        pg.goto(url + "people/", wait_until="load")
+        check(pg.locator("a.door.person").count() == len(pidx) and not errors, "people/: a door for each person", errors[:2])
+        pg.context.close()
+        for person in [q for q in pidx if "data-live=" in read("people/%s/index.html" % q["slug"])][:1]:
+            pg, errors = page()
+            pg.goto(url + "people/%s/" % person["slug"], wait_until="load")
+            try:
+                pg.wait_for_selector(".person-head.turning", timeout=30000)
+                turning = True
+            except Exception:
+                turning = False
+            check(turning and pg.locator(".head-slider:visible").count() == 1 and not errors, "people/%s: the head arrives, turns, and its slider shows" % person["slug"], errors[:2])
+            pg.context.close()
+        # names in the share log: with the relay away the page reads the snapshot the people pages were written from
+        pg, errors = page(block=(RELAY,))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_function("() => document.querySelectorAll('#share-rows tr').length > 0", timeout=60000)
+        links = pg.evaluate("() => [...document.querySelectorAll('#share-rows td a')].map(a => a.getAttribute('href'))")
+        logged = {s.get("id") for s in json.loads(read("data/shares.json")).get("shares", [])}
+        want = sum(1 for q in pidx for i in q["share_ids"] if i in logged)
+        check(set(links) <= {"people/%s/" % q["slug"] for q in pidx} and len(links) == want, "home: a name in the share log links to a person's page only for the shares the list gives them", (len(links), want))
+        check(pg.locator('nav a[href="#people"]').count() == 1 and pg.locator("#people a.door.person").count() == len(pidx), "home: the menu and the People section name each of them")
+        pg.context.close()
         b.close()
 
 
