@@ -60,4 +60,146 @@
     if (slider) slider.addEventListener("input", send);
     if (document.readyState === "complete") setTimeout(start, 600); else addEventListener("load", function () { setTimeout(start, 600); });
   }
+
+  // 3. The model of the person. The relay says whether it is switched on for this person; until it is, the page
+  //    keeps its plain card saying it is not. Every answer arrives already checked by the relay (persona.py):
+  //    each sentence is quoted or grounded and carries its source, or it was left out. Nothing here decides that;
+  //    this only draws it. While a person's model is under review, only a page opened with the keeper's key
+  //    (people/<slug>/#review=<key>) is answered; the key stays in this tab and goes nowhere but the relay.
+  var model = document.getElementById("model"), slug = document.body.dataset.slug;
+  if (!model || !slug || !window.fetch) return;
+  var RELAY = "https://cyborg-collective-relay.onrender.com";
+  var name = model.dataset.name || "this person", short = model.dataset.short || name;
+  var key = null;
+  try {
+    var m = /[#&]review=([^&]+)/.exec(location.hash);
+    if (m) { sessionStorage.setItem("collective.review_key", decodeURIComponent(m[1])); history.replaceState(null, "", location.pathname + location.search); }
+    key = sessionStorage.getItem("collective.review_key");
+  } catch (e) { key = null; }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function link(src) {
+    var label = (src.title || "a passage") + (src.year ? " (" + src.year + ")" : "") + (src.loc ? ", " + src.loc : "");
+    if (src.url && /^https?:\/\//.test(src.url)) {
+      var a = el("a", null, label);
+      a.href = src.url; a.rel = "noopener"; a.target = "_blank";
+      return a;
+    }
+    return el("span", null, label);
+  }
+  function getJson(url, options) {
+    return fetch(url, options).then(function (r) { return r.ok || r.status === 404 || r.status === 400 ? r.json() : Promise.reject(new Error("HTTP " + r.status)); });
+  }
+  function findBase() {            // a relay serving this page answers on the page's own address; otherwise the Collective's relay
+    return getJson("../../persona", { cache: "no-store" }).then(function (j) { return j && j.people ? { base: "../..", list: j } : Promise.reject(); })
+      .catch(function () { return getJson(RELAY + "/persona", { cache: "no-store" }).then(function (j) { return { base: RELAY, list: j }; }); });
+  }
+
+  findBase().then(function (found) {
+    var me = (found.list.people || []).filter(function (p) { return p.slug === slug; })[0];
+    if (!me || !me.ready || !(me.model === "on" || (me.model === "review" && key))) return;      // the plain card stays
+    var base = found.base, earlier = [], headers = { "content-type": "application/json" };
+    if (key) headers["x-publisher-key"] = key;
+    var off = model.querySelector(".model-off");
+    var box = el("div", "ask-box");
+    box.appendChild(el("p", "model-label", "a model of " + name + ", reading " + short + "’s published words" + (me.model === "review" ? " · under review: only this tab is answered" : "")));
+    var form = el("form", "ask"), input = el("input"), button = el("button", null, "Ask");
+    input.type = "text"; input.maxLength = 400; input.required = true;
+    input.placeholder = "Ask what " + short + " has written about";
+    input.setAttribute("aria-label", "A question for the model of " + name);
+    button.type = "submit";
+    form.appendChild(input); form.appendChild(button);
+    box.appendChild(form);
+    box.appendChild(el("p", "status", "It answers only from " + me.passages + " passages of " + me.sources + " things " + short + " published. Each sentence says whether it is "
+      + "quoted or grounded and names its source; a sentence with no source is left out. It cannot see the measured side of this page, and questions are not kept."));
+    var read = el("details", "read"), list = el("ul");
+    read.appendChild(el("summary", null, "What it has read"));
+    read.appendChild(list);
+    box.appendChild(read);
+    getJson(base + "/persona/" + slug + "/sources").then(function (j) {
+      (j.sources || []).forEach(function (s) {
+        var li = el("li");
+        li.appendChild(link(s));
+        if (s.by && s.by !== "own") li.appendChild(el("span", "status", " · " + s.by));
+        list.appendChild(li);
+      });
+    }).catch(function () {});
+    var answers = el("div", "answers");
+    answers.setAttribute("aria-live", "polite");
+    box.appendChild(answers);
+    if (off) off.hidden = true;
+    model.appendChild(box);
+
+    function sounded(into) {
+      var p = el("p", "sounded", "How much did that sound like " + short + "? ");
+      [["1", "not at all"], ["2", ""], ["3", ""], ["4", ""], ["5", "exactly"]].forEach(function (pair) {
+        var b = el("button", null, pair[0] + (pair[1] ? " · " + pair[1] : ""));
+        b.type = "button";
+        b.addEventListener("click", function () {
+          fetch(base + "/persona/" + slug + "/sounded", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ score: Number(pair[0]) }) })
+            .then(function () { return getJson(base + "/persona/" + slug + "/sounded"); })
+            .then(function (j) {
+              p.textContent = j.counts ? "Counted. So far " + j.n + " visitors: " + [1, 2, 3, 4, 5].map(function (k) { return k + " × " + j.counts[k]; }).join(", ") + ". A count of impressions, not a study."
+                : "Counted. The counts are shown once three visitors have answered.";
+            }).catch(function () { p.textContent = "That could not be counted."; });
+        });
+        p.appendChild(b);
+      });
+      into.appendChild(p);
+    }
+
+    function draw(question, r) {
+      var art = el("article", "answer");
+      art.appendChild(el("p", "asked", question));
+      if (r.tier === "answered") {
+        (r.sentences || []).forEach(function (s) {
+          var p = el("p", "said");
+          p.appendChild(el("span", "tier tier-" + s.tier, s.tier));
+          p.appendChild(document.createTextNode(" " + s.text + " "));
+          var from = el("span", "from");
+          (s.sources || []).slice(0, 3).forEach(function (src, i) { if (i) from.appendChild(document.createTextNode("; ")); from.appendChild(link(src)); });
+          p.appendChild(from);
+          var rest = el("details", "rests");
+          rest.appendChild(el("summary", null, "the words it rests on"));
+          (s.sources || []).forEach(function (src) { rest.appendChild(el("blockquote", null, src.words || "")); });
+          p.appendChild(rest);
+          art.appendChild(p);
+        });
+        var notes = [];
+        if (r.left_out) notes.push(r.left_out + " sentence" + (r.left_out === 1 ? "" : "s") + " with no source left out");
+        if (r.misquoted) notes.push(r.misquoted + " left out for putting in quotation marks words that are in no passage");
+        if (r.cut_short) notes.push("the answer was cut short");
+        if (notes.length) art.appendChild(el("p", "status", notes.join("; ") + "."));
+        sounded(art);
+      } else {
+        var p = el("p", "said " + r.tier);
+        if (r.tier === "refused") p.appendChild(el("span", "tier tier-refused", "refused"));
+        p.appendChild(document.createTextNode(" " + (r.say || "No answer.")));
+        art.appendChild(p);
+        if (r.tier === "refused" && r.near && r.near.length) {
+          var near = el("p", "status", "The nearest things it has read: ");
+          r.near.forEach(function (n, i) { if (i) near.appendChild(document.createTextNode("; ")); near.appendChild(link(n)); });
+          art.appendChild(near);
+        }
+      }
+      answers.insertBefore(art, answers.firstChild);
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var question = input.value.trim();
+      if (question.length < 3 || button.disabled) return;
+      button.disabled = true; button.textContent = "reading…";
+      fetch(base + "/persona/" + slug + "/ask", { method: "POST", headers: headers, body: JSON.stringify({ question: question, earlier: earlier.slice(-2) }) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) { draw(question, r); if (r.tier === "answered" || r.tier === "refused") { earlier.push(question); input.value = ""; } })
+        .catch(function () { draw(question, { tier: "error", say: "The model could not be reached just now." }); })
+        .then(function () { button.disabled = false; button.textContent = "Ask"; });
+    });
+  }).catch(function () {});
 })();

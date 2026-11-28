@@ -367,3 +367,24 @@ table.person-shares td:first-child { white-space: nowrap; }
 .door.person { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 2px 14px; align-content: center; }
 .door.person img, .door.person svg { grid-row: 1 / span 3; align-self: center; width: 96px; height: 96px; max-width: none; margin: 0; border-radius: 10px; background: transparent; }
 .door.person b, .door.person span { grid-column: 2; }
+/* the model of a person: a question box and its answers, drawn only when the relay says the model is switched on */
+.ask-box { margin-top: 10px; }
+.model-label { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--accent2); }
+form.ask { display: flex; gap: 8px; }
+form.ask input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+form.ask button, .sounded button { font: inherit; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
+form.ask button:hover, .sounded button:hover { border-color: var(--accent2); }
+form.ask button[disabled] { opacity: 0.6; cursor: default; }
+.ask-box > .status { margin: 8px 0; }
+details.read { font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
+details.read ul { margin: 6px 0 0; padding-left: 18px; }
+.answer { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
+.answer .asked { margin: 0 0 8px; font-weight: 600; }
+.answer .said { margin: 0 0 8px; line-height: 1.55; }
+.answer .said .from { color: var(--muted); font-size: 12.5px; }
+.answer .said.refused, .answer .said.off, .answer .said.budget, .answer .said.wait, .answer .said.error, .answer .said.disclosure { color: var(--muted); }
+.person-page .tier-quoted { color: var(--good); } .person-page .tier-grounded { color: var(--accent); } .person-page .tier-refused { color: var(--bad); }
+details.rests { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+details.rests blockquote { margin: 4px 0 0; padding: 4px 10px; border-left: 2px solid var(--line); }
+.sounded { margin: 8px 0 0; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sounded button { padding: 3px 9px; font-size: 12.5px; }
