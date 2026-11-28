@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A photograph raised into relief · Cyborg Collective</title>
+<meta name="description" content="A person's photograph, shown with their agreement, raised into relief: the colours are the photograph's own, the depth is a model's estimate from that one picture. It turns part of the way, because nothing exists behind what the camera saw.">
+<style>
+  :root { color-scheme: light dark; --ink: #1a1a19; --muted: #6a6f76; --bg: #f6f3ec; --panel: rgba(255,255,255,0.9); --line: rgba(0,0,0,0.14); }
+  @media (prefers-color-scheme: dark) { :root { --ink: #f0efec; --muted: #b7b4ab; --bg: #15171a; --panel: rgba(24,26,30,0.9); --line: rgba(255,255,255,0.16); } }
+  html, body { margin: 0; height: 100%; background: #07080a; color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #view { position: fixed; top: 0; right: 0; bottom: 0; left: 0; touch-action: none; cursor: grab; }
+  #view.held { cursor: grabbing; }
+  #view canvas { display: block; }
+  #side { position: fixed; left: 16px; top: 16px; bottom: 16px; width: min(400px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
+  #side > * { pointer-events: auto; background: var(--panel); border-radius: 12px; backdrop-filter: blur(6px); }
+  #panel { padding: 14px 16px 10px; overflow: auto; min-height: 0; flex: 0 1 auto; }
+  #panel h1 { font-size: 18px; margin: 0 0 6px; }
+  #panel p { margin: 6px 0; }
+  .muted { color: var(--muted); font-size: 13px; }
+  a { color: inherit; }
+  details > summary { cursor: pointer; font-weight: 600; margin: 2px 0 4px; }
+  #tools { padding: 10px 14px 12px; margin-top: auto; flex: 0 0 auto; }
+  #tools label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  #tools input[type=range] { flex: 1; min-width: 0; accent-color: var(--ink); }
+  #tools .row { margin-top: 8px; }
+  #tools input[type=checkbox] { accent-color: var(--ink); }
+  #say { margin: 8px 0 0; font-size: 13px; }
+  .site { position: fixed; left: 0; top: 0; font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); background: var(--panel); padding: 2px 5px; border-radius: 6px;
+          transform: translate(-50%, -160%); pointer-events: none; white-space: nowrap; }
+  #plain { max-width: 62ch; margin: 28px auto; padding: 0 16px; color: #f0efec; }
+  @media (min-width: 900px) { #view { left: 432px; } }
+  /* ?embed=1, in a frame on a person's page: only the picture, grabbed to turn; a finger moving up or down the
+     screen still scrolls the page the frame is on, so the picture never traps a visitor on a phone */
+  html.embed, body.embed { background: transparent; }
+  body.embed #side, body.embed .site { display: none; }
+  body.embed #view { left: 0; touch-action: pan-y; }
+</style>
+<noscript><style>#view, #side, .site { display: none; }</style></noscript>
+</head>
+<body>
+<noscript><div id="plain">
+  <h1>A photograph raised into relief</h1>
+  <p>This page turns a person's photograph in three dimensions and needs JavaScript to draw it. Without it, the photograph itself is on the person's own page: <a href="../people/">everyone with a page</a>.</p>
+  <p>Part of <a href="../">6ense.com</a> · <a href="../record.html">the record as a plain page</a></p>
+</div></noscript>
+<div id="view"></div>
+<div id="side">
+  <div id="panel">
+    <h1 id="title">A photograph raised into relief</h1>
+    <details id="about" open>
+      <summary id="whose">One photograph, and a model's guess at its depth</summary>
+      <p><b>Measured:</b> the colours. They are the photograph's own, and from straight in front this is the photograph, point for point.</p>
+      <p><b>Estimated:</b> the depth. One picture holds none. A depth model guessed which parts are nearer, and a face model's proportions set the scale. Pull the slider to <i>flat</i> and the guess is gone: what is left is the photograph.</p>
+      <p><b>Not here:</b> anything the camera did not see. There is no back of the head, so the picture turns only part of the way, and behind the sitter the backdrop is left dark where they stood.</p>
+      <p class="muted" id="how"></p>
+      <p class="muted">Shown with the person's agreement. <a id="person-link" href="../people/">Their page</a> · <a href="../">6ense.com</a> · <a href="../people/">everyone with a page</a></p>
+    </details>
+  </div>
+  <div id="tools">
+    <label>flat <input type="range" id="relief" min="0" max="1000" value="1000" aria-label="How much of the estimated depth is applied: from the flat photograph to the full relief"> relief</label>
+    <label class="row"><input type="checkbox" id="dots"> draw it as dots</label>
+    <p id="say" aria-live="polite">loading the photograph…</p>
+  </div>
+</div>
+<script>
+// In a frame on a person's page (?embed=1): if anything here fails (no 3-D in this browser, a file that did not
+// arrive), the page is told, and keeps its photograph.
+if (/[?&]embed\b/.test(location.search) && parent !== window) {
+  addEventListener("error", function () { try { parent.postMessage({ head: "failed" }, location.origin); } catch (e) { /* no parent to tell */ } }, true);
+}
+</script>
+<script type="importmap">
+{ "imports": { "three": "../space/vendor/three/three.module.min.js", "three/addons/": "../space/vendor/three/addons/" } }
+</script>
+<script type="module">
+import * as THREE from "three";
+
+const params = new URLSearchParams(location.search);
+const WHO = (params.get("who") || "").toLowerCase();
+const EMBED = params.has("embed");
+const STILL = params.has("still");               // no sway, no easing: for a test or a picture
+const view = document.getElementById("view"), say = document.getElementById("say");
+if (EMBED) { document.body.classList.add("embed"); document.documentElement.classList.add("embed"); }
+const toParent = (what) => { if (EMBED && parent !== window) { try { parent.postMessage({ head: what }, location.origin); } catch { /* no parent to tell */ } } };
+const calm = STILL || matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fail = (why) => { say.textContent = why; toParent("failed"); window.__avatar = { ready: false, failed: why }; };
+
+const YAW = 0.50, PITCH = 0.20;                  // how far it turns, radians: past this there is nothing to show
+const state = { yaw: 0, pitch: 0, toYaw: 0, toPitch: 0, relief: 1, toRelief: 1, dots: params.has("dots"), speak: 0, toSpeak: 0, held: false, touched: 0 };
+if (params.has("cut")) state.relief = state.toRelief = Math.min(1, Math.max(0, Number(params.get("cut")) || 0));
+
+function image(src) {
+  return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("could not load " + src)); im.src = src; });
+}
+
+async function main() {
+  if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(WHO)) return fail("No person named: this page is opened from a person's page.");
+  const base = "../people/" + WHO + "/avatar/";
+  let meta, photo, depthIm, backIm, maskIm;
+  try {
+    const r = await fetch(base + "avatar.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error("no picture for this person");
+    meta = await r.json();
+    [photo, depthIm, backIm, maskIm] = await Promise.all([image(base + "photo.jpg"), image(base + "depth.png"), image(base + meta.back.file), image(base + meta.back.mask)]);
+  } catch (e) { return fail("There is no relief for this person here."); }
+
+  // the height of every point, read back from the picture it was packed into (red*256+green; blue = how much of
+  // the person is there). A picture drawn to a canvas comes back byte for byte only if it has no transparency,
+  // which is why the three are packed into colours.
+  const g = meta.grid, cv = document.createElement("canvas");
+  cv.width = cv.height = g;
+  const cx = cv.getContext("2d", { willReadFrequently: true });
+  cx.drawImage(depthIm, 0, 0, g, g);
+  const px = cx.getImageData(0, 0, g, g).data;
+  const lo = meta.height.low, span = meta.height.high - meta.height.low;
+  const small = Math.min(innerWidth, innerHeight) < 500 || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+  const step = small && !STILL ? 2 : 1, n = Math.floor(g / step);
+  const uv = new Float32Array(n * n * 2), hh = new Float32Array(n * n), aa = new Float32Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const p = ((j * step) * g + i * step) * 4, k = j * n + i;
+    uv[2 * k] = (i * step + 0.5) / g;
+    uv[2 * k + 1] = 1 - (j * step + 0.5) / g;
+    hh[k] = lo + (px[p] * 256 + px[p + 1]) / 65535 * span;
+    aa[k] = px[p + 2] / 255;
+  }
+  // a square of the grid becomes two triangles only where the person is and the surface does not jump: at a jump
+  // (an ear against the hair behind it) a stretched sheet would be a made-up surface
+  const JUMP = 0.045, idx = [];
+  for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+    const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
+    if (Math.min(aa[a], aa[b], aa[c], aa[d]) < 0.06) continue;
+    if (Math.max(hh[a], hh[b], hh[c], hh[d]) - Math.min(hh[a], hh[b], hh[c], hh[d]) > JUMP) continue;
+    idx.push(a, c, b, b, c, d);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * n * 3), 3));      // placed by the shader
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  geo.setAttribute("aH", new THREE.BufferAttribute(hh, 1));
+  geo.setAttribute("aA", new THREE.BufferAttribute(aa, 1));
+  geo.setIndex(idx);
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 2);
+  // dots: every few points of the same grid, so they read as dots and not as a surface
+  const every = Math.max(2, Math.round(n / 150)), pick = [];
+  for (let j = 0; j < n; j += every) for (let i = (j / every) % 2 ? Math.floor(every / 2) : 0; i < n; i += every) { const k = j * n + i; if (aa[k] > 0.3) pick.push(k); }
+  const dgeo = new THREE.BufferGeometry();
+  const duv = new Float32Array(pick.length * 2), dh = new Float32Array(pick.length), da = new Float32Array(pick.length), dr = new Float32Array(pick.length);
+  pick.forEach((k, m) => { duv[2 * m] = uv[2 * k]; duv[2 * m + 1] = uv[2 * k + 1]; dh[m] = hh[k]; da[m] = aa[k]; dr[m] = Math.abs((Math.sin(k * 12.9898) * 43758.5453) % 1); });
+  dgeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pick.length * 3), 3));
+  dgeo.setAttribute("uv", new THREE.BufferAttribute(duv, 2));
+  dgeo.setAttribute("aH", new THREE.BufferAttribute(dh, 1));
+  dgeo.setAttribute("aA", new THREE.BufferAttribute(da, 1));
+  dgeo.setAttribute("aR", new THREE.BufferAttribute(dr, 1));
+  dgeo.boundingSphere = geo.boundingSphere;
+
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: STILL }); }
+  catch (e) { return fail("This browser cannot draw in three dimensions; the photograph is on the person's page."); }
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x07080a, EMBED ? 0 : 1);
+  view.appendChild(renderer.domElement);
+  const D = meta.camera && meta.camera.distance ? meta.camera.distance : 3;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+  const tex = (im) => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t; };
+  const tPhoto = tex(photo), tBack = tex(backIm), tMask = new THREE.Texture(maskIm);
+  tMask.colorSpace = THREE.NoColorSpace; tMask.needsUpdate = true;
+  const uni = { uPhoto: { value: tPhoto }, uRelief: { value: state.relief }, uD: { value: D }, uSpeak: { value: 0 }, uTime: { value: 0 }, uSize: { value: 3 } };
+  // a point of the frame at (u, v) with height h stands at depth h*relief, and is moved sideways just enough that
+  // from the camera's own place it is seen exactly where the photograph has it
+  const PLACE = `
+    uniform float uRelief, uD, uSpeak, uTime;
+    attribute float aH, aA;
+    varying vec2 vUv; varying float vA;
+    vec3 place(float extra) {
+      float z = (aH + extra) * uRelief;
+      vec2 xy = (uv - 0.5) * (uD - z) / uD;
+      return vec3(xy, z);
+    }`;
+  const surface = new THREE.Mesh(geo, new THREE.ShaderMaterial({
+    uniforms: uni, transparent: true, side: THREE.DoubleSide,
+    vertexShader: PLACE + `void main() { vUv = uv; vA = aA; gl_Position = projectionMatrix * modelViewMatrix * vec4(place(0.0), 1.0); }`,
+    fragmentShader: `uniform sampler2D uPhoto; varying vec2 vUv; varying float vA;
+      void main() { if (vA < 0.04) discard; vec4 c = texture2D(uPhoto, vUv); gl_FragColor = vec4(c.rgb, smoothstep(0.04, 0.9, vA));
+        #include <colorspace_fragment>
+      }`,
+  }));
+  const dotsMesh = new THREE.Points(dgeo, new THREE.ShaderMaterial({
+    uniforms: uni, transparent: true, depthWrite: false,
+    vertexShader: PLACE + `attribute float aR; uniform float uSize;
+      void main() { vUv = uv; vA = aA;
+        // while the model speaks the dots ride a wave going down the face; at rest they are still
+        float wave = sin(uv.y * 38.0 - uTime * 5.0 + aR * 1.5) * 0.012 * uSpeak;
+        vec4 mv = modelViewMatrix * vec4(place(wave), 1.0);
+        gl_Position = projectionMatrix * mv; gl_PointSize = uSize * (0.75 + 0.5 * aR) * (1.0 + 0.6 * uSpeak * max(0.0, wave) / 0.012); }`,
+    fragmentShader: `uniform sampler2D uPhoto; varying vec2 vUv; varying float vA;
+      void main() { vec2 q = gl_PointCoord - 0.5; float r = dot(q, q); if (r > 0.25) discard;
+        vec4 c = texture2D(uPhoto, vUv); float lum = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+        gl_FragColor = vec4(mix(c.rgb, vec3(lum), 0.15) * 1.25 + 0.04, vA * smoothstep(0.25, 0.1, r));
+        #include <colorspace_fragment>
+      }`,
+  }));
+  // the backdrop: the whole photograph on a sheet behind the sitter, sized so that from the front it lies exactly
+  // where the photograph has it
+  const ZB = 0.9, b = meta.back, grow = (D + ZB) / D;
+  const bw = b.px[0] / b.frame[2] * grow, bh = b.px[1] / b.frame[2] * grow;
+  // where the sitter stood, the sheet goes dark once the relief is turned: from the front the relief lies exactly
+  // over that place and the photograph is whole; turned, a second copy of the sitter would show beside the first
+  const dk = (b.dark || [8, 8, 10]).map((v) => Math.pow(v / 255, 2.2));
+  const backUni = { uBack: { value: tBack }, uMask: { value: tMask }, uHide: { value: 0 }, uDim: { value: 0 }, uDark: { value: new THREE.Vector3(dk[0], dk[1], dk[2]) } };
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.ShaderMaterial({
+    uniforms: backUni,
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D uBack, uMask; uniform float uHide, uDim; uniform vec3 uDark; varying vec2 vUv;
+      void main() { vec3 c = texture2D(uBack, vUv).rgb; float m = texture2D(uMask, vUv).r;
+        c = mix(c, uDark, m * uHide); c = mix(c, vec3(0.0015), uDim);
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  }));
+  back.position.set((b.px[0] / 2 - (b.frame[0] + b.frame[2] / 2)) / b.frame[2] * grow, -(b.px[1] / 2 - (b.frame[1] + b.frame[2] / 2)) / b.frame[2] * grow, -ZB);
+  scene.add(back, surface, dotsMesh);
+
+  // the four places a Muse headband's electrodes rest (shown where the person's page has numbers from them)
+  const marks = [], labels = [];
+  const markUni = { uMark: { value: 10 } };
+  if (params.has("sites") && meta.sites) {
+    for (const [name, p] of Object.entries(meta.sites)) {
+      // a white disc with a dark rim, always facing the reader
+      const mg = new THREE.BufferGeometry();
+      mg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(3), 3));
+      mg.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 2);
+      const m = new THREE.Points(mg, new THREE.ShaderMaterial({
+        uniforms: markUni, transparent: true, depthWrite: false,
+        vertexShader: `uniform float uMark; void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = uMark; }`,
+        fragmentShader: `void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
+          vec3 c = r < 0.62 ? vec3(1.0) : vec3(0.02, 0.02, 0.03); gl_FragColor = vec4(c, r < 0.62 ? 1.0 : 0.85 * smoothstep(1.0, 0.86, r)); }`,
+      }));
+      m.renderOrder = 5;
+      m.userData = { u: p[0], v: p[1], h: p[2], name };
+      scene.add(m); marks.push(m);
+      if (!EMBED) { const l = document.createElement("div"); l.className = "site"; l.textContent = name; document.body.appendChild(l); labels.push(l); }
+    }
+  }
+  const placeMark = (m) => {
+    const z = (m.userData.h + 0.006) * uni.uRelief.value;
+    m.position.set((m.userData.u - 0.5) * (D - z) / D, (0.5 - m.userData.v) * (D - z) / D, z);
+  };
+
+  const pivot = new THREE.Vector3(0, 0, -0.10);    // it turns about a point a little behind the face, as a head does
+  function size() {
+    const w = view.clientWidth || 1, h = view.clientHeight || 1;
+    renderer.setSize(w, h, false);
+    renderer.domElement.style.width = w + "px"; renderer.domElement.style.height = h + "px";
+    camera.aspect = w / h;
+    // the frame fills the shorter side of the window; a wider window shows more of the photograph round it
+    const half = Math.atan(0.5 / D);
+    camera.fov = THREE.MathUtils.radToDeg(2 * (w >= h ? half : Math.atan(Math.tan(half) * h / w)));
+    camera.updateProjectionMatrix();
+    uni.uSize.value = Math.max(1.6, Math.min(w, h) * renderer.getPixelRatio() / 150 * 1.05);
+    markUni.uMark.value = Math.max(7, Math.min(w, h) * renderer.getPixelRatio() / 34);
+    dirty = true;
+  }
+  let dirty = true, drawn = 0, last = performance.now(), t0 = last;
+  function shade() {
+    // behind the dots the backdrop is turned down, so the dots are what is seen; and the sitter's place in it goes
+    // dark as the view leaves the front (or as dots are drawn, which do not cover it)
+    const turned = Math.hypot(state.yaw, state.pitch);
+    backUni.uHide.value = state.dots ? 1 : Math.min(1, Math.max(0, (turned - 0.015) / 0.10));
+    backUni.uDim.value = state.dots ? 0.72 : 0;
+  }
+  function pose() {
+    const r = D - pivot.z;                           // the camera swings round the pivot, always looking at it
+    camera.position.set(pivot.x + r * Math.sin(state.yaw) * Math.cos(state.pitch), pivot.y + r * Math.sin(state.pitch), pivot.z + r * Math.cos(state.yaw) * Math.cos(state.pitch));
+    camera.up.set(0, 1, 0);
+    camera.lookAt(pivot);
+  }
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const idle = !calm && !state.held && now - state.touched > 4000;
+    if (idle) { const t = (now - t0) / 1000; state.toYaw = 0.30 * Math.sin(t * 0.45); state.toPitch = 0.05 * Math.sin(t * 0.31 + 1.0); }
+    const ease = STILL ? 1 : 1 - Math.exp(-dt * 7);
+    for (const [k, to] of [["yaw", "toYaw"], ["pitch", "toPitch"], ["relief", "toRelief"], ["speak", "toSpeak"]]) {
+      const d = state[to] - state[k];
+      if (Math.abs(d) > 1e-4) { state[k] += d * ease; dirty = true; } else if (d !== 0) { state[k] = state[to]; dirty = true; }
+    }
+    if (state.speak > 0.001 || idle) dirty = true;
+    if (dirty) {
+      uni.uRelief.value = state.relief; uni.uSpeak.value = state.speak; uni.uTime.value = (now - t0) / 1000;
+      surface.visible = !state.dots; dotsMesh.visible = state.dots;
+      shade();
+      pose();
+      marks.forEach(placeMark);
+      renderer.render(scene, camera);
+      labels.forEach((l, i) => { const v = marks[i].position.clone().project(camera), r = renderer.domElement.getBoundingClientRect(); l.style.left = (r.left + (v.x + 1) / 2 * r.width) + "px"; l.style.top = (r.top + (1 - v.y) / 2 * r.height) + "px"; });
+      dirty = false; drawn++;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // turning: grab and drag; let go and it eases back to the sway
+  let grab = null, moved = 0;
+  view.addEventListener("pointerdown", (e) => { grab = { x: e.clientX, y: e.clientY, yaw: state.toYaw, pitch: state.toPitch }; moved = 0; state.held = true; view.classList.add("held"); try { view.setPointerCapture(e.pointerId); } catch { /* a pointer that cannot be captured still drags */ } });
+  view.addEventListener("pointermove", (e) => {
+    if (!grab) return;
+    const w = view.clientWidth || 1, dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+    moved = Math.max(moved, Math.abs(dx), Math.abs(dy));
+    state.toYaw = Math.max(-YAW, Math.min(YAW, grab.yaw - dx / w * 1.6));
+    if (!EMBED || e.pointerType === "mouse") state.toPitch = Math.max(-PITCH, Math.min(PITCH, grab.pitch + dy / w * 1.0));
+    state.touched = performance.now();
+  });
+  const drop = () => { if (!grab) return; const was = moved; grab = null; state.held = false; view.classList.remove("held"); state.touched = performance.now(); if (EMBED && was < 4) toParent("open"); };
+  view.addEventListener("pointerup", drop); view.addEventListener("pointercancel", drop);
+  addEventListener("resize", size);
+
+  const slider = document.getElementById("relief"), box = document.getElementById("dots");
+  slider.value = String(Math.round(state.relief * 1000)); box.checked = state.dots;
+  slider.addEventListener("input", () => { state.toRelief = Number(slider.value) / 1000; });
+  box.addEventListener("change", () => { state.dots = box.checked; dirty = true; });
+  // from the person's page: its slider (flat .. relief), and the model saying something (the dots move while it does)
+  addEventListener("message", (e) => {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.head === "cut" && typeof e.data.amount === "number") state.toRelief = Math.min(1, Math.max(0, e.data.amount));
+    if (e.data.avatar === "speak") state.toSpeak = e.data.on ? 1 : 0;
+    if (e.data.avatar === "dots") { state.dots = !!e.data.on; dirty = true; }
+  });
+
+  // the words, on the picture's own page
+  let name = null;
+  try { const j = await (await fetch("../people/index.json", { cache: "no-cache" })).json(); name = ((j.people || []).find((p) => p.slug === WHO) || {}).name || null; } catch { /* the page stands without the name */ }
+  if (name) { document.title = name + " · A photograph raised into relief · Cyborg Collective"; document.getElementById("title").textContent = name + ": a photograph raised into relief"; }
+  document.getElementById("person-link").href = "../people/" + WHO + "/";
+  const c = meta.checks || {}, cam = meta.camera || {};
+  document.getElementById("how").textContent = "How it was made: depth from " + (meta.models && meta.models.depth ? meta.models.depth.split("/").pop() : "a depth model") +
+    ", scaled to the face over " + (c.landmarks_used || "the") + " landmarks (they agree to r² " + (c.face_fit_r2 != null ? c.face_fit_r2 : "?") + "). The chest is flattened to " + Math.round((c.chest_kept || 0) * 100) +
+    " % of the model's own swing, because depth models read the lower part of a picture as nearer than it is." +
+    (cam.exposure_s && cam.exposure_s >= 2 ? " The photograph is a " + Math.round(cam.exposure_s) + "-second exposure: the lines of light were drawn in the air while the shutter stood open." : "");
+  say.textContent = "Drag to turn it. It stops where the photograph stops.";
+
+  size(); pose();
+  requestAnimationFrame(frame);
+  const read = () => { renderer.render(scene, camera); const gl = renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, buf = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf); return { w, h, buf }; };
+  window.__avatar = {
+    ready: true, who: WHO, embed: EMBED, state, meta, triangles: idx.length / 3, points: pick.length, grid: n,
+    get drawn() { return drawn; },
+    set(o) { for (const k of ["yaw", "pitch", "relief"]) if (typeof o[k] === "number") { state[k] = o[k]; state["to" + k[0].toUpperCase() + k.slice(1)] = o[k]; } if ("dots" in o) state.dots = !!o.dots; if ("speak" in o) state.speak = state.toSpeak = o.speak ? 1 : 0; state.touched = performance.now() + 1e9; dirty = true; uni.uRelief.value = state.relief; uni.uSpeak.value = state.speak; surface.visible = !state.dots; dotsMesh.visible = state.dots; shade(); pose(); marks.forEach(placeMark); },
+    // the drawing as numbers: a small copy of what is on the canvas (rows from the top), for the page's test
+    pixels(side) { const { w, h, buf } = read(); const s = side || 64, out = new Uint8Array(s * s * 3); for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { const sx = Math.min(w - 1, Math.floor((x + 0.5) / s * w)), sy = Math.min(h - 1, Math.floor((1 - (y + 0.5) / s) * h)), p = (sy * w + sx) * 4; out[(y * s + x) * 3] = buf[p]; out[(y * s + x) * 3 + 1] = buf[p + 1]; out[(y * s + x) * 3 + 2] = buf[p + 2]; } return Array.from(out); },
+    photo(side) { const s = side || 64, k = document.createElement("canvas"); k.width = k.height = s; const x = k.getContext("2d"); x.drawImage(photo, 0, 0, s, s); const d = x.getImageData(0, 0, s, s).data, out = []; for (let i = 0; i < s * s; i++) out.push(d[4 * i], d[4 * i + 1], d[4 * i + 2]); return out; },
+    where(name) { const m = marks.find((q) => q.userData.name === name); if (!m) return null; const v = m.position.clone().project(camera); return [(v.x + 1) / 2, (1 - v.y) / 2]; },
+  };
+  toParent("ready");
+}
+main().catch((e) => fail("The relief could not be drawn (" + (e && e.message ? e.message : e) + ")."));
+</script>
+</body>
+</html>

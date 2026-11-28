@@ -388,3 +388,18 @@ details.rests { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 details.rests blockquote { margin: 4px 0 0; padding: 4px 10px; border-left: 2px solid var(--line); }
 .sounded { margin: 8px 0 0; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .sounded button { padding: 3px 9px; font-size: 12.5px; }
+/* a photograph raised into relief (people/<slug>/avatar): the photograph stands in the square, and the relief lies
+   over it in a frame once it can be drawn. On the generated side, the same picture as dots is the model's face. */
+.relief-head .head-pic img, .relief-head .head-live { border-radius: 12px; }
+.relief-head .head-pic img { display: block; width: 100%; height: auto; }
+.relief-head .head-slider { margin-top: 6px; }
+.relief-head .tier { vertical-align: 1px; }
+.model-face { margin: 12px 0 4px; display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 4px 14px; align-items: center; }
+.model-face .face-stage { width: 132px; aspect-ratio: 1 / 1; position: relative; border-radius: 12px; overflow: hidden; background: #07080a; }
+.model-face iframe { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; }
+.model-face p { margin: 0; font-size: 13px; color: var(--muted); }
+.half.generated h3 { margin: 18px 0 2px; font-size: 15px; }
+.reading { margin: 8px 0 0; padding-left: 22px; font-size: 14px; }
+.reading li { margin: 0 0 7px; }
+.reading small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+ul.reading.listed { list-style: circle; }

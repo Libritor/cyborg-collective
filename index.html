@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cyborg Collective</title>
 <meta name="description" content="A window the person opens, not a feed that is taken: live brain-sensing shared on the person's own terms, and the record of a year of wearable EEG experiments.">
-<link rel="stylesheet" href="style.css?v=1795833172">
+<link rel="stylesheet" href="style.css?v=1795909665">
 <noscript><style>.needs-js { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -57,7 +57,7 @@
   <p class="sub">Everyone in the record is a pseudonym, except the people who put their names to what the Collective holds on them. Each has a page with two sides and a line between them: what was measured from the person, set against the rest of the record; and a model of the person, an AI that answers only from what they have published. The model cannot read the measurements, and nothing it says is counted as data.</p>
   <div class="doors people">
     <a class="card door person" href="people/steve-mann/"><img src="head/still.png" width="96" height="96" alt=""><b>Steve Mann</b><span>His head from a CT scan, the live shares and lab files under his name, and where his numbers sit in the record.</span></a>
-    <a class="card door person" href="people/alexander-vicol/"><svg class="no-scan" viewBox="0 0 120 120" role="img" aria-label="The outline of a head: no scan yet"><path d="M60 14c-22 0-37 16-37 38 0 9 2 15 5 21 3 7 4 12 4 19v14h44v-12h8c6 0 9-3 9-9v-12l8-3c2-1 3-3 2-5l-9-17c-1-20-14-34-34-34z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 5" stroke-linejoin="round"/></svg><b>Alexander Vicol</b><span>The live shares and lab files under the name, and where the numbers sit in the record. No head scan yet.</span></a>
+    <a class="card door person" href="people/alexander-vicol/"><img src="people/alexander-vicol/avatar/still.jpg" width="96" height="96" alt=""><b>Alexander Vicol</b><span>A photograph raised into relief, the live shares and lab files under the name, where the numbers sit in the record, and the papers the model reads.</span></a>
   </div>
 </section>
 
@@ -207,9 +207,9 @@
     <li>The chains: under the brain-wave panel, while the music plays, are the two chains the band runs on, drawn for the bar that is sounding from that bar and the numbers it was generated from: the chord walk (which step of which progression, and the generator's own reason for it) and the signal chain (what sets the concentration C, which devices C opens, which voices sound). Nothing in the drawing is decided by the drawing; <a href="music/listen.html?relay=1">the desk</a> shows the same chains with every rule beside them.</li>
   </ul>
 </footer>
-<script src="video-rtc.js?v=1795833172"></script>
-<script src="splat-view.js?v=1795833172"></script>
-<script src="app.js?v=1795833172"></script>
+<script src="video-rtc.js?v=1795909665"></script>
+<script src="splat-view.js?v=1795909665"></script>
+<script src="app.js?v=1795909665"></script>
 <script>
 // The head. Three layers, each standing where the one above it is missing:
 //   1. the still picture, always there, a link to the head's own page, with the electrodes' names written over it
@@ -302,7 +302,7 @@
 </script>
 <script type="module">
 // Asked for at run time, so that a band that is missing or broken says so on the page and takes nothing else down with it.
-import("./music/player.js?v=1795833172")
+import("./music/player.js?v=1795909665")
   .then(({ mountPlayer }) => mountPlayer({ button: document.getElementById("listen"), status: document.getElementById("listen-status"),
               mark: document.getElementById("mark-6ense"), note: document.getElementById("listen-note"),
               panel: document.getElementById("swim"), caption: document.getElementById("swim-caption"),

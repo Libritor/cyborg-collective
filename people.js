@@ -1,5 +1,6 @@
 // A person's page. The page is whole without this file: every number on it was written by build_people.py.
-// This adds two things on top: times in the reader's own clock, and the head as something that turns.
+// This adds two things on top: times in the reader's own clock, and the head as something that turns (a head from
+// a scan, or a photograph raised into relief: both come in a frame, and both answer the same few messages).
 (function () {
   "use strict";
 
@@ -59,6 +60,42 @@
     });
     if (slider) slider.addEventListener("input", send);
     if (document.readyState === "complete") setTimeout(start, 600); else addEventListener("load", function () { setTimeout(start, 600); });
+  }
+
+  // 2b. The model's face, where the person's picture is a relief: the same photograph drawn as dots, in a frame of
+  //     its own on the generated side. It is shown only once it has been drawn (nothing stands in for it), and the
+  //     dots ripple while the model is reading and for a moment after it has answered.
+  var face = document.querySelector(".model-face[data-live]"), faceFrame = null, faceLive = false, quiet = null;
+  function speak(on) {
+    if (!faceLive || !faceFrame || !faceFrame.contentWindow) return;
+    clearTimeout(quiet);
+    faceFrame.contentWindow.postMessage({ avatar: "speak", on: !!on }, location.origin);
+  }
+  if (face) {
+    var startFace = function () {
+      if (faceFrame) return;
+      var can = false;
+      try {
+        var probe = document.createElement("canvas"), gl = probe.getContext("webgl2") || probe.getContext("webgl");
+        can = !!gl && !(navigator.connection && navigator.connection.saveData);
+        var lose = gl && gl.getExtension("WEBGL_lose_context");
+        if (lose) lose.loseContext();
+      } catch (e) { can = false; }
+      if (!can) return;                       // no face: the words beside it are not shown either
+      faceFrame = document.createElement("iframe");
+      faceFrame.title = "The model's face: the photograph drawn as dots";
+      faceFrame.tabIndex = -1;
+      faceFrame.setAttribute("aria-hidden", "true");
+      faceFrame.setAttribute("scrolling", "no");
+      faceFrame.src = face.dataset.live;
+      face.querySelector(".face-stage").appendChild(faceFrame);
+    };
+    addEventListener("message", function (e) {
+      if (!faceFrame || e.origin !== location.origin || e.source !== faceFrame.contentWindow || !e.data) return;
+      if (e.data.head === "ready") { faceLive = true; face.hidden = false; }
+      else if (e.data.head === "failed") { faceLive = false; face.hidden = true; faceFrame.remove(); }
+    });
+    if (document.readyState === "complete") setTimeout(startFace, 900); else addEventListener("load", function () { setTimeout(startFace, 900); });
   }
 
   // 3. The model of the person. The relay says whether it is switched on for this person; until it is, the page
@@ -133,7 +170,9 @@
     answers.setAttribute("aria-live", "polite");
     box.appendChild(answers);
     if (off) off.hidden = true;
-    model.appendChild(box);
+    var rh = model.querySelector(".reading-h");
+    if (rh) rh.textContent = "What it answers from";       // the page was written while the model was off
+    model.insertBefore(box, model.querySelector(".model-face") || rh || null);
 
     function sounded(into) {
       var p = el("p", "sounded", "How much did that sound like " + short + "? ");
@@ -195,11 +234,12 @@
       var question = input.value.trim();
       if (question.length < 3 || button.disabled) return;
       button.disabled = true; button.textContent = "reading…";
+      speak(true);
       fetch(base + "/persona/" + slug + "/ask", { method: "POST", headers: headers, body: JSON.stringify({ question: question, earlier: earlier.slice(-2) }) })
         .then(function (r) { return r.json(); })
         .then(function (r) { draw(question, r); if (r.tier === "answered" || r.tier === "refused") { earlier.push(question); input.value = ""; } })
         .catch(function () { draw(question, { tier: "error", say: "The model could not be reached just now." }); })
-        .then(function () { button.disabled = false; button.textContent = "Ask"; });
+        .then(function () { button.disabled = false; button.textContent = "Ask"; quiet = setTimeout(function () { speak(false); }, 2500); });
     });
   }).catch(function () {});
 })();
