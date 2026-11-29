@@ -1,0 +1,141 @@
+{
+ "camera": {
+  "distance": 3.0,
+  "lens_mm_35": null,
+  "exposure_s": null
+ },
+ "what": "A photograph raised into relief. Colours: the photograph. Depth: a model's estimate from that one picture, scaled to a face mesh's proportions. Not a scan.",
+ "built": "2026-11-28",
+ "photo": {
+  "file": "SteveMannheadshot.jpg",
+  "px": [
+   1200,
+   1500
+  ],
+  "frame": [
+   0,
+   0,
+   1200
+  ]
+ },
+ "grid": 512,
+ "height": {
+  "unit": "frame widths",
+  "low": -0.20297,
+  "high": 0.11807,
+  "packed": "red*256+green, 0..65535 from low to high; blue = how much of the person is there"
+ },
+ "face": {
+  "height": 0.5023,
+  "eyes_apart": 0.2672,
+  "nose": [
+   0.4414,
+   0.6068,
+   0.1169
+  ],
+  "chin": [
+   0.4556,
+   0.8287,
+   0.0725
+  ],
+  "forehead": [
+   0.4645,
+   0.3265,
+   0.063
+  ],
+  "mouth": [
+   [
+    0.3753,
+    0.6533,
+    -0.0203
+   ],
+   [
+    0.5596,
+    0.6633,
+    0.03
+   ],
+   [
+    0.4525,
+    0.6617,
+    0.0247
+   ],
+   [
+    0.4552,
+    0.719,
+    0.0365
+   ]
+  ],
+  "eyes": [
+   [
+    0.3391,
+    0.4823,
+    -0.0001
+   ],
+   [
+    0.6063,
+    0.4808,
+    0.0394
+   ]
+  ]
+ },
+ "sites": {
+  "AF8": [
+   0.3441,
+   0.3719,
+   -0.0033
+  ],
+  "AF7": [
+   0.5937,
+   0.3712,
+   0.0729
+  ],
+  "TP10": [
+   0.3125,
+   0.5136,
+   0.0094
+  ],
+  "TP9": [
+   0.7106,
+   0.5188,
+   -0.0472
+  ]
+ },
+ "back": {
+  "file": "back.jpg",
+  "mask": "back_mask.png",
+  "dark": [
+   150,
+   151,
+   151
+  ],
+  "edge": [
+   176,
+   176,
+   176
+  ],
+  "px": [
+   1200,
+   1500
+  ],
+  "frame": [
+   0.0,
+   0.0,
+   1200.0
+  ]
+ },
+ "models": {
+  "depth": "depth-anything/Depth-Anything-V2-Small-hf",
+  "face": "MediaPipe face landmarker (478 points)",
+  "outline": "the depth map's near part; checked against MediaPipe's selfie segmenter"
+ },
+ "checks": {
+  "face_fit_r2": 0.472,
+  "face_fit_middle_miss": 0.0554,
+  "landmarks_used": 461,
+  "near_far_separation": 3.71,
+  "outline_agrees_with_segmenter": 0.973,
+  "person_share_of_frame": 0.45,
+  "nose_to_ear_over_face_height": 0.327,
+  "chest_kept": 0.35
+ }
+}

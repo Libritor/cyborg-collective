@@ -509,7 +509,10 @@ def browser_checks(url, serve):
                 turning = True
             except Exception:
                 turning = False
-            check(turning and pg.locator(".head-slider:visible").count() == 1 and not errors, "people/%s: the head arrives, turns, and its slider shows" % person["slug"], errors[:2])
+            # a page can hold two heads (one from a scan, and a photograph in relief): each that has arrived shows its own slider
+            arrived = pg.locator(".person-head.turning").count()
+            check(turning and arrived >= 1 and pg.locator(".person-head.turning .head-slider:visible").count() == arrived and not errors,
+                  "people/%s: the head arrives, turns, and its slider shows" % person["slug"], errors[:2])
             pg.context.close()
         # names in the share log: with the relay away the page reads the snapshot the people pages were written from
         pg, errors = page(block=(RELAY,))

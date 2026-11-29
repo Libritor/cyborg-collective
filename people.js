@@ -14,9 +14,11 @@
 
   // 2. The head. The still picture is a link to the head's own page and stays if nothing else can be had.
   //    Over it goes the head itself in a frame (head/?embed=1), which turns when dragged; the slider opens it.
-  var box = document.querySelector(".person-head"), stage = box && box.querySelector(".head-stage[data-live]");
-  if (stage) {
-    var pic = stage.querySelector(".head-pic"), slider = stage.querySelector("#head-cut"), label = stage.querySelector(".head-slider");
+  //    A page can hold two (a head from a scan, and a photograph in relief): each has its own frame and slider.
+  Array.prototype.forEach.call(document.querySelectorAll(".person-head"), function (box, order) {
+    var stage = box.querySelector(".head-stage[data-live]");
+    if (!stage) return;
+    var pic = stage.querySelector(".head-pic"), slider = stage.querySelector("input[type=range]"), label = stage.querySelector(".head-slider");
     var frame = null, live = false;
     var amount = function () { return slider ? Number(slider.value) / Number(slider.max) : 0.3; };
     var send = function () {
@@ -59,8 +61,9 @@
       }
     });
     if (slider) slider.addEventListener("input", send);
-    if (document.readyState === "complete") setTimeout(start, 600); else addEventListener("load", function () { setTimeout(start, 600); });
-  }
+    var wait = 600 + 500 * order;             // one after the other, so two heads do not ask for the machine at once
+    if (document.readyState === "complete") setTimeout(start, wait); else addEventListener("load", function () { setTimeout(start, wait); });
+  });
 
   // 2b. The model's face, where the person's picture is a relief: the same photograph drawn as dots, in a frame of
   //     its own on the generated side. It is shown only once it has been drawn (nothing stands in for it), and the

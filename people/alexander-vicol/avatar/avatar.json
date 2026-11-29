@@ -108,6 +108,11 @@
    7,
    23
   ],
+  "edge": [
+   43,
+   56,
+   79
+  ],
   "px": [
    1536,
    1024
@@ -125,6 +130,7 @@
  },
  "checks": {
   "face_fit_r2": 0.814,
+  "face_fit_middle_miss": 0.026,
   "landmarks_used": 461,
   "near_far_separation": 3.06,
   "outline_agrees_with_segmenter": 0.949,
