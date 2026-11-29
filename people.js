@@ -101,6 +101,16 @@
     if (document.readyState === "complete") setTimeout(startFace, 900); else addEventListener("load", function () { setTimeout(startFace, 900); });
   }
 
+  // 2c. The box that answers by quoting the person's papers (quotes.js): fetched only when the page has one, so a
+  //     page without papers loads nothing more. While it reads and for a moment after, the model's face ripples.
+  var qbox = document.querySelector(".quote-box[data-passages]");
+  if (qbox && window.fetch) {
+    var qs = document.createElement("script");
+    qs.src = "../../quotes.js";
+    qs.onload = function () { if (window.PersonQuotes && window.PersonQuotes.mount) window.PersonQuotes.mount(qbox, { speak: speak }); };
+    document.head.appendChild(qs);
+  }
+
   // 3. The model of the person. The relay says whether it is switched on for this person; until it is, the page
   //    keeps its plain card saying it is not. Every answer arrives already checked by the relay (persona.py):
   //    each sentence is quoted or grounded and carries its source, or it was left out. Nothing here decides that;

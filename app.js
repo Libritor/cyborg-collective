@@ -1118,3 +1118,46 @@
   }
   load();
 })();
+
+// The People section: each person's photograph turns in place once the section comes into sight and the machine can
+// draw it (the same frame a person's page uses: avatar/?who=<slug>&embed=1). Until then, and wherever 3-D cannot be
+// drawn, the photograph itself stands. A press on the picture that is not a drag opens the person's page.
+(function () {
+  "use strict";
+  var pics = Array.prototype.slice.call(document.querySelectorAll(".person-card .pc-pic[data-live]"));
+  if (!pics.length || !("IntersectionObserver" in window)) return;
+  var can = null;
+  function able() {
+    if (can !== null) return can;
+    try {
+      var probe = document.createElement("canvas"), gl = probe.getContext("webgl2") || probe.getContext("webgl");
+      can = !!gl && !(navigator.connection && navigator.connection.saveData);
+      var lose = gl && gl.getExtension("WEBGL_lose_context");
+      if (lose) lose.loseContext();
+    } catch (e) { can = false; }
+    return can;
+  }
+  function start(pic, order) {
+    if (pic.dataset.started || !able()) return;
+    pic.dataset.started = "1";
+    setTimeout(function () {
+      var frame = document.createElement("iframe");
+      frame.title = "The photograph in three dimensions: drag to turn it";
+      frame.tabIndex = -1;
+      frame.setAttribute("aria-hidden", "true");
+      frame.setAttribute("scrolling", "no");
+      frame.src = pic.dataset.live;
+      addEventListener("message", function (e) {
+        if (e.origin !== location.origin || e.source !== frame.contentWindow || !e.data) return;
+        if (e.data.head === "ready") pic.classList.add("turning");
+        else if (e.data.head === "failed") { pic.classList.remove("turning"); frame.remove(); }
+        else if (e.data.head === "open") { var a = pic.closest("a"); if (a) location.href = a.href; }
+      });
+      pic.appendChild(frame);
+    }, 300 * order);
+  }
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) { start(en.target, pics.indexOf(en.target)); seen.unobserve(en.target); } });
+  }, { rootMargin: "200px" });
+  pics.forEach(function (p) { seen.observe(p); });
+})();
