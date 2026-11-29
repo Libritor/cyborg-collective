@@ -407,7 +407,7 @@ ul.reading.listed { list-style: circle; }
 .quote-box { margin: 12px 0 6px; }
 .quote-box form.ask { display: flex; gap: 8px; }
 .quote-box form.ask input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
-.quote-box form.ask button, .quote-box .tries button, .quote-box .handoff button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--ink); font: inherit; cursor: pointer; }
+.quote-box form.ask button, .quote-box .tries button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--ink); font: inherit; cursor: pointer; }
 .quote-box .tries { margin: 8px 0 0; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .quote-box .tries button { padding: 3px 9px; font-size: 13px; border-radius: 999px; }
 .quote-box .answers { margin-top: 10px; }
@@ -418,9 +418,6 @@ ul.reading.listed { list-style: circle; }
 .quote-box .said.refused, .quote-box .said.disclosure, .quote-box .said.error { margin: 0 0 6px; font-size: 14.5px; }
 .quote-box .tier { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); white-space: nowrap; }
 .quote-box .tier-quoted { color: var(--accent); } .quote-box .tier-refused { color: var(--noclaim); }
-.quote-box .handoff { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.quote-box .handoff button { font-size: 13px; }
-.quote-box .handoff-text { width: 100%; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* the home page's People section: a card for each person, the picture turning in place, and the box under it */
 .doors.people { grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); align-items: start; }
 .person-card { display: block; padding: 14px; }
@@ -433,3 +430,15 @@ ul.reading.listed { list-style: circle; }
 .person-card .door.person b { font-size: 17px; }
 .person-card .door.person span { font-size: 13.5px; color: var(--muted); }
 .person-card .door.person b, .person-card .door.person > span:not(.pc-pic) { grid-column: 2; }
+/* the model's answer in the box (quotes.js): above the sentences from the papers, each sentence with its source */
+.quote-box .sends { margin: 8px 0 0; font-size: 12px; }
+.quote-box .model-answer { margin: 0 0 10px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
+.quote-box .model-answer .model-label { margin: 0 0 6px; }
+.quote-box .model-answer p.said { margin: 0 0 8px; font-size: 14.5px; }
+.quote-box .model-answer .status { margin: 0; font-size: 12px; }
+.quote-box .tier-grounded { color: var(--ok); }
+.quote-box .rests { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.quote-box .rests blockquote { margin: 4px 0 0; padding-left: 10px; border-left: 2px solid var(--line); }
+.quote-box .from-papers { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.model-on b { display: block; font-size: 16px; }
+.model-on span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 4px; }

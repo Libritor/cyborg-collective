@@ -4,7 +4,8 @@
 //
 // What has to hold: a sentence shown is in the passage it is said to come from, as the passage has it; a question the
 // passages do not carry is refused and nothing is made up; a question about what the box is gets the plain answer
-// that it is not the person; captions, references, thanks and the run-together labels of a diagram are never quoted.
+// that it is not the person; captions, references, thanks and the run-together labels of a diagram are never quoted;
+// and of what a model sends back, only a sentence whose words are in the passage it names is kept (check()).
 // With people/<slug>/passages.json beside this file (the published site), the same is checked on the real passages.
 import fs from "node:fs";
 import path from "node:path";
@@ -56,11 +57,28 @@ ok(Q.answer(ix, "hi").tier === "error" || Q.answer(ix, "hi").tier === "refused",
 ok(Q.answer(ix, "Ada").tier === "refused", "the person's own name alone finds nothing");
 ok(JSON.stringify(Q.answer(ix, "What is RiverLog?")) === JSON.stringify(Q.answer(ix, "What is RiverLog?")), "the same question gives the same answer");
 ok(Q.answer(ix, "x".repeat(5000)).tier === "refused", "a very long question is cut and refused, not an error");
-// the words handed to New Axiom AI: the question first, then the passages the quoted sentences stand in
+// what a model sends back is held to the passages it was given, here, whatever the service that wrote it says
 r = Q.answer(ix, "What is RiverLog?");
-const hand = Q.handoff(ix, r);
-ok(hand.startsWith("What is RiverLog?") && /Excerpt 1, from "RiverLog: A Recorder for River Sounds" \(2025\), p\. 3/.test(hand) && hand.includes("It logs the water level every minute"), "the hand-off carries the question and the passages, with where they stand");
-ok((hand.match(/\?/g) || []).length >= 3 && /NOT IN THE SOURCES/.test(hand), "the hand-off is shaped as a question and tells the reader to say when the excerpts do not answer");
+ok(Array.isArray(r.passages) && r.passages.length >= 1 && r.passages.length <= 5 && r.passages.every((p) => p.text && p.title && p.loc && p.url), "a quoted answer carries the passages a model may be handed (at most five), each with where it stands");
+ok(r.sentences.every((s) => r.passages.some((p) => flat(p.text).includes(flat(s.text)))), "and the passages of the quoted sentences are among them");
+const P = r.passages;
+const first = P[0].text.split(". ")[0];
+const sent = [
+  { text: "RiverLog is a recorder we built for a canoe.", n: 1, words: first },                                   // kept: grounded
+  { text: "It is \"a recorder for river sounds\".", n: 1, words: first },                                         // kept: quoted
+  { text: "It flies to the moon.", n: 1, words: "RiverLog flies to the moon every single night" },                // support not in the passage
+  { text: "It is \"the best recorder ever made\".", n: 1, words: first },                                          // quotation marks round words in no passage
+  { text: "It is a recorder.", n: 9, words: first },                                                             // a passage that was not sent
+  { text: "It is a recorder.", n: 1, words: "a canoe" },                                                         // support too short to be support
+  { text: "It is a recorder.", n: "1; drop table", words: first },                                               // not a number
+  { text: 12, n: 1, words: first }, null, "a string",                                                            // not sentences at all
+];
+const kept = Q.check(sent, P);
+ok(kept.length === 2 && kept[0].tier === "grounded" && kept[1].tier === "quoted", "of ten things sent back, the two the passages support are kept (" + kept.length + ")");
+ok(kept.every((k) => k.source.title === P[0].title && k.source.loc === P[0].loc && k.source.url === P[0].url), "a kept sentence takes its source from the passage on this page, not from what was sent back");
+ok(Q.check(null, P).length === 0 && Q.check(sent, []).length === 0 && Q.check([{ text: "x", n: 1, words: first }], null).length === 0, "nothing sent back, or no passages to hold it to: nothing kept");
+ok(Q.check(Array(9).fill(sent[0]), P).length === 5, "at most five sentences are ever shown");
+ok(Q.check([{ text: "Kept in a tin.", n: 1, words: "the  fi\u2060eld".replace("\u2060", "") + " notes" }], [{ text: "We keep the \ufb01eld notes in a tin.", title: "t", loc: "p. 1", url: "https://x" }]).length === 1, "the letters a PDF joins and extra spaces do not hide words that are there");
 // the small tools
 ok(Q.sentences("One thing. Dr. Who came. See Fig. 3 here. S. Mann wrote it.\n\nA new paragraph").length === 5, "sentences are not cut at Dr., Fig. or an initial, and never run across a paragraph");
 ok(Q.fold("ﬁeld ﬂow") === "field flow", "the letters a PDF joins are taken apart");

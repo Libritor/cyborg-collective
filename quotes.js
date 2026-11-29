@@ -1,18 +1,23 @@
-// A person's papers, asked a question, answered in their own sentences.
+// A person's papers, asked a question.
 //
-// This is the part of "the model of a person" that needs no model at all. A visitor types a question; the passages
-// of the person's papers that bear on it are found (BM25, the same search the relay uses); the sentences in them
-// that carry the question's words are picked; and those sentences are shown word for word, each with the paper and
-// page it stands on. Nothing is written by a program: a sentence here is either in the paper or it is not shown.
-// When no sentence carries the question, the answer is that the papers do not say.
+// A visitor types a question. The passages of the person's papers that bear on it are found (BM25, in the browser),
+// and the sentences in them that carry the question are shown word for word, each with the paper and page it stands
+// on: that part needs no model, and when no sentence carries the question the answer is that the papers do not say.
 //
-// The passages are people/<slug>/passages.json (open papers, CC BY 4.0; build_people.py writes the file). Nothing a
-// visitor types leaves the page: the search runs in the browser. The one way out is a button the visitor may press
-// to carry the question and the quoted passages to New Axiom AI (newaxiomai.com), which then answers in its own
-// words on its own site, under its own rules.
+// Where the person's model is switched on (the box carries data-model, written by build_people.py from the roster),
+// the question and those passages are also sent to one endpoint, which has a model write a short answer in the
+// person's voice from the passages and from nothing else. Each sentence of that answer names a passage and gives the
+// words in it that it rests on. The endpoint drops any sentence whose words are not there before it replies, and
+// this page checks every sentence again (check(), below) before showing it; what does not pass is left out and
+// counted. The sentences from the papers stay under the answer, so a reader can always see what it stands on. If the
+// endpoint is down, or has answered as much as it may that day, the page shows the papers' sentences and says so.
+//
+// The passages are people/<slug>/passages.json (open papers, CC BY 4.0; build_people.py writes the file). With no
+// model switched on, nothing a visitor types leaves the page. With one, the question and the passages found for it
+// go to that endpoint and nowhere else, and the page says so under the box.
 //
 // Used by the home page (a box per person in the People section) and by each person's page (people.js loads it).
-// The search itself (PersonQuotes.answer) has no page in it and is tested with node: test_quotes.js.
+// The search and the check have no page in them and are tested with node: test_quotes.mjs.
 (function (root) {
   "use strict";
 
@@ -152,7 +157,7 @@
     picks.sort(function (x, y) { return y.score - x.score; });
     var good = picks.filter(function (x) { return x.cover >= need || (x.cover >= 0.34 && x.n >= 2); });
     good.sort(function (x, y) { return y.score - x.score; });
-    var shown = [], seen = [];
+    var shown = [], seen = [], stood = [];
     for (var i = 0; i < good.length && shown.length < 3; i++) {
       var g = good[i], set = terms(g.text), dup = false;
       for (var j = 0; j < seen.length; j++) {
@@ -162,39 +167,47 @@
       if (dup) continue;
       if (shown.length && g.score < 0.62 * shown[0].score) break;        // far weaker than the first: leave it out
       seen.push(set);
+      if (stood.indexOf(g.p) < 0) stood.push(g.p);
       shown.push({ text: g.text, tier: "quoted", source: { id: g.p.id, title: g.p.title, year: g.p.year, by: g.p.by, loc: g.p.loc, url: g.p.url }, passage: fold(g.p.text) });
     }
     var near = [];
     top.forEach(function (hit) { if (near.length < 3 && !near.some(function (n) { return n.title === hit.d.p.title; })) near.push({ title: hit.d.p.title, year: hit.d.p.year, url: hit.d.p.url, loc: hit.d.p.loc }); });
     if (!shown.length) return { tier: "refused", say: refusal(short), near: near };
-    return { tier: "quoted", question: q, sentences: shown, near: near };
+    // the passages a model may be handed with the question: the ones the quoted sentences stand in, then the next best
+    top.forEach(function (hit) { if (stood.length < 5 && stood.indexOf(hit.d.p) < 0) stood.push(hit.d.p); });
+    var passages = stood.slice(0, 5).map(function (x) { return { id: x.id, title: x.title, year: x.year, by: x.by, loc: x.loc, url: x.url, text: x.text }; });
+    return { tier: "quoted", question: q, sentences: shown, near: near, passages: passages };
   }
   function refusal(short) { return short + "'s papers, as far as this page has read them, do not say. Nothing is guessed in " + short + "'s name."; }
 
-  // What a visitor may carry to New Axiom AI: the question first (so it is read as a question and not as a request to
-  // build something), then the passages the quoted sentences stand in, numbered, with where each was written.
-  function handoff(ix, result) {
-    var seen = [], lines = [];
-    result.sentences.forEach(function (s) { if (seen.indexOf(s.passage) < 0) seen.push(s.passage); });
-    lines.push(result.question + " What do the excerpts below say about that? Is there anything in them that answers it directly?");
-    lines.push("Answer concretely, in at most five plain sentences, using only the excerpts. After each sentence give the excerpt's number in square brackets and, in quotation marks, the exact words it rests on. If the excerpts do not answer, say only: NOT IN THE SOURCES.");
-    lines.push("");
-    seen.forEach(function (text, i) {
-      var s = result.sentences.filter(function (x) { return x.passage === text; })[0].source;
-      lines.push("Excerpt " + (i + 1) + ", from \"" + s.title + "\" (" + (s.year || "n.d.") + ")" + (s.loc ? ", " + s.loc : "") + (s.by && s.by !== "own" ? ", " + s.by : "") + ":");
-      lines.push(text);
-      lines.push("");
+  // What a model sent back, held to the passages it was given. A sentence is kept only if it names one of those
+  // passages and the words it gives as support are in that passage, and only if anything it puts in quotation marks
+  // is in a passage word for word. The endpoint checks the same before it replies; this is the page checking again,
+  // so that nothing is shown under a person's name on the endpoint's word alone.
+  function norm(t) { return fold(t).replace(/[\u2013\u2014]/g, "-").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase(); }
+  function check(sentences, passages) {
+    var texts = (passages || []).map(function (x) { return norm(x.text); }), all = texts.join(" "), kept = [];
+    (Array.isArray(sentences) ? sentences : []).forEach(function (st) {
+      if (!st || typeof st.text !== "string" || typeof st.words !== "string") return;
+      var n = Number(st.n), words = norm(st.words);
+      if (!(n >= 1 && n <= texts.length) || n !== Math.floor(n) || words.length < 12 || texts[n - 1].indexOf(words) < 0) return;
+      var quotes = fold(st.text).match(/"[^"]{3,}"/g) || [], bad = false;
+      quotes.forEach(function (q) { if (all.indexOf(norm(q.slice(1, -1)).replace(/^[ .,;:]+|[ .,;:]+$/g, "")) < 0) bad = true; });
+      if (bad) return;
+      var src = passages[n - 1];
+      kept.push({ text: st.text.replace(/\s+/g, " ").trim().slice(0, 600), tier: quotes.length ? "quoted" : "grounded", n: n,
+                  words: st.words.replace(/\s+/g, " ").trim().slice(0, 500),
+                  source: { id: src.id, title: src.title, year: src.year, by: src.by, loc: src.loc, url: src.url } });
     });
-    return lines.join("\n");
+    return kept.slice(0, 5);
   }
 
-  var api = { fold: fold, terms: terms, sentences: sentences, readable: readable, build: build, answer: answer, handoff: handoff };
+  var api = { fold: fold, terms: terms, sentences: sentences, readable: readable, build: build, answer: answer, check: check };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.PersonQuotes = api;
   if (typeof document === "undefined") return;       // node, loading this file as a module: the search is all it needs
 
   // ------------------------------------------------------------------ the box on a page
-  var NEWAXIOM = "https://newaxiomai.com/?guest=1";
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
   api.mount = function (box, hooks) {
@@ -202,13 +215,15 @@
     box.dataset.mounted = "1";
     hooks = hooks || {};
     var name = box.dataset.name || "this person", short = box.dataset.short || name, url = box.dataset.passages;
+    var model = /^https:\/\//.test(box.dataset.model || "") ? box.dataset.model : "";       // where the person's model answers, if it is on
     var index = null, loading = null;
     function load() {
       if (!loading) loading = fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
         .then(function (d) { d.name = name; d.short = short; index = build(d); return index; });
       return loading;
     }
-    box.appendChild(el("p", "model-label", "ask " + short + "’s papers · answered in their own sentences, word for word"));
+    box.appendChild(el("p", "model-label", model ? "a model of " + name + ", answering from " + short + "’s papers"
+                                                    : "ask " + short + "’s papers · answered in their own sentences, word for word"));
     var form = el("form", "ask"), input = el("input"), button = el("button", null, "Ask");
     input.type = "text"; input.maxLength = 400; input.required = true;
     input.placeholder = "Ask what " + short + " has written about";
@@ -228,6 +243,7 @@
       });
       box.appendChild(row);
     }
+    if (model) box.appendChild(el("p", "status sends", "A question is sent, with the passages of " + short + "’s papers found for it, to New Axiom AI, which writes the answer and keeps neither. Twenty answers a day for each visitor."));
     var answers = el("div", "answers");
     answers.setAttribute("aria-live", "polite");
     box.appendChild(answers);
@@ -238,35 +254,29 @@
       if (src.url && /^https:\/\//.test(src.url)) { var a = el("a", null, label); a.href = src.url; a.rel = "noopener"; a.target = "_blank"; return a; }
       return el("span", null, label);
     }
-    function draw(question, r) {
-      var art = el("article", "answer");
+    function byLine(src) { return src.by && src.by !== "own" ? el("span", "status", " · " + src.by) : null; }
+    function draw(question, r) {       // -> the place the model's answer will go, when one is asked for
+      var art = el("article", "answer"), slot = null;
       art.appendChild(el("p", "asked", question));
       if (r.tier === "quoted") {
+        if (model) {
+          slot = el("div", "model-answer");
+          slot.dataset.state = "waiting";
+          slot.appendChild(el("p", "status waiting", "the model is reading the passages…"));
+          art.appendChild(slot);
+          art.appendChild(el("p", "from-papers", "From the papers themselves, word for word:"));
+        }
         r.sentences.forEach(function (s) {
           var q = el("blockquote", "said quoted");
           q.appendChild(el("span", "tier tier-quoted", "quoted"));
           q.appendChild(document.createTextNode(" " + s.text + " "));
-          var from = el("span", "from");
+          var from = el("span", "from"), by = byLine(s.source);
           from.appendChild(link(s.source));
-          if (s.source.by && s.source.by !== "own") from.appendChild(el("span", "status", " · " + s.source.by));
+          if (by) from.appendChild(by);
           q.appendChild(from);
           art.appendChild(q);
         });
-        art.appendChild(el("p", "status", "Sentences from the papers, word for word as the PDFs give them. Nothing above was written by a model."));
-        var go = el("p", "handoff"), b = el("button", null, "Put these into one answer with New Axiom AI ↗");
-        b.type = "button";
-        b.addEventListener("click", function () {
-          var text = handoff(index, r), done = function (ok) {
-            note.textContent = (ok ? "The question and the passages are copied. " : "Copy the text below, then ") + "Paste " + (ok ? "them" : "it") + " into New Axiom AI, which has opened in another tab. What it writes there is its own wording, not " + short + "’s, and it keeps what is sent to it.";
-            if (!ok) { var ta = el("textarea", "handoff-text"); ta.readOnly = true; ta.rows = 6; ta.value = text; go.appendChild(ta); ta.select(); }
-          };
-          try { window.open(NEWAXIOM, "_blank", "noopener"); } catch (e) { /* a blocked window: the words still say where to go */ }
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
-          else done(false);
-        });
-        var note = el("span", "status");
-        go.appendChild(b); go.appendChild(note);
-        art.appendChild(go);
+        art.appendChild(el("p", "status", "Sentences from the papers, word for word as the PDFs give them." + (model ? " No model wrote these." : " Nothing above was written by a model.")));
       } else {
         var p = el("p", "said " + r.tier);
         if (r.tier === "refused") p.appendChild(el("span", "tier tier-refused", "not in the papers"));
@@ -281,14 +291,61 @@
       answers.insertBefore(art, answers.firstChild);
       while (answers.children.length > 4) answers.removeChild(answers.lastChild);      // the last four stay on the page
       box.dataset.answered = String((Number(box.dataset.answered) || 0) + 1);
+      return slot;
+    }
+    // The model's answer, put in its place above the papers' sentences: only what passes check(); otherwise words
+    // that say plainly why there is none. data-state says which, for the page's test.
+    function show(slot, status, j, r) {
+      slot.textContent = "";
+      var say = function (state, text) { slot.dataset.state = state; slot.appendChild(el("p", "status", text)); };
+      if (status === 200 && j && j.tier === "answered") {
+        var kept = check(j.sentences, r.passages);
+        if (!kept.length) return say("dropped", "The model's answer did not hold up against the passages, so none of it is shown. The sentences below are from the papers themselves.");
+        slot.appendChild(el("p", "model-label", "a model of " + name + ", answering from " + short + "’s papers"));
+        kept.forEach(function (s) {
+          var p = el("p", "said " + s.tier), from = el("span", "from"), by = byLine(s.source), rest = el("details", "rests");
+          p.appendChild(el("span", "tier tier-" + s.tier, s.tier));
+          p.appendChild(document.createTextNode(" " + s.text + " "));
+          from.appendChild(link(s.source));
+          if (by) from.appendChild(by);
+          p.appendChild(from);
+          rest.appendChild(el("summary", null, "the words it rests on"));
+          rest.appendChild(el("blockquote", null, s.words));
+          p.appendChild(rest);
+          slot.appendChild(p);
+        });
+        var out = ((Array.isArray(j.sentences) ? j.sentences.length : 0) - kept.length) + (Number(j.left_out) || 0) + (Number(j.misquoted) || 0);
+        slot.dataset.state = "answered";
+        slot.dataset.kept = String(kept.length);
+        slot.appendChild(el("p", "status", "Written by a model (New Axiom AI) from the passages found for this question, in " + short + "’s voice. It is not " + short + ". Every sentence above was checked against the passage it cites, where it was written and again on this page"
+          + (out > 0 ? "; " + out + " sentence" + (out === 1 ? "" : "s") + " that did not pass " + (out === 1 ? "was" : "were") + " left out" : "") + "."));
+        return;
+      }
+      if (status === 200 && j && j.tier === "disclosure") return say("disclosure", j.say || ("This is a model of " + name + ", not " + name + "."));
+      if (status === 200 && j && j.tier === "refused") return say("refused", "The model found no answer to that in these passages. The sentences below are the nearest the papers come.");
+      if (status === 429) return say("capped", (j && j.why === "total" ? "The model has answered as much as it may today." : "That is as many answers as one visitor may have from the model in a day.") + " The sentences below are from the papers themselves.");
+      say("unreachable", "The model could not be reached just now. The sentences below are from the papers themselves.");
+    }
+    function askModel(slot, r) {
+      var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+      return fetch(model, { method: "POST", mode: "cors", credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: ctl ? ctl.signal : undefined,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: name, short: short, question: r.question,
+          passages: r.passages.map(function (x) { return { title: x.title, year: x.year, loc: x.loc, by: x.by, text: x.text }; }) }) })
+        .then(function (res) { return res.json().then(function (j) { return { status: res.status, j: j }; }, function () { return { status: res.status, j: null }; }); })
+        .then(function (got) { clearTimeout(timer); show(slot, got.status, got.j, r); },
+              function () { clearTimeout(timer); show(slot, 0, null, r); });
     }
     function ask(question) {
       question = String(question || "").trim();
       if (question.length < 3 || button.disabled) return;
       button.disabled = true; button.textContent = "reading…";
       if (hooks.speak) hooks.speak(true);
-      load().then(function (ix) { draw(question, answer(ix, question)); input.value = ""; })
-        .catch(function () { draw(question, { tier: "error", say: "The papers could not be read just now." }); })
+      load().then(function (ix) {
+        var r = answer(ix, question), slot = draw(question, r);
+        input.value = "";
+        if (slot) return askModel(slot, r);
+      }).catch(function () { draw(question, { tier: "error", say: "The papers could not be read just now." }); })
         .then(function () { button.disabled = false; button.textContent = "Ask"; if (hooks.speak) setTimeout(function () { hooks.speak(false); }, 2500); });
     }
     form.addEventListener("submit", function (e) { e.preventDefault(); ask(input.value); });
