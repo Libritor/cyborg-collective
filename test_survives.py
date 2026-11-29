@@ -486,7 +486,13 @@ def browser_checks(url, serve):
             pg, _ = page(js=False)
             pg.goto(url + path, wait_until="load")
             check(pg.inner_text("h1").strip() == person["name"] and pg.locator(".agreed").is_visible(), "%s, scripts off: the name and what was agreed" % path)
-            check(pg.locator("table.compare tbody tr").count() >= 10 and pg.locator(".signature svg").count() == 4, "%s, scripts off: the signature and the comparison are on the page" % path)
+            # a person with recordings under the name has the signature and the comparison; a person with none (a
+            # photograph and papers only) has a page that says so and prints no numbers at all
+            if person["share_ids"] or pg.locator('[data-k="hours"]').count():
+                check(pg.locator("table.compare tbody tr").count() >= 10 and pg.locator(".signature svg").count() == 4, "%s, scripts off: the signature and the comparison are on the page" % path)
+            else:
+                check("No headband recordings are kept under this name" in pg.inner_text("#person") and pg.locator(".tile, table.compare, .signature, table.person-shares").count() == 0,
+                      "%s, scripts off: no recordings under the name, said in words, and no numbers printed" % path)
             check(pg.locator("table.person-shares tbody tr").count() == len(person["share_ids"]), "%s, scripts off: every share the list gives is a row" % path)
             check(pg.locator(".head-slider:visible").count() == 0, "%s, scripts off: no slider that would do nothing" % path)
             check("measured" in pg.inner_text("#person h2") and "generated" in pg.inner_text("#model h2"), "%s: measured and generated are labelled apart" % path)

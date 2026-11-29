@@ -1,0 +1,135 @@
+{
+ "camera": {
+  "distance": 2.22,
+  "lens_mm_35": 29.0,
+  "exposure_s": 25.0
+ },
+ "what": "A photograph raised into relief. Colours: the photograph. Depth: a model's estimate from that one picture, scaled to a face mesh's proportions. Not a scan.",
+ "built": "2026-11-28",
+ "photo": {
+  "file": "Michel Alejandro Herrera Viyella.jpg",
+  "px": [
+   7952,
+   5304
+  ],
+  "frame": [
+   2689,
+   281,
+   2885
+  ]
+ },
+ "grid": 512,
+ "height": {
+  "unit": "frame widths",
+  "low": -0.20387,
+  "high": 0.08575,
+  "packed": "red*256+green, 0..65535 from low to high; blue = how much of the person is there"
+ },
+ "face": {
+  "height": 0.303,
+  "eyes_apart": 0.1839,
+  "nose": [
+   0.4977,
+   0.4177,
+   -0.0162
+  ],
+  "chin": [
+   0.4931,
+   0.5908,
+   0.0138
+  ],
+  "forehead": [
+   0.5055,
+   0.288,
+   -0.1006
+  ],
+  "mouth": [
+   [
+    0.4421,
+    0.4992,
+    -0.019
+   ],
+   [
+    0.556,
+    0.5015,
+    -0.0268
+   ],
+   [
+    0.4998,
+    0.4837,
+    -0.0104
+   ],
+   [
+    0.4993,
+    0.4893,
+    -0.0101
+   ]
+  ],
+  "eyes": [
+   [
+    0.4107,
+    0.3778,
+    -0.091
+   ],
+   [
+    0.5946,
+    0.3816,
+    -0.1135
+   ]
+  ]
+ },
+ "sites": {
+  "AF8": [
+   0.4238,
+   0.3094,
+   -0.0909
+  ],
+  "AF7": [
+   0.584,
+   0.3136,
+   -0.1162
+  ],
+  "TP10": [
+   0.3546,
+   0.4445,
+   -0.1157
+  ],
+  "TP9": [
+   0.6495,
+   0.4566,
+   -0.1792
+  ]
+ },
+ "back": {
+  "file": "back.jpg",
+  "mask": "back_mask.png",
+  "dark": [
+   0,
+   12,
+   38
+  ],
+  "px": [
+   1536,
+   1024
+  ],
+  "frame": [
+   519.4,
+   54.28,
+   557.26
+  ]
+ },
+ "models": {
+  "depth": "depth-anything/Depth-Anything-V2-Small-hf",
+  "face": "MediaPipe face landmarker (478 points)",
+  "outline": "the depth map's near part; checked against MediaPipe's selfie segmenter"
+ },
+ "checks": {
+  "face_fit_r2": 0.908,
+  "landmarks_used": 467,
+  "near_far_separation": 3.05,
+  "outline_agrees_with_segmenter": 0.749,
+  "person_share_of_frame": 0.437,
+  "nose_to_ear_over_face_height": 0.537,
+  "chest_kept": 0.35
+ }
+}
