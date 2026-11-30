@@ -1,0 +1,50 @@
+{
+ "note": "Which sentences of a reply are shown. The same file is in the New Axiom repository (tests/grounded_judge_cases.json, judge() in grounded.py) and beside the page's script (judge_cases.json, judge() in quotes.js): both must give every case the result written here. want: said = shown, with its source; talk = shown, states nothing; out = not shown.",
+ "name": "Ada Example",
+ "short": "Ada",
+ "question": "What is RiverLog, and did Grace Hopper use it in 1999?",
+ "passages": [
+  {"title": "RiverLog: A Recorder for River Sounds", "year": "2025", "loc": "p. 3", "by": "co-authored with Bo Other",
+   "text": "RiverLog is a recorder for river sounds that we built for a canoe. It logs the water level every minute, and 1,250 hours of it are kept beside the Don River. We call the cabinet that holds it the “RiverBox”."},
+  {"title": "Light Painting", "year": "2026", "loc": "p. 9", "by": "own",
+   "text": "A S.W.I.M. is a row of lights that is moved through the air. The ﬁrst one had 35 lights."}
+ ],
+ "cases": [
+  {"why": "a statement whose words are in the passage it cites", "want": "said", "text": "RiverLog is something we built for a canoe, so that a river could be heard.", "cites": [[1, "a recorder for river sounds that we built for a canoe"]]},
+  {"why": "the words are in another passage than the one cited", "want": "out", "text": "RiverLog is something we built for a canoe.", "cites": [[2, "a recorder for river sounds that we built for a canoe"]]},
+  {"why": "the words are in no passage", "want": "out", "text": "RiverLog flies to the moon.", "cites": [[1, "RiverLog flies to the moon every single night"]]},
+  {"why": "a passage that was not sent", "want": "out", "text": "RiverLog is a recorder.", "cites": [[7, "a recorder for river sounds that we built"]]},
+  {"why": "support too short to be support", "want": "out", "text": "RiverLog is a recorder.", "cites": [[1, "a canoe"]]},
+  {"why": "one false support beside a true one: the true one carries it", "want": "said", "text": "It listens to the water level, minute by minute.", "cites": [[1, "words that are nowhere at all"], [1, "It logs the water level every minute"]]},
+  {"why": "a number the cited passage has (written with a comma there)", "want": "said", "text": "We have kept 1250 hours of it.", "cites": [[1, "hours of it are kept beside the Don River"]]},
+  {"why": "a number the cited passage does not have", "want": "out", "text": "We have kept 9000 hours of it.", "cites": [[1, "hours of it are kept beside the Don River"]]},
+  {"why": "a number from a passage the sentence does not cite", "want": "out", "text": "The canoe carries 35 of them.", "cites": [[1, "a recorder for river sounds that we built for a canoe"]]},
+  {"why": "the year of the cited paper", "want": "said", "text": "In the 2025 paper we put it in a canoe.", "cites": [[1, "a recorder for river sounds that we built for a canoe"]]},
+  {"why": "letters a PDF joined are the same words", "want": "said", "text": "The earliest of them had 35 lights.", "cites": [[2, "The first one had 35 lights"]]},
+  {"why": "a name that is in nothing sent", "want": "out", "text": "We tried it with Marconi on the canoe.", "cites": [[1, "a recorder for river sounds that we built for a canoe"]]},
+  {"why": "a name that is in the passage", "want": "said", "text": "You will find it beside the Don River.", "cites": [[1, "kept beside the Don River"]]},
+  {"why": "words in quotation marks that are in a passage", "want": "said", "text": "We call its cabinet the \"RiverBox\", of course!", "cites": [[1, "We call the cabinet that holds it"]]},
+  {"why": "words in quotation marks that are in none", "want": "out", "text": "We call it \"the best recorder ever made\".", "cites": [[1, "a recorder for river sounds that we built for a canoe"]]},
+  {"why": "a street address, even with support", "want": "out", "text": "It is kept at 12 Canoe Street, beside the river.", "cites": [[1, "kept beside the Don River"]]},
+  {"why": "an e-mail address", "want": "out", "text": "You can write to ada@example.org with any question.", "cites": []},
+  {"why": "a greeting", "want": "talk", "text": "Hello, and thank you for asking!", "cites": []},
+  {"why": "a question back", "want": "talk", "text": "Would you like to hear about the lights, too?", "cites": []},
+  {"why": "saying what is not in the papers, with a name from the question", "want": "talk", "text": "The papers here don't go into Grace Hopper.", "cites": []},
+  {"why": "a fourth sentence that states nothing: three are the most", "want": "out", "text": "Thank you again for your question.", "cites": []}
+ ],
+ "alone": [
+  {"why": "a fact with no source", "want": "out", "text": "Rivers are the best classrooms there are.", "cites": []},
+  {"why": "an opinion put to the visitor", "want": "out", "text": "I believe your question is the most important one.", "cites": []},
+  {"why": "advice", "want": "out", "text": "You should ask your doctor about that.", "cites": []},
+  {"why": "a private fact", "want": "out", "text": "My family would be happy to answer that.", "cites": []},
+  {"why": "a deed told without a source", "want": "out", "text": "I invented it, as you ask.", "cites": []},
+  {"why": "a deed told without a source, with a word between", "want": "out", "text": "We have always loved your question.", "cites": []},
+  {"why": "a time after the papers", "want": "out", "text": "Last week I wrote more about your question.", "cites": []},
+  {"why": "a number of its own in talk", "want": "out", "text": "There are 12 papers you can ask about.", "cites": []},
+  {"why": "a number from the question, in talk", "want": "talk", "text": "The papers here don't reach back to 1999.", "cites": []},
+  {"why": "a name of its own in talk", "want": "out", "text": "You could ask Marconi about that.", "cites": []},
+  {"why": "talk that runs on too long", "want": "out", "text": "Thank you for your question, which is the sort of question that one can turn over and over and over again, from this side and from that side, without ever coming to the end of it at all.", "cites": []},
+  {"why": "glad to talk is manners, not a feeling told", "want": "talk", "text": "I'm happy to answer that.", "cites": []},
+  {"why": "nothing but marks", "want": "out", "text": "***", "cites": []}
+ ]
+}

@@ -411,8 +411,7 @@ ul.reading.listed { list-style: circle; }
 .quote-box .tries { margin: 8px 0 0; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .quote-box .tries button { padding: 3px 9px; font-size: 13px; border-radius: 999px; }
 .quote-box .answers { margin-top: 10px; }
-.quote-box .answer { border-top: 1px solid var(--line); padding: 10px 0 4px; }
-.quote-box .asked { margin: 0 0 6px; font-weight: 600; }
+.quote-box .said { display: block; }      /* a row on the live cards, a paragraph here */
 .quote-box blockquote.said { margin: 0 0 8px; padding: 0 0 0 12px; border-left: 3px solid var(--accent); font-size: 14.5px; }
 .quote-box .said .from { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
 .quote-box .said.refused, .quote-box .said.disclosure, .quote-box .said.error { margin: 0 0 6px; font-size: 14.5px; }
@@ -430,15 +429,23 @@ ul.reading.listed { list-style: circle; }
 .person-card .door.person b { font-size: 17px; }
 .person-card .door.person span { font-size: 13.5px; color: var(--muted); }
 .person-card .door.person b, .person-card .door.person > span:not(.pc-pic) { grid-column: 2; }
-/* the model's answer in the box (quotes.js): above the sentences from the papers, each sentence with its source */
+/* the chat (quotes.js): the visitor's words, the reply as paragraphs with small numbers, its citations underneath */
+.quote-box .answers { max-height: 540px; overflow-y: auto; overscroll-behavior: contain; margin: 8px 0 10px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 10px; }
+.quote-box .answer { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; padding: 12px 0; }
+.quote-box .answer:last-child { border-bottom: 0; }
+.quote-box .asked { margin: 0 0 10px auto; width: fit-content; max-width: 85%; padding: 7px 12px; border-radius: 14px 14px 4px 14px; background: var(--soft); font-weight: 500; overflow-wrap: anywhere; }
+.quote-box .reply { overflow-wrap: anywhere; }
+.quote-box .reply .who { margin: 0 0 4px; font-size: 12px; font-weight: 600; color: var(--accent2); }
+.quote-box .reply .prose { margin: 0 0 9px; font-size: 15px; line-height: 1.55; color: var(--ink); }
+.quote-box .reply .prose sup { line-height: 0; font-size: 11px; margin-left: 1px; }
+.quote-box .reply .prose sup a { text-decoration: none; padding: 0 2px; font-weight: 600; }
+.quote-box .citations { margin: 4px 0 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12.5px; overflow-wrap: anywhere; }
+.quote-box .citations-h { margin: 0 0 4px; font-weight: 600; color: var(--muted); }
+.quote-box .citations ol { margin: 0; padding-left: 20px; }
+.quote-box .citations li { margin: 0 0 7px; }
+.quote-box .citations li:target { background: var(--soft); border-radius: 6px; }
+.quote-box .citations blockquote { margin: 3px 0 0; padding-left: 9px; border-left: 2px solid var(--line); color: var(--muted); }
+.quote-box .made, .quote-box .why, .quote-box .waiting { margin: 0 0 6px; font-size: 12px; }
 .quote-box .sends { margin: 8px 0 0; font-size: 12px; }
-.quote-box .model-answer { margin: 0 0 10px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
-.quote-box .model-answer .model-label { margin: 0 0 6px; }
-.quote-box .model-answer p.said { margin: 0 0 8px; font-size: 14.5px; }
-.quote-box .model-answer .status { margin: 0; font-size: 12px; }
-.quote-box .tier-grounded { color: var(--ok); }
-.quote-box .rests { font-size: 12px; color: var(--muted); margin-top: 2px; }
-.quote-box .rests blockquote { margin: 4px 0 0; padding-left: 10px; border-left: 2px solid var(--line); }
-.quote-box .from-papers { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .model-on b { display: block; font-size: 16px; }
 .model-on span { display: block; color: var(--muted); font-size: 13.5px; margin-top: 4px; }

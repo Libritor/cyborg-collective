@@ -1,29 +1,32 @@
-"""The People section of the home page, and the box that answers from a person's papers: do they do what they say?
+"""The People section of the home page, and the chat with a model of each person: do they do what they say?
 
     python test_ask.py [URL] [--shots FOLDER] [--real]
 
 Without a URL the repository this file sits in is served on a free local port; give https://6ense.com/ to check
 what is published.
 
-The model's answers come from one endpoint on another site. So that this test neither spends that endpoint's daily
+The replies come from one endpoint on another site. So that this test neither spends that endpoint's daily
 allowance nor depends on it, the endpoint is STOOD IN FOR here: the browser's request to it is answered by this
-file, which replies with one sentence the passages support, one they do not, and a count of one more left out.
-What is checked is what the PAGE does with that. `--real` adds one question to the real endpoint at the end.
+file. Its reply has two paragraphs: a greeting, two sentences the passages bear out, a question back, and also
+things that must not be shown (a sentence whose source is made up, one with a number of its own, an opinion).
+What is checked is what the PAGE does with that. `--real` adds one message to the real endpoint at the end (it
+answers only pages on its allowed origins, so only with the published site's URL).
 
   * the home page has the People section above the record, with a card for each person in people/index.json: the
-    picture, the name as a link to the person's page, and a box to ask;
-  * asked one of its own suggested questions, a box shows the model's answer above the papers' own sentences: only
-    the sentence whose words are in the passage it names (the unsupported one sent back is NOT shown, and the page
-    says how many were left out); under it, sentences that are word for word in that person's passages.json;
-  * what goes to the endpoint is the person's name, the question, and passages of that person's papers: nothing
-    else, no cookie, and it goes nowhere but that one address;
-  * asked about the weather, the box says the papers do not say, and asked what it is, that it is not the person:
-    both without asking any model;
-  * when the endpoint says the day's answers are spent, or cannot be reached, the papers' sentences are still
-    shown and the page says which;
-  * no link leads to the other site, and nothing is copied or opened;
-  * the same box is on each person's page, which says the model is switched on;
-  * with scripts off there is no box (it could do nothing) and the cards and the papers are still there.
+    picture, the name as a link to the person's page, and a chat;
+  * a message is answered with a reply in paragraphs, small numbers in it, and UNDER it the citations those numbers
+    lead to: each with the paper, year and page, a link, and words that are in that person's passages. The things
+    that must not be shown are not on the page, and it says how many were left out;
+  * what is sent is the message, the person's name, notes and samples of how the person writes, the last turns of
+    this chat, and passages of that person's papers: nothing else, no cookie, no e-mail address, to one address only;
+  * a second message is sent with the first and its reply; another person's chat is not sent with either;
+  * the picture that answers turns into dots while it does, and is the photograph again afterwards;
+  * "Are you an AI?" is answered by the page, without any model: it is a model, not the person;
+  * when the day's replies are spent, or the endpoint cannot be reached, or nothing it wrote holds, the papers' own
+    sentences are shown and the page says why;
+  * no link leads to the other site; with scripts off there is no chat, and the cards and the papers still stand;
+  * the same chat is on each person's page, which says what it is, whose writing the style is taken from, and that
+    the person agreed.
 """
 import functools
 import http.server
@@ -67,65 +70,82 @@ def fold(t):
     return re.sub(r"\s+", " ", t).strip()
 
 
-STUB = """
-window.__opened = []; window.__copied = [];
-window.open = function (u) { window.__opened.push(String(u)); return null; };
-try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: function (t) { window.__copied.push(String(t)); return Promise.resolve(); } }, configurable: true }); } catch (e) {}
+HELD = ["Thank you for asking!", "In the papers it is put much like this.", "And elsewhere it is put another way.", "Would you like to hear more?"]
+NEVER = ["This was made up and rests on nothing.", "It happened exactly 987654 times.", "I believe your question is the best one."]
+
+
+# In the page: nothing may be opened. In a picture's frame: what it is told, and what it did about it (read just after
+# its own code has dealt with the message). Kept as a list, so that a slow machine cannot miss it.
+HEAR = """
+window.__opened = []; window.open = function (u) { window.__opened.push(String(u)); return null; };
+window.__heard = [];
+addEventListener('message', function (e) {
+  if (!e.data || !e.data.avatar) return;
+  setTimeout(function () { var s = window.__avatar && window.__avatar.state; window.__heard.push([e.data.avatar, !!e.data.on, s ? !!s.dots : null, s ? s.toSpeak : null]); }, 0);
+});
 """
-MADE_UP = "This sentence was made up by the stand-in and rests on nothing."
 
 
 class StandIn:
-    """Answers the page's request to the endpoint. mode: "answer" (one supported sentence, one not, one more counted
-    as left out), "cap" (the day's answers are spent), "down" (the request fails)."""
+    """Answers the page's request to the endpoint. mode: "reply" (see the top of this file), "none" (a reply of which
+    nothing holds), "cap" (the day's replies are spent), "down" (the request fails). It waits until let go when held."""
 
     def __init__(self):
-        self.mode, self.posts = "answer", []
+        self.mode, self.posts = "reply", []
 
     def handle(self, route):
         req = route.request
-        origin = req.headers.get("origin") or "*"
-        cors = {"Access-Control-Allow-Origin": origin, "Vary": "Origin"}
+        cors = {"Access-Control-Allow-Origin": req.headers.get("origin") or "*", "Vary": "Origin"}
         if req.method == "OPTIONS":
             return route.fulfill(status=204, headers=dict(cors, **{"Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "content-type"}))
         try:
             body = json.loads(req.post_data or "{}")
         except ValueError:
             body = {}
-        self.posts.append({"body": body, "headers": dict(req.headers), "method": req.method})
+        self.posts.append({"body": body, "headers": dict(req.headers)})
         if self.mode == "down":
             return route.abort()
         if self.mode == "cap":
             return route.fulfill(status=429, headers=cors, content_type="application/json",
                                  body=json.dumps({"ok": False, "rate_limited": True, "why": "visitor", "retry_after": 3600, "cap": {"limit": 20, "used": 20}}))
-        first = (body.get("passages") or [{}])[0].get("text") or ""
-        words = first[:140]
-        out = {"ok": True, "tier": "answered", "left_out": 1, "misquoted": 0, "model": "stand-in", "cap": {"limit": 20, "used": 1},
-               "sentences": [{"text": "In the paper I describe it this way.", "n": 1, "words": words, "tier": "grounded"},
-                             {"text": MADE_UP, "n": 1, "words": "words that stand in no passage of any paper at all", "tier": "grounded"}]}
+        texts = [p.get("text") or "" for p in body.get("passages") or []]
+        last = len(texts)
+        true = lambda n, a, b: [{"n": n, "words": texts[n - 1][a:b]}]
+        bad = [{"p": 0, "text": NEVER[0], "kind": "said", "cites": [{"n": 1, "words": "words that stand in no passage of any paper at all"}]},
+               {"p": 1, "text": NEVER[1], "kind": "said", "cites": true(1, 0, 90)},
+               {"p": 1, "text": NEVER[2], "kind": "talk", "cites": []}]
+        good = [{"p": 0, "text": HELD[0], "kind": "talk", "cites": []}, {"p": 0, "text": HELD[1], "kind": "said", "cites": true(1, 0, 120)}, bad[0],
+                {"p": 1, "text": HELD[2], "kind": "said", "cites": true(last, 10, 130)}, bad[1], bad[2], {"p": 1, "text": HELD[3], "kind": "talk", "cites": []}]
+        out = {"ok": True, "format": "reply", "tier": "answered", "left_out": 1, "model": "stand-in", "cap": {"limit": 20, "used": 1},
+               "reply": bad if self.mode == "none" else good}
         return route.fulfill(status=200, headers=cors, content_type="application/json", body=json.dumps(out))
 
 
-def ask(pg, box, question, wait_model=True):
-    """Type a question into one box and wait for its answer (and, where a model is asked, for that to settle)."""
-    before = box.get_attribute("data-answered") or "0"       # the box counts its answers (it keeps only the last four on the page)
-    box.locator("form.ask input").fill(question)
+def say(pg, box, message):
+    """Write one message and wait for what comes of it; returns it as the page shows it."""
+    before = box.get_attribute("data-answered") or "0"
+    box.locator("form.ask input").fill(message)
     box.locator("form.ask button").click()
-    pg.wait_for_function("([b, n]) => (b.dataset.answered || '0') !== n", arg=[box.element_handle(), before], timeout=30000)
-    first = box.locator(".answer").first
-    slot = first.locator(".model-answer")
-    if wait_model and slot.count():
-        pg.wait_for_function("(e) => e.dataset.state && e.dataset.state !== 'waiting'", arg=slot.element_handle(), timeout=90000)
-    text_of = "(e) => Array.from(e.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()"
-    return {"asked": first.locator(".asked").inner_text(),
-            "state": slot.get_attribute("data-state") if slot.count() else None,
-            "model": [{"text": s.evaluate(text_of), "tier": s.locator(".tier").inner_text(), "from": s.locator(".from").inner_text(),
-                       "words": s.locator("details blockquote").evaluate("(e) => e.textContent")} for s in slot.locator("p.said").all()] if slot.count() else [],
-            "model_note": " ".join(slot.locator("p.status").all_inner_texts()) if slot.count() else "",
-            "quotes": [{"text": q.evaluate(text_of), "from": q.locator(".from").inner_text(), "href": q.locator(".from a").get_attribute("href") if q.locator(".from a").count() else None}
-                       for q in first.locator("blockquote.quoted").all()],
-            "said": first.locator(":scope > p.said").inner_text() if first.locator(":scope > p.said").count() else "",
-            "tier": "quoted" if first.locator("blockquote.quoted").count() else (first.locator(":scope > p.said").get_attribute("class") or "").replace("said", "").strip()}
+    pg.wait_for_function("([b, n]) => (b.dataset.answered || '0') !== n && !b.querySelector('form.ask button').disabled", arg=[box.element_handle(), before], timeout=90000)
+    art = box.locator(".answer").last
+    return art.evaluate("""(a) => {
+        const own = (e) => Array.from(e.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+        const top = (e) => e ? Math.round(e.getBoundingClientRect().top) : null;
+        return {
+            state: a.dataset.state, asked: a.querySelector('.asked').textContent, text: a.innerText,
+            who: (a.querySelector('.reply .who') || {}).textContent || '',
+            paragraphs: Array.from(a.querySelectorAll('.reply .prose')).map(p => Array.from(p.querySelectorAll('span')).map(s => [s.className, s.textContent])),
+            refs: Array.from(a.querySelectorAll('.reply sup a')).map(x => [x.textContent, x.getAttribute('href')]),
+            citations: Array.from(a.querySelectorAll('.citations li')).map(li => ({id: li.id, link: (li.querySelector('a') || {}).href || '', label: (li.querySelector('a') || {}).textContent || '',
+                                                                                 words: Array.from(li.querySelectorAll('blockquote')).map(b => b.textContent)})),
+            // the reply reads as paragraphs: sentences run on, and a small number stands on the line its sentence ends on
+            runs: Array.from(a.querySelectorAll('.reply .prose span')).every(x => getComputedStyle(x).display === 'inline')
+                  && Array.from(a.querySelectorAll('.reply .prose sup')).every(x => { const r = x.previousElementSibling.getClientRects(), l = r[r.length - 1], t = x.getBoundingClientRect();
+                                                                                     return t.top < l.bottom && t.bottom > l.top && t.left >= l.right - 2; }),
+            plain: getComputedStyle(a).borderLeftWidth === '0px' && getComputedStyle(a).borderRadius === '0px',
+            under: top(a.querySelector('.citations')) > top(a.querySelector('.reply')),
+            quotes: Array.from(a.querySelectorAll('blockquote.quoted')).map(own), said: a.querySelector(':scope > p.said') ? a.querySelector(':scope > p.said').innerText : '',
+            notes: Array.from(a.querySelectorAll(':scope > p.status')).map(p => p.textContent).join(' ') }; }""")
 
 
 def main():
@@ -142,114 +162,148 @@ def main():
     if shots:
         os.makedirs(shots, exist_ok=True)
     people = json.loads(get(url + "people/index.json"))["people"]
-    passages = {}
+    files, passages = {}, {}
     for person in people:
         try:
-            passages[person["slug"]] = [fold(p["text"]) for p in json.loads(get(url + "people/%s/passages.json" % person["slug"]))["passages"]]
-        except Exception:  # noqa: BLE001  (a person with no open paper has no passages and no box)
+            files[person["slug"]] = json.loads(get(url + "people/%s/passages.json" % person["slug"]))
+            passages[person["slug"]] = [fold(p["text"]).lower() for p in files[person["slug"]]["passages"]]
+        except Exception:  # noqa: BLE001  (a person with no open paper has no passages and no chat)
             pass
-    in_passages = lambda slug, text: any(fold(text).lower() in p.lower() for p in passages[slug])
+    inside = lambda slug, text: any(fold(text).lower() in p for p in passages[slug])
+    bare = lambda quoted: re.sub(r'^["“]|["”]$', "", quoted.strip())
+    first_try = lambda box: [t for t in (box.get_attribute("data-try") or "").split("|") if t]
+
+    def check_reply(slug, where, a):
+        check(a["state"] == "answered" and [[t for _, t in p] for p in a["paragraphs"]] == [HELD[:2], HELD[2:]],
+              "%s: the reply is shown as two paragraphs, holding what the passages bear out and what states nothing" % where, (a["state"], a["paragraphs"]))
+        check(a["runs"] and a["plain"], "%s: it reads as paragraphs (sentences run on, the numbers stand on their lines), in the chat and in no box of its own" % where, (a["runs"], a["plain"]))
+        check(not any(x in a["text"] for x in NEVER) and "987654" not in a["text"], "%s: the made-up source, the number of its own and the opinion are not on the page" % where)
+        check("4 sentences did not pass the checks and were left out" in a["notes"] and "not by " in a["notes"], "%s: it says how many were left out (one by the endpoint, three here), and that a model wrote it" % where, a["notes"])
+        check(a["under"] and len(a["citations"]) == 2 and [r[0] for r in a["refs"]] == ["1", "2"] and [r[1][1:] for r in a["refs"]] == [c["id"] for c in a["citations"]],
+              "%s: the citations stand under the reply, and the small numbers in it lead to them" % where, (a["refs"], [c["id"] for c in a["citations"]]))
+        check(all(c["link"].startswith("https://") and re.search(r"\(\d{4}\), p\. \d+", c["label"]) and c["words"] and all(inside(slug, bare(w)) for w in c["words"]) for c in a["citations"]),
+              "%s: each citation names the paper, year and page, with a link and words that are in the person's passages" % where, a["citations"])
+
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required",
                                     "--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable"])
         print("home: the People section")
         stand = StandIn()
         ctx = b.new_context(viewport={"width": 1280, "height": 900})
-        ctx.add_init_script(STUB)
+        ctx.add_init_script(HEAR)
         ctx.route(ENDPOINT, stand.handle)
         pg = ctx.new_page()
         errors, sent = [], []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.goto(url, wait_until="load")
         pg.wait_for_selector("#people .quote-box form.ask", timeout=30000)
-        tops = pg.evaluate("() => ({people: document.getElementById('people').getBoundingClientRect().top + scrollY, record: document.getElementById('record').getBoundingClientRect().top + scrollY})")
-        check(tops["people"] < tops["record"], "the People section stands above the record (%d px against %d px down the page)" % (tops["people"], tops["record"]))
-        cards = pg.locator("#people .person-card")
-        check(cards.count() == len(people) and pg.locator("#people a.door.person").count() == len(people), "a card for each person in the list", (cards.count(), len(people)))
+        tops = pg.evaluate("() => ['people', 'record'].map(i => document.getElementById(i).getBoundingClientRect().top + scrollY)")
+        check(tops[0] < tops[1], "the People section stands above the record (%d px against %d px down the page)" % tuple(tops))
+        check(pg.locator("#people .person-card").count() == len(people) and pg.locator("#people a.door.person").count() == len(people), "a card for each person in the list")
         for person in people:
             card = pg.locator('#people .person-card:has(a[href="people/%s/"])' % person["slug"])
-            has_box = person["slug"] in passages
-            check(card.count() == 1 and card.locator("b").inner_text().strip() == person["name"] and card.locator(".pc-pic img, .pc-pic svg").count() == 1
-                  and card.locator(".quote-box form.ask").count() == (1 if has_box else 0), "%s: picture, name, and %s" % (person["name"], "a box to ask" if has_box else "no box (no open paper)"))
+            has = person["slug"] in passages
+            check(card.count() == 1 and card.locator("b").first.inner_text().strip() == person["name"] and card.locator(".pc-pic img, .pc-pic svg").count() == 1
+                  and card.locator(".quote-box form.ask").count() == (1 if has else 0), "%s: picture, name, and %s" % (person["name"], "a chat" if has else "no chat (no open paper)"))
         pg.locator("#people").scroll_into_view_if_needed()
         try:
-            pg.wait_for_selector("#people .pc-pic.turning", timeout=45000)
-            turning = pg.locator("#people .pc-pic.turning").count()
+            pg.wait_for_function("() => document.querySelectorAll('#people .pc-pic.turning').length === document.querySelectorAll('#people .pc-pic[data-live]').length", timeout=60000)
         except Exception:  # noqa: BLE001
-            turning = 0
-        check(turning >= 1, "the pictures turn in place once the section is in sight (%d of %d)" % (turning, pg.locator("#people .pc-pic[data-live]").count()))
-        pg.on("request", lambda r: sent.append((r.method, r.url)))       # from here on, anything the page sends is noted
-        modelled = 0
+            pass
+        turning = pg.locator("#people .pc-pic.turning").count()
+        check(turning == pg.locator("#people .pc-pic[data-live]").count() and turning >= 1, "the pictures turn in place once the section is in sight (%d)" % turning)
+        pg.on("request", lambda r: sent.append(r.url))            # from here on, anything the page asks for is noted
+        on = 0
         for person in people:
-            slug = person["slug"]
+            slug, name = person["slug"], person["name"]
             if slug not in passages:
                 continue
-            box = pg.locator('#people .person-card:has(a[href="people/%s/"]) .quote-box' % slug)
-            on = bool(box.get_attribute("data-model"))
-            modelled += on
-            check(box.get_attribute("data-model") in (None, ENDPOINT), "%s: the box sends to the one endpoint, or to none" % slug, box.get_attribute("data-model"))
-            tries = [t for t in (box.get_attribute("data-try") or "").split("|") if t]
-            check(len(tries) >= 1 and box.locator(".tries button").count() == min(3, len(tries)), "%s: the box offers questions to try" % slug, tries)
-            if on:
-                check(("a model of " + person["name"]) in box.locator(".model-label").first.inner_text() and "sent" in box.locator(".sends").inner_text()
-                      and "keeps neither" in box.locator(".sends").inner_text(), "%s: the box says it is a model, and where a question goes" % slug)
-            stand.mode, n0 = "answer", len(stand.posts)
-            a = ask(pg, box, tries[0])
-            texts = [fold(q["text"]) for q in a["quotes"]]
-            check(a["tier"] == "quoted" and texts and all(in_passages(slug, x) for x in texts), "%s, \"%s\": under the answer, sentences that are in the person's passages, word for word (%d)" % (slug, tries[0], len(texts)), a["said"] or texts[:1])
-            check(all(q["href"] and q["href"].startswith("https://") and re.search(r"\(\d{4}\), p\. \d+", q["from"]) for q in a["quotes"]), "%s: each of them names its paper, year and page, with a link" % slug)
-            if on:
-                check(a["state"] == "answered" and len(a["model"]) == 1 and a["model"][0]["text"] == "In the paper I describe it this way.",
-                      "%s: of the two sentences the endpoint sent back, the page shows the one the passage supports" % slug, (a["state"], a["model"]))
-                check(MADE_UP not in box.inner_text(), "%s: the sentence that rests on nothing is not on the page" % slug)
-                check(a["model"] and in_passages(slug, a["model"][0]["words"]) and re.search(r"\(\d{4}\), p\. \d+", a["model"][0]["from"]),
-                      "%s: the words it rests on are in the person's passages, and it names the paper and page" % slug, a["model"])
-                check("2 sentences that did not pass were left out" in a["model_note"] and "It is not " in a["model_note"],
-                      "%s: the page says how many sentences were left out (one by the endpoint, one by the page), and that it is not the person" % slug, a["model_note"])
-                posts = stand.posts[n0:]
-                body = posts[0]["body"] if posts else {}
-                check(len(posts) == 1 and set(body) == {"name", "short", "question", "passages"} and body["name"] == person["name"] and body["question"] == tries[0],
-                      "%s: one request, holding the name, the question and the passages, and nothing else" % slug, (len(posts), sorted(body)))
-                check(1 <= len(body.get("passages") or []) <= 5 and all(set(x) == {"title", "year", "loc", "by", "text"} and in_passages(slug, x["text"]) for x in body.get("passages") or []),
-                      "%s: every passage sent is one of the person's own (%d)" % (slug, len(body.get("passages") or [])))
-                check(posts and "cookie" not in {k.lower() for k in posts[0]["headers"]} and not (posts[0]["headers"].get("referer") or ""), "%s: no cookie and no referrer goes with it" % slug)
+            card = '#people .person-card:has(a[href="people/%s/"])' % slug
+            box = pg.locator(card + " .quote-box")
+            at = box.get_attribute("data-model")
+            check(at == ENDPOINT, "%s: the model is on, and the chat sends to the one endpoint" % slug, at)
+            on += at == ENDPOINT
+            tries = first_try(box)
+            check(len(tries) >= 1 and box.locator(".tries button").count() == min(3, len(tries)), "%s: there are messages to try" % slug, tries)
+            try:
+                pg.wait_for_function("(e) => e.textContent.length > 20", arg=box.locator(".voice-from").element_handle(), timeout=20000)
+            except Exception:  # noqa: BLE001
+                pass
+            told = box.locator(".sends").inner_text()
+            check(("a model of " + name) in box.locator(".model-label").first.inner_text() and "not " in told and "keep none of it" in told and files[slug]["voice"]["from"] in told,
+                  "%s: it says it is a model, where a message goes, and whose way of writing it has" % slug, told)
+            # a message
+            stand.mode, n0 = "reply", len(stand.posts)
+            frame = pg.locator(card + " .pc-pic iframe").element_handle().content_frame()
+            frame.evaluate("window.__heard.length = 0")
+            a = say(pg, box, tries[0])
+            try:
+                frame.wait_for_function("() => window.__heard.some(h => h[0] === 'dots' && h[1] && h[2]) && window.__heard.some(h => h[0] === 'speak' && h[1] && h[3] === 1)", timeout=15000)
+                speaking = True
+            except Exception:  # noqa: BLE001
+                speaking = frame.evaluate("window.__heard")
+            check(a["asked"] == tries[0] and a["who"] == "a model of " + name, "%s: the message stands in the chat, and the reply says whose model it is" % slug, (a["asked"], a["who"]))
+            check_reply(slug, slug, a)
+            check(speaking is True, "%s: while it answers, the picture turns into dots, and they move" % slug, speaking)
+            body = stand.posts[n0]["body"] if len(stand.posts) > n0 else {}
+            check(len(stand.posts) == n0 + 1 and set(body) == {"format", "name", "short", "question", "voice", "earlier", "passages"} and body["format"] == "reply"
+                  and body["name"] == name and body["question"] == tries[0] and body["earlier"] == [], "%s: one request, holding the message and what it is to be answered from, and nothing else" % slug, sorted(body))
+            check(set(body["voice"]) == {"notes", "samples"} and body["voice"]["notes"] == files[slug]["voice"]["notes"] and len(body["voice"]["samples"]) >= 3
+                  and all(inside(slug, x) for x in body["voice"]["samples"]), "%s: with notes on how the person writes, and samples that are in the person's passages" % slug)
+            check(1 <= len(body["passages"]) <= 6 and all(set(x) == {"title", "year", "loc", "by", "text"} and inside(slug, x["text"]) for x in body["passages"]),
+                  "%s: and passages of the person's own papers (%d)" % (slug, len(body["passages"])))
+            heads = {k.lower(): v for k, v in stand.posts[n0]["headers"].items()}
+            check("cookie" not in heads and not heads.get("referer") and not re.search(r"[\w.+-]+@[\w-]+\.\w", json.dumps(body)), "%s: no cookie, no referrer and no e-mail address goes with it" % slug)
+            # a second one, in the same chat
+            a = say(pg, box, "Why?")
+            body = stand.posts[-1]["body"]
+            check(body["question"] == "Why?" and body["earlier"] == [{"q": tries[0], "a": " ".join(HELD)}] and a["state"] == "answered",
+                  "%s: the next message is sent with the one before and the reply as it was shown, and nothing of another chat" % slug, body.get("earlier"))
+            check(box.locator(".answer").count() == 2 and box.locator(".answer").first.locator(".asked").inner_text() == tries[0] and len({c for c in box.locator(".citations li").evaluate_all("l => l.map(x => x.id)")}) == 4,
+                  "%s: the chat keeps its order, and every citation has an address of its own" % slug)
+            # what it is
             n1 = len(stand.posts)
-            a = ask(pg, box, "What is the weather in Toronto tomorrow?")
-            check(a["tier"] == "refused" and "do not say" in a["said"] and not a["quotes"] and a["state"] is None, "%s: the weather is not in the papers, and the box says so" % slug, a)
-            a = ask(pg, box, "Are you an AI?")
-            check(a["tier"] == "disclosure" and ("This is not " + person["name"]) in a["said"], "%s: asked what it is, it says it is not the person" % slug, a)
-            check(len(stand.posts) == n1, "%s: neither of those was sent to any model" % slug)
-            if on:
-                stand.mode = "cap"
-                a = ask(pg, box, tries[0])
-                check(a["state"] == "capped" and a["quotes"] and "as many answers" in a["model_note"], "%s: when the day's answers are spent, the papers' sentences are shown and the page says why" % slug, a["model_note"])
-                stand.mode = "down"
-                a = ask(pg, box, tries[0])
-                check(a["state"] == "unreachable" and a["quotes"] and "could not be reached" in a["model_note"], "%s: when the endpoint cannot be reached, the same" % slug, a["model_note"])
-                stand.mode = "answer"
-        away = sorted({u.split("?")[0] for m, u in sent if not u.startswith(url) and not u.startswith("data:") and not u.startswith("blob:") and "onrender.com" not in u})
-        check(away in ([], [ENDPOINT]), "while asking, the page reached no other site than the one endpoint", away)
-        check(not [u for m, u in sent if "weather" in u.lower() or "toronto" in u.lower()], "no question was put into any address the page asked for")
-        fetched = sorted({u.split("?")[0].replace(url, "") for m, u in sent if "passages.json" in u})
-        check(len(fetched) == len(passages), "each person's passages were fetched from this site", fetched)
-        check(pg.evaluate("window.__opened.length") == 0 and pg.evaluate("window.__copied.length") == 0, "nothing was copied and no window was opened")
-        check(pg.locator('#people a[href*="newaxiomai"]').count() == 0 and pg.locator("#people .handoff").count() == 0, "no link in the People section leads to the other site")
-        check(modelled == len(passages), "the model is on for everyone with papers (%d of %d)" % (modelled, len(passages)))
+            a = say(pg, box, "Are you an AI?")
+            check(a["state"] == "disclosure" and ("This is a model of %s, not %s" % (name, name)) in a["said"] and len(stand.posts) == n1, "%s: asked what it is, the page says so itself, and no model is asked" % slug, a["said"])
+            # a hello
+            a = say(pg, box, "Hello!")
+            intro = {x["id"]: fold(x["text"]) for x in files[slug]["passages"] if x["id"] in files[slug]["intro"]}
+            check(a["state"] == "answered" and all(fold(x["text"]) in intro.values() for x in stand.posts[-1]["body"]["passages"]), "%s: a hello is sent with the opening passages of the person's papers" % slug)
+            # when there is no reply to show
+            for mode, state, words in (("none", "dropped", "not borne out"), ("cap", "capped", "as many replies"), ("down", "unreachable", "could not be reached")):
+                stand.mode = mode
+                a = say(pg, box, tries[0])
+                check(a["state"] == state and words in a["notes"] and a["quotes"] and all(inside(slug, q) for q in a["quotes"]) and not a["paragraphs"] and not any(x in a["text"] for x in NEVER),
+                      "%s: %s: the papers' own sentences are shown, word for word, and the page says why" % (slug, {"none": "nothing the model wrote holds", "cap": "the day's replies are spent", "down": "the endpoint cannot be reached"}[mode]),
+                      (a["state"], a["notes"][:120], a["quotes"][:1]))
+            stand.mode = "reply"
+            try:
+                frame.wait_for_function("() => { const h = window.__heard, last = h[h.length - 1]; return last && !last[1] && !window.__avatar.state.dots && window.__avatar.state.toSpeak === 0; }", timeout=30000)
+                back = True
+            except Exception:  # noqa: BLE001
+                back = False
+            others = [f for f in pg.frames if "avatar/?who=" in f.url and f != frame]
+            check(all(not f.evaluate("window.__avatar.state.dots") for f in others), "%s: the other people's pictures did not turn into dots" % slug)
+            check(back, "%s: afterwards the picture is the photograph again" % slug)
+        away = sorted({u.split("?")[0] for u in sent if not u.startswith(url) and not u.startswith("data:") and not u.startswith("blob:") and "onrender.com" not in u})
+        check(away == [ENDPOINT], "through all of it the page reached no other site than the one endpoint", away)
+        check(on == len(passages) and pg.evaluate("window.__opened.length") == 0 and pg.locator('#people a[href*="newaxiomai"]').count() == 0, "the model is on for everyone with papers; no window was opened and no link leads to the other site")
         if shots:
-            pg.locator("#people").scroll_into_view_if_needed()
             pg.locator("#people").screenshot(path=os.path.join(shots, "home_people.png"))
         check(not errors, "no script error on the home page", errors[:2])
         ctx.close()
-        # a phone
+        # a phone, with a reply in the chat
         ctx = b.new_context(viewport={"width": 390, "height": 800})
         ctx.route(ENDPOINT, stand.handle)
         pg = ctx.new_page()
         pg.goto(url, wait_until="load")
         pg.wait_for_selector("#people .quote-box form.ask", timeout=30000)
         box = pg.locator("#people .quote-box").first
-        ask(pg, box, [t for t in (box.get_attribute("data-try") or "").split("|") if t][0])
-        wide = pg.evaluate("() => { const s = document.getElementById('people'); return Math.max(...Array.from(s.querySelectorAll('*')).map(e => e.getBoundingClientRect().right)) - document.documentElement.clientWidth; }")
-        check(wide <= 1, "on a phone the People section fits the screen's width, with an answer in it", wide)
+        say(pg, box, first_try(box)[0])
+        wide = pg.evaluate("() => Math.max(...Array.from(document.getElementById('people').querySelectorAll('*')).map(e => e.getBoundingClientRect().right)) - document.documentElement.clientWidth")
+        check(wide <= 1, "on a phone the People section fits the screen's width, with a reply in it", wide)
+        if shots:
+            pg.locator("#people .person-card").first.screenshot(path=os.path.join(shots, "phone_card.png"))
         ctx.close()
 
         print("each person's page")
@@ -264,22 +318,17 @@ def main():
             if slug in passages:
                 pg.wait_for_selector("#model .quote-box form.ask", timeout=30000)
                 box = pg.locator("#model .quote-box")
-                tries = [t for t in (box.get_attribute("data-try") or "").split("|") if t]
-                stand.mode = "answer"
-                a = ask(pg, box, tries[0])
-                texts = [fold(q["text"]) for q in a["quotes"]]
-                check(a["tier"] == "quoted" and texts and all(in_passages(slug, x) for x in texts) and not errors,
-                      "people/%s/: under the answer, sentences from the person's passages" % slug, errors[:2] or a["said"])
-                if box.get_attribute("data-model"):
-                    check(a["state"] == "answered" and len(a["model"]) == 1 and MADE_UP not in box.inner_text(), "people/%s/: the model's answer is shown, without the sentence that rests on nothing" % slug, a["state"])
-                    text = pg.inner_text("#model")
-                    check("Switched on." in text and "it is not " + (person["name"].split()[0]) in text and "agreed to this" in text, "people/%s/: the page says the model is switched on, that it is not the person, and that the person agreed" % slug)
-                    check(("a model that answers in the person's voice") in pg.inner_text(".agreed"), "people/%s/: the agreement at the top of the page covers the model" % slug)
-                check(pg.locator('#model a[href*="newaxiomai"]').count() == 0, "people/%s/: no link to the other site" % slug)
+                a = say(pg, box, first_try(box)[0])
+                check_reply(slug, "people/%s/" % slug, a)
+                text = pg.inner_text("#model")
+                check("Switched on." in text and "it is not " + person["name"].split()[0] in text and "agreed to this" in text and files[slug]["voice"]["from"] in text,
+                      "people/%s/: the page says the model is on, that it is not the person, whose writing the style is taken from, and that the person agreed" % slug)
+                check("voice and way of writing" in pg.inner_text(".agreed"), "people/%s/: the agreement at the top of the page covers the way of writing" % slug)
+                check(pg.locator('#model a[href*="newaxiomai"]').count() == 0 and not errors, "people/%s/: no link to the other site, and no script error" % slug, errors[:2])
                 if shots:
-                    pg.locator("#model").screenshot(path=os.path.join(shots, "page_%s.png" % slug))
+                    pg.locator("#model .quote-box").screenshot(path=os.path.join(shots, "page_%s.png" % slug))
             else:
-                check(pg.locator(".quote-box").count() == 0, "people/%s/: no open paper, so no box" % slug)
+                check(pg.locator(".quote-box").count() == 0, "people/%s/: no open paper, so no chat" % slug)
             ctx.close()
 
         print("scripts off")
@@ -287,32 +336,31 @@ def main():
         pg = ctx.new_page()
         pg.goto(url, wait_until="load")
         check(pg.locator("#people a.door.person").count() == len(people) and pg.locator("#people .quote-box:visible").count() == 0 and pg.locator("#people .pc-pic img:visible").count() >= 1,
-              "home: the cards and their pictures stand, and no box that could do nothing")
+              "home: the cards and their pictures stand, and no chat that could do nothing")
         for person in people:
-            if person["slug"] not in passages:
-                continue
-            pg.goto(url + "people/%s/" % person["slug"], wait_until="load")
-            check(pg.locator(".quote-box:visible").count() == 0 and pg.locator("ol.reading li").count() >= 1, "people/%s/: no box, and the papers are listed" % person["slug"])
+            if person["slug"] in passages:
+                pg.goto(url + "people/%s/" % person["slug"], wait_until="load")
+                check(pg.locator(".quote-box:visible").count() == 0 and pg.locator("ol.reading li").count() >= 1, "people/%s/: no chat, and the papers are listed" % person["slug"])
         ctx.close()
 
         if real:
-            print("one question to the real endpoint (it counts against this address's twenty for the day)")
-            first = next(q for q in people if q["slug"] in passages)
-            ctx = b.new_context(viewport={"width": 1280, "height": 900})
+            print("one message to the real endpoint (it counts against this address's twenty for the day)")
+            ctx = b.new_context(viewport={"width": 1280, "height": 1000})
             pg = ctx.new_page()
-            pg.goto(url + "people/%s/" % first["slug"], wait_until="load")
-            pg.wait_for_selector("#model .quote-box form.ask", timeout=30000)
-            box = pg.locator("#model .quote-box")
-            tries = [t for t in (box.get_attribute("data-try") or "").split("|") if t]
-            a = ask(pg, box, tries[0])
-            print("     state: %s; %d sentence(s) shown; note: %s" % (a["state"], len(a["model"]), a["model_note"][:160]))
-            for s in a["model"]:
-                print("       [%s] %s" % (s["tier"], s["text"][:150]))
-            check(a["state"] in ("answered", "refused", "capped"), "the real endpoint replied, and the page showed what it may (%s)" % a["state"], a["model_note"])
-            if a["state"] == "answered":
-                check(all(in_passages(first["slug"], s["words"]) for s in a["model"]), "every sentence shown rests on words that are in %s's passages" % first["slug"])
+            pg.goto(url, wait_until="load")
+            slug = next(q["slug"] for q in people if q["slug"] in passages)
+            box = pg.locator('#people .person-card:has(a[href="people/%s/"]) .quote-box' % slug)
+            box.locator("form.ask").wait_for(timeout=30000)
+            a = say(pg, box, first_try(box)[0])
+            print("     state: %s | %s" % (a["state"], a["notes"][:150]))
+            for para in a["paragraphs"]:
+                print("       " + " ".join(t for _, t in para))
+            for c in a["citations"]:
+                print("       - %s: %s" % (c["label"][:80], c["words"][0][:80]))
+            check(a["state"] == "answered" and a["paragraphs"] and a["citations"], "the real endpoint wrote a reply, and the page shows it with its citations", (a["state"], a["notes"]))
+            check(all(inside(slug, bare(w)) for c in a["citations"] for w in c["words"]), "every run of words cited is in %s's passages" % slug)
             if shots:
-                pg.locator("#model").screenshot(path=os.path.join(shots, "real_%s.png" % first["slug"]))
+                box.locator("xpath=ancestor::article[contains(@class,'person-card')]").screenshot(path=os.path.join(shots, "real_%s.png" % slug))
             ctx.close()
         b.close()
     if server:
