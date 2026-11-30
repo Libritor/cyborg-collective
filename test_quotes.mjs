@@ -85,7 +85,8 @@ for (const odd of [null, undefined, "a string", [null, 1, "x", {}, { text: 5 }, 
   ok(!Q.judge(odd, req).reply.some((x) => x.cites.length), "what is not a reply, or whose sources are not sources, states nothing");
 ok(Q.judge([item(C.cases[0])], { ...req, passages: [] }).tier === "refused", "no passages to hold it to: nothing stated is shown");
 // the citations under a reply
-const two = Q.judge([item(C.cases[12]), item(C.cases[10]), item(C.cases[0], 1)], req), list = Q.sources(two.reply, C.passages);
+const named = (why) => { const c = C.cases.find((x) => x.why === why); if (!c) throw new Error("no shared case called: " + why); return c; };
+const two = Q.judge([item(named("a name that is in the passage")), item(named("letters a PDF joined are the same words")), item(named("a statement whose words are in the passage it cites"), 1)], req), list = Q.sources(two.reply, C.passages);
 ok(list.length === 2 && list[0].n === 1 && list[1].n === 2 && JSON.stringify(two.reply.map((x) => x.refs)) === "[[1],[2],[1]]", "each passage is one citation, numbered in the order the reply comes to it");
 ok(list[0].words.length === 2 && list[0].source === C.passages[0], "with every run of words the reply rests on there, and its source taken from the page's own passage");
 

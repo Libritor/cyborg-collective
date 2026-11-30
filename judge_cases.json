@@ -7,7 +7,7 @@
   {"title": "RiverLog: A Recorder for River Sounds", "year": "2025", "loc": "p. 3", "by": "co-authored with Bo Other",
    "text": "RiverLog is a recorder for river sounds that we built for a canoe. It logs the water level every minute, and 1,250 hours of it are kept beside the Don River. We call the cabinet that holds it the “RiverBox”."},
   {"title": "Light Painting", "year": "2026", "loc": "p. 9", "by": "own",
-   "text": "A S.W.I.M. is a row of lights that is moved through the air. The ﬁrst one had 35 lights."}
+   "text": "A S.W.I.M. is a row of lights that is moved through the air. The ﬁrst one had 35 lights, and dozens more followed."}
  ],
  "cases": [
   {"why": "a statement whose words are in the passage it cites", "want": "said", "text": "RiverLog is something we built for a canoe, so that a river could be heard.", "cites": [[1, "a recorder for river sounds that we built for a canoe"]]},
@@ -19,6 +19,9 @@
   {"why": "a number the cited passage has (written with a comma there)", "want": "said", "text": "We have kept 1250 hours of it.", "cites": [[1, "hours of it are kept beside the Don River"]]},
   {"why": "a number the cited passage does not have", "want": "out", "text": "We have kept 9000 hours of it.", "cites": [[1, "hours of it are kept beside the Don River"]]},
   {"why": "a number from a passage the sentence does not cite", "want": "out", "text": "The canoe carries 35 of them.", "cites": [[1, "a recorder for river sounds that we built for a canoe"]]},
+  {"why": "an amount in words that is in no passage (a reply once made one up)", "want": "out", "text": "The canoe is roughly half a city block long.", "cites": [[1, "a recorder for river sounds that we built for a canoe"]]},
+  {"why": "an amount in words that only another passage has", "want": "out", "text": "Dozens of canoes carry it.", "cites": [[1, "a recorder for river sounds that we built for a canoe"]]},
+  {"why": "an amount in words that the cited passage has", "want": "said", "text": "After that one there were dozens.", "cites": [[2, "and dozens more followed"]]},
   {"why": "the year of the cited paper", "want": "said", "text": "In the 2025 paper we put it in a canoe.", "cites": [[1, "a recorder for river sounds that we built for a canoe"]]},
   {"why": "letters a PDF joined are the same words", "want": "said", "text": "The earliest of them had 35 lights.", "cites": [[2, "The first one had 35 lights"]]},
   {"why": "a name that is in nothing sent", "want": "out", "text": "We tried it with Marconi on the canoe.", "cites": [[1, "a recorder for river sounds that we built for a canoe"]]},
@@ -41,6 +44,7 @@
   {"why": "a deed told without a source, with a word between", "want": "out", "text": "We have always loved your question.", "cites": []},
   {"why": "a time after the papers", "want": "out", "text": "Last week I wrote more about your question.", "cites": []},
   {"why": "a number of its own in talk", "want": "out", "text": "There are 12 papers you can ask about.", "cites": []},
+  {"why": "an amount in words in talk", "want": "out", "text": "There are dozens of papers you can ask about.", "cites": []},
   {"why": "a number from the question, in talk", "want": "talk", "text": "The papers here don't reach back to 1999.", "cites": []},
   {"why": "a name of its own in talk", "want": "out", "text": "You could ask Marconi about that.", "cites": []},
   {"why": "talk that runs on too long", "want": "out", "text": "Thank you for your question, which is the sort of question that one can turn over and over and over again, from this side and from that side, without ever coming to the end of it at all.", "cites": []},

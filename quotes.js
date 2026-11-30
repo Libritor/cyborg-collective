@@ -8,7 +8,7 @@
 //
 // Which sentences are shown is decided by rules in code, by the endpoint and then again here (judge()):
 //   * a sentence that STATES something needs a source whose words really are in the passage it names, and may hold
-//     no number, name or quotation that is not in what it draws on;
+//     no number (or amount in words), name or quotation that is not in what it draws on;
 //   * a sentence that states nothing (a greeting, a question back, "the papers here don't go into that") needs no
 //     source, but must be short and tell nothing of the person: no opinion, feeling, memory, plan or advice;
 //   * no sentence may give an address or a telephone number.
@@ -230,7 +230,13 @@
   function norm(t) { return fold(t).replace(/[\u2013\u2014]/g, "-").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase(); }
   function apart(t) { return String(t).replace(/[\ufb00-\ufb04\u00ad]/g, fold); }       // the letters a PDF joins, and nothing else
   function tidy(t, most) { return String(t == null ? "" : t).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, most); }
-  function numbers(t) { return (norm(t).match(/\d[\d.,]*/g) || []).map(function (n) { return n.replace(/[.,]+$/, "").replace(/,/g, ""); }); }
+  // the numbers in a text, and the amounts written as words (a reply once put a pool at "half a city block")
+  function numbers(t) {
+    t = norm(t);
+    return (t.match(/\d[\d.,]*/g) || []).map(function (n) { return n.replace(/[.,]+$/, "").replace(/,/g, ""); })
+      .concat((t.match(/\b(?:half|halves|quarter|twice|thrice|tenfold|dozen|hundred|thousand|million|billion|trillion)s?\b/g) || [])
+        .map(function (w) { return w === "halves" ? w : w.replace(/s$/, ""); }));
+  }
   function within(some, all) { return some.every(function (x) { return all.indexOf(x) >= 0; }); }
   function strangers(sentence, known) {       // words with a capital letter, past the first one, that are in nothing the reply may draw on
     var out = [], first = true, m, rx = /[A-Za-z][\w'\u00c0-\u024f-]*/g, t = fold(sentence);
