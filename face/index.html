@@ -12,7 +12,7 @@
 <meta property="og:title" content="Your pulse and your expression, read by a camera">
 <meta property="og:description" content="The camera in front of you, read in this browser: a pulse from the colour of the skin, the expression on the face, and how often the eyes close. Nothing leaves the page.">
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="face.css?v=1">
+<link rel="stylesheet" href="face.css?v=2">
 <noscript><style>.needs-js { display: none !important; }</style></noscript>
 </head>
 <body class="face-page">
@@ -31,7 +31,7 @@
 
 <section id="read" class="needs-js">
   <h2>Read</h2>
-  <p class="sub">Sit facing the camera in even light and keep fairly still. The first pulse appears after about six seconds and settles over twelve.</p>
+  <p class="sub">Sit facing the camera in even light and keep fairly still. A first number appears, in grey, after about six seconds. It turns solid, and is called steady, once the same rhythm has held for eight seconds more.</p>
   <div class="face-read">
     <div class="face-left">
       <div class="face-stage" id="stage">
@@ -72,7 +72,7 @@
           <figcaption>The pulse wave the number is counted from, against seconds. It has no unit: it is a mix of the skin's colour channels, filtered to the range a heart can beat in.</figcaption>
         </figure>
         <p class="face-line">Beat-to-beat variation (rough): <b id="rmssd">–</b> ms RMSSD · <b id="sdnn">–</b> ms SDNN <span class="face-small" id="hrv-note">shown only while the pulse is clean</span></p>
-        <p class="face-small">Signal quality is how clearly one rhythm stands out of the noise. Under 15 % no pulse is shown at all, so a covered lens or an empty chair reads as nothing and never as a heart rate.</p>
+        <p class="face-small">Signal quality is how clearly one rhythm stands out of the noise over the last twelve seconds. Under 25 % no number is shown. Above it the number is grey: a reading still being made. It turns solid and is called steady only when the same rhythm has stood out, above 55 % and within 4 beats a minute of itself, for eight seconds running. A face that moves can throw up a rhythm by chance for a moment; it does not keep one.</p>
       </article>
 
       <article class="card face-card" id="expression-card">
@@ -107,7 +107,7 @@
             <span class="face-unit">of 100</span>
             <span class="face-state" id="arousal-state" data-state="idle">not reading</span>
           </div>
-          <p class="face-small">How far the pulse has moved from your own first 20 seconds of clean readings: a faster heart and less variation raise it. It compares you with yourself a moment ago, from numbers that are themselves estimates.</p>
+          <p class="face-small">How far the pulse has moved from your own first 20 seconds of steady readings: a faster heart and less variation raise it. It compares you with yourself a moment ago, from numbers that are themselves estimates.</p>
         </article>
       </div>
     </div>
@@ -126,10 +126,11 @@
       <tr><td>Pulse wave</td><td>POS (plane orthogonal to skin; Wang, den Brinker, Stuijk and de Haan, 2017): the three colour traces are mixed so that movement and changes of light mostly cancel and the pulse stays.</td><td><a href="rppg.js">rppg.js</a></td></tr>
       <tr><td>Heart rate</td><td>The wave is brought to 30 samples a second, its drift removed, and filtered to 0.7–4 Hz (42 to 240 beats a minute) without shifting it in time. The strongest rhythm in its spectrum is the heart rate.</td><td><a href="dsp.js">dsp.js</a></td></tr>
       <tr><td>Signal quality</td><td>The power at that rhythm and its first overtone, against the rest of the band, in decibels, mapped to 0–100 %.</td><td><a href="dsp.js">dsp.js</a></td></tr>
-      <tr><td>Beat-to-beat variation</td><td>Peaks of the wave are taken as beats; RMSSD and SDNN are computed from the times between them, with implausible gaps left out. Only attempted when quality is above 45 %.</td><td><a href="dsp.js">dsp.js</a></td></tr>
+      <tr><td>Steady</td><td>A reading is called steady when, for eight seconds running, every reading had a quality above 55 % and all of them named the same rate, within 4 beats a minute. A quality score alone is fooled by colour that wanders; a rhythm that holds is not.</td><td><a href="steady.js">steady.js</a></td></tr>
+      <tr><td>Beat-to-beat variation</td><td>Peaks of the wave are taken as beats; RMSSD and SDNN are computed from the times between them, with implausible gaps left out. Shown only while the pulse is steady.</td><td><a href="dsp.js">dsp.js</a></td></tr>
       <tr><td>Expression</td><td>Hand-written rules turn the 52 shape numbers into seven scores, and a softmax turns the scores into shares that sum to 100 %.</td><td><a href="expression.js">expression.js</a></td></tr>
       <tr><td>Eyes</td><td>Each eye's height over its width, from six of the points. Closed-then-open is a blink.</td><td><a href="eyes.js">eyes.js</a></td></tr>
-      <tr><td>Arousal</td><td>Heart rate above, and RMSSD below, the median of the first 20 seconds of clean readings.</td><td><a href="arousal.js">arousal.js</a></td></tr>
+      <tr><td>Arousal</td><td>Heart rate above, and RMSSD below, the median of the first 20 seconds of steady readings.</td><td><a href="arousal.js">arousal.js</a></td></tr>
     </tbody>
   </table>
   </div>
@@ -149,12 +150,13 @@
   <b>How this page is honest</b>
   <ul>
     <li>Nothing leaves: the page's first line of source is a rule the browser keeps (a Content-Security-Policy) that lets it load its own files and talk to no other site. The page's test runs it with a camera and fails if any request goes anywhere but this site's own files.</li>
-    <li>Pulse: a published method, and its accuracy depends on light, stillness and how much skin the camera sees. The signal quality beside it is the measure of how far to trust it. It has been checked against made-up colour traces with a known pulse (<a href="test_face.mjs">test_face.mjs</a>) and, in a browser, against a film of a face whose skin was made to pulse at a known rate (<a href="test_face_page.py">test_face_page.py</a>). It has not been compared here with a chest strap or a finger sensor on a person.</li>
+    <li>Pulse: a published method, and its accuracy depends on light, stillness and how much skin the camera sees. It has been checked against made-up colour traces with a known pulse (<a href="test_face.mjs">test_face.mjs</a>) and, in a browser, against a film of a face whose skin was made to pulse at a known rate (<a href="test_face_page.py">test_face_page.py</a>). It has not been compared here with a chest strap or a finger sensor on a person.</li>
+    <li>Steady: the method's own quality score is not proof of a pulse. Tried here on 100 one-minute runs of made-up colour with no pulse in it (sensor noise, and colour wandering slowly, at a middling pace and fast, as a moving face gives), the score alone passed the line for a moment in about three runs in ten. Asked to hold the same rhythm for eight seconds, none did; the same test fails if one ever does. A grey number has not passed that rule, and a solid one has only passed it: it is still an estimate.</li>
     <li>Beat-to-beat variation: from twelve seconds of a camera's wave sampled 30 times a second, which adds about 33 ms of uncertainty to every beat. The standard for these measures is five minutes from a sensor on the body. Read it as a rough trend within one sitting.</li>
     <li>Expression: rules written by hand over a model's shape numbers. It was not trained on labelled faces, and no accuracy is claimed for it. It names expressions, never feelings.</li>
-    <li>Eyes and arousal: fixed thresholds and a baseline of twenty seconds. Glasses, a turned head or a slow camera change them.</li>
+    <li>Eyes and arousal: fixed thresholds and a baseline of twenty seconds. Glasses, a turned head or poor light change them.</li>
   </ul>
 </footer>
-<script type="module" src="face.js?v=1"></script>
+<script type="module" src="face.js?v=2"></script>
 </body>
 </html>

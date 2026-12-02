@@ -10,6 +10,7 @@ import { RppgEngine } from './rppg.js';
 import { EyeTracker } from './eyes.js';
 import { readExpression, EXPRESSIONS } from './expression.js';
 import { ArousalEstimator } from './arousal.js';
+import { SteadyJudge } from './steady.js';
 
 const WINDOW_S = 12;          // seconds of skin colour the pulse is counted from
 const BASELINE_S = 20;        // seconds of clean readings taken as the person's own baseline
@@ -31,6 +32,7 @@ const PREFER = params.get('engine') === 'cpu' ? 'cpu' : 'gpu';
 const rppg = new RppgEngine({ windowSec: WINDOW_S, minSec: 6 });
 const eyes = new EyeTracker({ earThreshold: 0.21 });
 const arousal = new ArousalEstimator({ calibrationSec: BASELINE_S });
+const judge = new SteadyJudge();   // steady = the same rhythm, clean, for eight seconds running
 
 // what the page knows at this moment; the page's test reads it as window.__face.state
 const state = {
@@ -40,12 +42,13 @@ const state = {
   frames: 0, samples: 0, fps: 0,
   pulse: 'idle',              // idle | collecting | reading | steady | low | none
   bpm: null, quality: 0, progress: 0, rmssd: null, sdnn: null,
+  heldFor: 0,                 // seconds the present clean rhythm has held; steady at judge.holdSec
   expression: null,           // { dominant, share, shares }
   ear: null, blinks: 0, closure: null,
   arousal: null, arousalState: 'idle', baselineLeft: 0,
   status: '',
 };
-window.__face = { state, engine: rppg };
+window.__face = { state, engine: rppg, judge };
 
 let stream = null;
 let landmarker = null;
@@ -115,7 +118,7 @@ async function start() {
       state.model = 'failed';
     }
     if (!state.running) return;         // stopped while the model was loading
-    rppg.reset(); lastSampleT = 0;      // start the window from the first picture the model reads
+    rppg.reset(); judge.reset(); lastSampleT = 0;      // start the window from the first picture the model reads
   }
   say(runningWords());
 }
@@ -145,11 +148,11 @@ function stop(why) {
 }
 
 function resetReadings() {
-  rppg.reset(); eyes.reset(); arousal.reset();
+  rppg.reset(); eyes.reset(); arousal.reset(); judge.reset();
   lastSampleT = 0; shown = { bpm: null, at: 0 };
   boxes = null; points = null; exprSum = null; exprN = 0;
   Object.assign(state, {
-    face: false, frames: 0, samples: 0, fps: 0, pulse: 'idle', bpm: null, quality: 0, progress: 0,
+    face: false, frames: 0, samples: 0, fps: 0, pulse: 'idle', bpm: null, quality: 0, progress: 0, heldFor: 0,
     rmssd: null, sdnn: null, expression: null, ear: null, blinks: 0, closure: null, arousal: null, arousalState: 'idle', baselineLeft: 0,
   });
 }
@@ -270,19 +273,27 @@ function tick() {
     state.pulse = 'idle';
   } else if (stale) {
     state.pulse = (lastSampleT || state.frames > 30) ? 'none' : 'collecting';
-    state.quality = 0; state.progress = 0; state.bpm = null; state.rmssd = null; state.sdnn = null;
+    state.quality = 0; state.progress = 0; state.bpm = null; state.rmssd = null; state.sdnn = null; state.heldFor = 0;
+    judge.reset();
     if (levelShown) state.arousalState = 'held';
   } else if (!res) {
     state.pulse = 'collecting';
-    state.quality = 0; state.bpm = null; state.rmssd = null; state.sdnn = null;
+    state.quality = 0; state.bpm = null; state.rmssd = null; state.sdnn = null; state.heldFor = 0;
+    judge.reset();
     if (levelShown) state.arousalState = 'held';
   } else {
+    // The engine's quality says how far one rhythm stands out now. Only the judge says steady: the same rhythm,
+    // clean, for eight seconds running. Under 25 % no number is shown; between, the number is a reading being made.
+    const held = judge.update(t, res.rawBpm, res.quality);
+    const steady = held.steady && res.bpm != null;
     state.quality = res.quality;
-    state.bpm = res.bpm;
-    state.rmssd = res.hrv ? Math.round(res.hrv.rmssd) : null;
-    state.sdnn = res.hrv ? Math.round(res.hrv.sdnn) : null;
-    state.pulse = res.quality > 55 ? 'steady' : res.quality > 25 ? 'reading' : 'low';
-    const a = arousal.update(t, res.bpm, state.rmssd, res.quality);
+    state.heldFor = held.heldFor;
+    state.pulse = steady ? 'steady' : res.quality > 25 ? 'reading' : 'low';
+    state.bpm = state.pulse === 'low' ? null : res.bpm;
+    // beat-to-beat variation, and the arousal index that rests on it, only from a pulse that is steady
+    state.rmssd = steady && res.hrv ? Math.round(res.hrv.rmssd) : null;
+    state.sdnn = steady && res.hrv ? Math.round(res.hrv.sdnn) : null;
+    const a = arousal.update(t, res.bpm, state.rmssd, steady ? res.quality : 0);
     state.arousal = a.calibrating ? null : a.index;
     state.arousalState = a.calibrating ? 'baseline' : (a.held ? 'held' : a.level);
     state.baselineLeft = a.calibrating ? Math.max(0, Math.ceil(BASELINE_S - a.elapsed)) : 0;
@@ -304,7 +315,7 @@ function tick() {
   drawWave(res && res.waveform ? res.waveform : null, res ? res.fs : 30);
 }
 
-const PULSE_WORDS = { idle: 'not reading', collecting: 'collecting', reading: 'reading', steady: 'steady', low: 'low signal', none: 'no signal' };
+const PULSE_WORDS = { idle: 'not reading', collecting: 'collecting', reading: 'reading, not yet steady', steady: 'steady', low: 'low signal', none: 'no signal' };
 
 function setBar(fillId, barId, numId, value) {
   const v = value == null ? null : Math.max(0, Math.min(100, Math.round(value)));
@@ -320,10 +331,12 @@ function render() {
   const held = !live && shown.bpm != null && state.running && now - shown.at < HOLD_MS;
   bpm.textContent = live ? state.bpm : held ? shown.bpm : '–';
   bpm.classList.toggle('held', held);
+  bpm.classList.toggle('tentative', live && state.pulse !== 'steady');   // grey until the rhythm has held
 
   const ps = $('pulse-state');
   ps.dataset.state = state.pulse;
-  ps.textContent = PULSE_WORDS[state.pulse];
+  const building = state.pulse === 'reading' && state.heldFor >= 1;
+  ps.textContent = building ? 'holding: ' + Math.floor(state.heldFor) + ' of ' + judge.holdSec + ' s' : PULSE_WORDS[state.pulse];
 
   const on = state.running && state.pulse !== 'idle';
   setBar('quality-fill', 'quality-bar', 'quality-n', on && state.pulse !== 'collecting' ? state.quality : null);
@@ -351,7 +364,7 @@ function render() {
   const as = $('arousal-state');
   $('arousal').textContent = state.arousal == null ? '–' : state.arousal;
   if (!state.running || state.arousalState === 'idle') { as.dataset.state = 'idle'; as.textContent = state.running ? 'waiting for a pulse' : 'not reading'; }
-  else if (state.arousalState === 'baseline') { as.dataset.state = 'baseline'; as.textContent = state.baselineLeft > 0 ? 'learning your baseline: ' + state.baselineLeft + ' s' : 'learning your baseline: needs a cleaner pulse'; }
+  else if (state.arousalState === 'baseline') { as.dataset.state = 'baseline'; as.textContent = state.baselineLeft > 0 ? 'learning your baseline: ' + state.baselineLeft + ' s' : 'learning your baseline: needs a steady pulse'; }
   else if (state.arousalState === 'held') { as.dataset.state = 'low'; as.textContent = 'held: the pulse is not clean'; }
   else { as.dataset.state = 'steady'; as.textContent = state.arousalState; }
 }

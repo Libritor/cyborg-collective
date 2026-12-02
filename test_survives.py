@@ -318,7 +318,7 @@ def browser_checks(url, serve):
         check(pg.locator('nav a[href="face/"]').count() == 1 and all(pg.locator('#camera a.door[href="%s"]' % h).is_visible() for h in ("face/", "face/#how", "face/#not")),
               "home, scripts off: the menu and a section open the camera page, how its numbers are made and what it does not do")
         pg.goto(url + "face/", wait_until="load")
-        check(pg.locator("#plain").is_visible() and pg.locator("#start").is_hidden() and pg.locator("table.face-how tbody tr").count() == 9 and "does not score lying" in pg.inner_text("#not"),
+        check(pg.locator("#plain").is_visible() and pg.locator("#start").is_hidden() and pg.locator("table.face-how tbody tr").count() == 10 and "does not score lying" in pg.inner_text("#not"),
               "the camera page, scripts off: it says the camera part is left out, shows no dead button, and still tells how each number is made and what it does not do")
         pg.goto(url, wait_until="load")
         pg.goto(url + "head/", wait_until="load")

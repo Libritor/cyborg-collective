@@ -12,6 +12,7 @@ import { readExpression, EXPRESSIONS } from './expression.js';
 import { EyeTracker } from './eyes.js';
 import { ArousalEstimator } from './arousal.js';
 import { landmarkBox, faceBounds, averageEAR, LEFT_EYE, RIGHT_EYE } from './landmarks.js';
+import { SteadyJudge } from './steady.js';
 
 let passed = 0;
 const failed = [];
@@ -74,8 +75,78 @@ check(Math.abs(dsp.estimateHR(tone, 30).bpm - 72) < 1, 'a pure 1.2 Hz tone is 72
   check(b && Math.abs(b.rmssd - 200) < 1e-6, 'beats alternating 700 and 900 ms: RMSSD is 200 ms', b && b.rmssd);
 }
 
+console.log('steady');
+{
+  // the rule itself, on readings written out by hand: three a second
+  const feed = (j, from, to, bpm, q) => { let r = null; for (let t = from; t < to - 1e-9; t += 1 / 3) r = j.update(t, typeof bpm === 'function' ? bpm(t) : bpm, q); return r; };
+  let j = new SteadyJudge();
+  check(feed(j, 0, 7.9, 72, 80).steady === false, 'a clean rhythm that has held for under eight seconds is not yet steady');
+  check(feed(j, 7.9, 9, 72, 80).steady === true, 'held for eight seconds, it is');
+  check(j.update(9, 72, 50).steady === false && feed(j, 9.34, 17, 72, 80).steady === false && feed(j, 17, 18, 72, 80).steady === true,
+    'one reading under the quality line breaks it, and it takes eight more seconds to be steady again');
+  j = new SteadyJudge();
+  check(feed(j, 0, 20, (t) => (t < 5 ? 72 : 110), 80).steady === true && j.since >= 5 - 1e-9, 'a rhythm that jumps starts the count again from the jump', j.since);
+  j = new SteadyJudge();
+  check(feed(j, 0, 30, (t) => 72 + 6 * Math.sin(t), 90).steady === false, 'a rhythm that keeps moving by more than 4 beats a minute is never steady, however clean');
+  j = new SteadyJudge();
+  check(feed(j, 0, 30, (t) => 72 + 0.2 * t, 90).steady === true, 'a heart that speeds up slowly (12 beats a minute over a minute) stays steady');
+  j = new SteadyJudge();
+  check(feed(j, 0, 30, null, 90).steady === false && feed(j, 30, 60, 72, 55).steady === false, 'no rate, or a quality on the line and not above it, is never steady');
+}
+{
+  // The rule against colour with NO pulse in it: sensor noise, and colour that wanders slowly, at a middling pace
+  // and fast, as the skin patches of a moving face give. 25 one-minute runs of each. The engine's quality score
+  // alone passes its line by chance; the rule must never be fooled.
+  const g12 = () => { let u = 0; for (let i = 0; i < 12; i++) u += rnd(); return u - 6; };
+  function readings({ seconds = 60, amp = 0, bpm = 72, walk = 0, rho = 0.97, white = 0.3 }) {
+    const e = new RppgEngine({ windowSec: 12, minSec: 6 });
+    let t = 0, wr = 0, wg = 0, wb = 0, next = 6;
+    const out = [];
+    while (t < seconds) {
+      wr = rho * wr + walk * g12(); wg = rho * wg + walk * g12(); wb = rho * wb + walk * g12();
+      const p = Math.sin(2 * Math.PI * (bpm / 60) * t), drift = 1.5 * Math.sin(2 * Math.PI * 0.25 * t);
+      e.push(t, 180 - 0.3 * amp * p + drift + wr + white * g12(), 120 + amp * p + drift + wg + white * g12(), 110 - 0.1 * amp * p + drift + wb + white * g12());
+      t += (1 / 30) * (0.85 + 0.3 * rnd());
+      if (t >= next) { out.push({ t, r: e.compute() }); next += 1 / 3; }
+    }
+    return out;
+  }
+  function judged(rows, truth) {
+    const j = new SteadyJudge();
+    let byScore = 0, byRule = 0, first = null, wrong = 0;
+    for (const { t, r } of rows) {
+      if (r && r.quality > 55) byScore++;
+      const s = r ? j.update(t, r.rawBpm, r.quality) : j.update(t, null, 0);
+      if (s.steady) { byRule++; if (first == null) first = t; if (truth != null && Math.abs(r.rawBpm - truth) > 4) wrong++; }
+    }
+    return { byScore, byRule, first, wrong };
+  }
+  seed = 24680;
+  const kinds = [{ walk: 0 }, { walk: 0.3, rho: 0.97 }, { walk: 0.15, rho: 0.99 }, { walk: 0.5, rho: 0.9 }];
+  let runs = 0, scoreFooled = 0, ruleFooled = 0;
+  for (const kind of kinds) {
+    for (let i = 0; i < 25; i++) {
+      const k = judged(readings(kind));
+      runs++; if (k.byScore) scoreFooled++; if (k.byRule) ruleFooled++;
+    }
+  }
+  check(scoreFooled >= 15, 'colour with no pulse: the quality score alone passes its line by chance in a good share of ' + runs + ' one-minute runs (' + scoreFooled + ')', scoreFooled);
+  check(ruleFooled === 0, 'the same ' + runs + ' minutes are never called steady by the rule', ruleFooled + ' runs fooled it');
+  console.log('  (no pulse, ' + runs + ' one-minute runs: the score alone passed its line in ' + scoreFooled + ', the rule in ' + ruleFooled + ')');
+  // and a real pulse in wandering colour is accepted, soon, at the right rate
+  let accepted = 0, latest = 0, wrong = 0, wrongByScore = 0;
+  for (let i = 0; i < 12; i++) {
+    const rows = readings({ amp: 1.0, walk: 0.15, rho: 0.97 });
+    const k = judged(rows, 72);
+    if (k.first != null) { accepted++; latest = Math.max(latest, k.first); }
+    wrong += k.wrong;
+    wrongByScore += rows.filter(({ r }) => r && r.quality > 55 && Math.abs(r.rawBpm - 72) > 4).length;
+  }
+  check(accepted === 12 && latest <= 30 && wrong === 0, 'a pulse of 72 in wandering colour is called steady in every one of 12 runs, within half a minute, never at a wrong rate', JSON.stringify({ accepted, latest, wrong, wrongByScore }));
+}
+
 console.log('expression');
-const shape = (o) => Object.entries(o).map(([categoryName, score]) => ({ categoryName, score }));
+const shape =(o) => Object.entries(o).map(([categoryName, score]) => ({ categoryName, score }));
 const sum = (x) => EXPRESSIONS.reduce((s, k) => s + x.shares[k], 0);
 const cases = [
   ['a still face', {}, 'neutral'],

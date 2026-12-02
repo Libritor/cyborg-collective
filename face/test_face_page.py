@@ -14,7 +14,12 @@ camera: the camera's stream, the face model finding the face, the skin patches, 
 
     a film pulsing 72 times a minute    the page must read 72, steadily
     a film pulsing 96 times a minute    the page must read 96: it follows the film, it does not guess a likely number
-    the same film with no pulse in it   the page must never call anything steady
+    the same film with no pulse in it   the page must never call anything steady, and never show a solid number
+
+The film with no pulse is thirty seconds long where the others are ten. A film played round and round is itself a
+rhythm: whatever its noise does, it does again every loop. The page looks at twelve seconds at a time, so a
+thirty-second film never shows it the same stretch twice in one look, and what it sees is noise, as from a camera.
+(The pulsing films may repeat: a pulse is meant to.)
 
 It also checks what the page promises: that the camera is not touched until Start is pressed, that every request
 the page makes is for one of this site's own files, that the browser refuses it a request to anywhere else, that
@@ -26,6 +31,7 @@ What it cannot check: a person. A film of a still face has no movement, no chang
 import functools
 import http.server
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -45,6 +51,7 @@ ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 URL = ARGS[0] if ARGS else None
 OUT = ARGS[1] if len(ARGS) > 1 else None
 W, H, FPS, LOOP_S = 480, 360, 30, 10          # the film: ten seconds, played round and round
+STILL_S = 30                                  # the film with no pulse: long enough that no 12-second look sees a stretch twice
 passed, failed = 0, []
 
 
@@ -58,10 +65,10 @@ def check(ok, what, detail=""):
 
 
 # ------------------------------------------------------------------ the film
-def make_film(path, bpm, depth=0.02, seed=7):
-    """A ten-second film of the photograph, the face's skin pulsing `bpm` times a minute. The loop holds a whole
-    number of beats and of drift cycles, so it joins itself without a jump. depth=0 leaves the pulse out."""
-    assert (bpm * LOOP_S) % 60 == 0, "the loop must hold a whole number of beats"
+def make_film(path, bpm, depth=0.02, seed=7, seconds=LOOP_S):
+    """A film of the photograph, the face's skin pulsing `bpm` times a minute. The loop holds a whole number of
+    beats and of drift cycles, so it joins itself without a jump. depth=0 leaves the pulse out."""
+    assert (bpm * seconds) % 60 == 0 and seconds % 5 == 0, "the loop must hold a whole number of beats and of drift cycles"
     photo = Image.open(PHOTO).convert("RGB").crop((112, 140, 912, 740)).resize((W, H), Image.LANCZOS)   # 4:3 round the face
     base = np.asarray(photo, dtype=np.float32)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -71,7 +78,7 @@ def make_film(path, bpm, depth=0.02, seed=7):
     rng = np.random.default_rng(seed)
     with open(path, "wb") as f:
         f.write(b"YUV4MPEG2 W%d H%d F%d:1 Ip A1:1 C420jpeg\n" % (W, H, FPS))
-        for i in range(FPS * LOOP_S):
+        for i in range(FPS * seconds):
             t = i / FPS
             beat = np.sin(2 * np.pi * (bpm / 60) * t)
             drift = 1 + 0.01 * np.sin(2 * np.pi * 0.2 * t)                   # the room's light, breathing
@@ -195,8 +202,17 @@ def film_run(p, site, tmp, bpm, first):
         pass
     st = pg.evaluate(STATE)
     check(st["face"] and st["samples"] > 30, "the model finds the face in the film, and skin colour is being read (%d pictures a second)" % st["fps"], st)
+    if first:
+        # before the rhythm has held for eight seconds: a number may show, but grey, and it is not called steady
+        try:
+            pg.wait_for_function("() => window.__face.state.bpm !== null", timeout=30000)
+        except Exception:
+            pass
+        early = pg.evaluate("() => ({ s: JSON.parse(JSON.stringify(window.__face.state)), grey: document.getElementById('bpm').classList.contains('tentative'), words: document.getElementById('pulse-state').textContent })")
+        check(early["s"]["bpm"] is not None and early["s"]["pulse"] == "reading" and early["grey"] and early["s"]["heldFor"] < 8 and early["s"]["rmssd"] is None,
+              "the first number is shown grey, as a reading being made (%s), with no beat-to-beat variation yet" % early["words"], early)
     try:
-        pg.wait_for_function("() => window.__face.state.pulse === 'steady' && window.__face.state.progress >= 99", timeout=45000)
+        pg.wait_for_function("() => window.__face.state.pulse === 'steady' && window.__face.state.progress >= 99", timeout=60000)
     except Exception:
         pass
     rows = watch(pg, 8)
@@ -206,7 +222,9 @@ def film_run(p, site, tmp, bpm, first):
           "the page reads %d a minute, within 3, for eight seconds running (read %s to %s)" % (bpm, min(read or [0]), max(read or [0])), rows[-1])
     check(steady == len(rows) and min(r["quality"] for r in rows) > 55, "and calls it steady throughout (signal quality %d to %d %%)" % (min(r["quality"] for r in rows), max(r["quality"] for r in rows)))
     shown = pg.locator("#bpm").inner_text().strip()
-    check(shown.isdigit() and abs(int(shown) - bpm) <= 3 and pg.locator("#pulse-state").inner_text().strip() == "steady", "the number on the page is that reading (%s)" % shown)
+    solid = pg.evaluate("() => !document.getElementById('bpm').classList.contains('tentative') && !document.getElementById('bpm').classList.contains('held')")
+    check(shown.isdigit() and abs(int(shown) - bpm) <= 3 and pg.locator("#pulse-state").inner_text().strip() == "steady" and solid and rows[-1]["heldFor"] >= 8,
+          "the number on the page is that reading, solid now that the rhythm has held (%s)" % shown)
     if first:
         st = rows[-1]
         x = st["expression"]
@@ -265,19 +283,28 @@ def main():
         film_run(p, site, tmp, 96, first=False)
 
         print("4. the same film with no pulse in it: nothing is called steady")
-        film = make_film(os.path.join(tmp, "still.y4m"), 72, depth=0.0)
+        film = make_film(os.path.join(tmp, "still.y4m"), 72, depth=0.0, seconds=STILL_S)
         b = launch(p, film)
         pg, seen, _ = open_page(b, site)
         pg.locator("#start").click()
         pg.wait_for_function("() => window.__face.state.face && window.__face.state.progress >= 99", timeout=120000)
-        rows = watch(pg, 12)
+        solid = []
+        rows = []
+        end = time.time() + 30
+        while time.time() < end:
+            rows.append(pg.evaluate(STATE))
+            solid.append(pg.evaluate("() => { const b = document.getElementById('bpm'); return /\\d/.test(b.textContent) && !b.classList.contains('tentative') && !b.classList.contains('held'); }"))
+            pg.wait_for_timeout(400)
         states = sorted({r["pulse"] for r in rows})
-        check("steady" not in states and max(r["quality"] for r in rows) <= 55, "a face with no pulse in its colour is never called steady (states seen: %s; quality at most %d %%)" % (", ".join(states), max(r["quality"] for r in rows)))
-        check(all(r["rmssd"] is None for r in rows), "and no beat-to-beat variation is made up for it")
+        check("steady" not in states and not any(solid),
+              "a face with no pulse in its colour is never called steady in thirty seconds, and no solid number is shown (states seen: %s; quality at most %d %%; longest hold %.1f s)"
+              % (", ".join(states), max(r["quality"] for r in rows), max(r["heldFor"] for r in rows)), states)
+        check(all(r["rmssd"] is None for r in rows) and all(r["arousal"] is None for r in rows), "and no beat-to-beat variation and no arousal index are made up for it")
         check(rows[-1]["face"] and rows[-1]["expression"] is not None, "while the face itself is still found and its expression read")
         if OUT:
             pg.screenshot(path=os.path.join(OUT, "face_no_pulse.png"), full_page=True)
         b.close()
+        os.remove(film)                            # only once the browser that plays it has closed
 
         print("5. the face model does not arrive: the pulse is read from the middle of the picture, and the page says so")
         film = make_film(os.path.join(tmp, "pulse_72.y4m"), 72)
@@ -287,7 +314,7 @@ def main():
         pg.wait_for_function("() => window.__face.state.model === 'failed'", timeout=30000)
         check("could not be loaded" in pg.locator("#cam-status").inner_text() and "middle of the picture" in pg.locator("#cam-status").inner_text(), "the page says the model could not be loaded and where it reads instead")
         try:
-            pg.wait_for_function("() => window.__face.state.pulse === 'steady' && window.__face.state.progress >= 99", timeout=45000)
+            pg.wait_for_function("() => window.__face.state.pulse === 'steady' && window.__face.state.progress >= 99", timeout=60000)
         except Exception:
             pass
         rows = watch(pg, 5)
@@ -312,11 +339,11 @@ def main():
         print("7. scripts off, and a phone")
         pg, seen, _ = open_page(b, site, js=False)
         check(pg.locator("#plain").is_visible() and pg.locator("#read").is_hidden() and pg.locator("#start").is_hidden(), "scripts off: a note says the camera part is left out, and no dead button is shown")
-        check(pg.locator("table.face-how tbody tr").count() == 9 and "does not score lying" in pg.inner_text("#not") and "How this page is honest" in pg.inner_text("footer"),
+        check(pg.locator("table.face-how tbody tr").count() == 10 and "does not score lying" in pg.inner_text("#not") and "How this page is honest" in pg.inner_text("footer"),
               "scripts off: how each number is made, what the page does not do, and how it is honest are all there")
         named = pg.evaluate("() => [...document.querySelectorAll('table.face-how a, footer a, #how .status a')].map((a) => a.getAttribute('href')).filter((h) => !/^https?:/.test(h))")
         answers = [h for h in sorted(set(named)) if pg.context.request.get(site + "face/" + h).status != 200]
-        check(len(set(named)) >= 9 and not answers, "every file the page names for a step or a check is there to open (%d files)" % len(set(named)), answers)
+        check(len(set(named)) >= 10 and not answers, "every file the page names for a step or a check is there to open (%d files)" % len(set(named)), answers)
         pg, seen, _ = open_page(b, site, width=390, height=844)
         pg.wait_for_timeout(800)
         over = pg.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
@@ -326,10 +353,7 @@ def main():
         pg, seen, _ = open_page(b, site, path="")
         check(pg.locator('nav a[href="face/"]').count() == 1 and pg.locator('#camera a.door[href="face/"]').count() == 1, "the home page opens this page from its menu and from a section of its own")
         b.close()
-    try:
-        os.rmdir(tmp)
-    except OSError:
-        pass
+    shutil.rmtree(tmp, ignore_errors=True)         # the films are large: none is left behind
     if server:
         server.shutdown()
     print("PASS %d checks" % passed if not failed else "FAIL %d of %d: %s" % (len(failed), passed + len(failed), failed))

@@ -39,7 +39,7 @@
 .face-hero { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 10px; }
 .face-big { font-size: 56px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; min-width: 1.2ch; }
 .face-big.small { font-size: 40px; }
-.face-big.held { color: var(--muted); }
+.face-big.held, .face-big.tentative { color: var(--muted); }   /* a number not, or no longer, to be trusted yet */
 .face-unit { color: var(--muted); font-size: 14px; }
 .face-state { margin-left: auto; font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .face-state::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--noclaim); margin-right: 6px; vertical-align: 1px; }
