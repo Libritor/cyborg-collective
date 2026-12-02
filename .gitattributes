@@ -1,1 +1,4 @@
 music/eeg/*.bin binary
+# the face model and its library are kept exactly as their publishers give them: no line-ending changes, so the
+# checksums in face/vendor/mediapipe/README.md hold on every checkout
+face/vendor/** -text

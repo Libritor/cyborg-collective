@@ -176,6 +176,22 @@ def file_checks():
     else:
         print("  (PyMuPDF not importable: the receipt card's numbers were not read against the preprint)")
 
+    # the camera page: its face library and model are kept beside it, unchanged from their publishers' copies
+    import hashlib
+    fv = os.path.join(ROOT, "face", "vendor", "mediapipe")
+    listed = {name: digest for digest, name in re.findall(r"^    ([0-9a-f]{64})  (\S+)$", read("face/vendor/mediapipe/README.md"), re.M)}
+    wrong = [n for n, h in listed.items() if not os.path.exists(os.path.join(fv, n)) or hashlib.sha256(open(os.path.join(fv, n), "rb").read()).hexdigest() != h]
+    check(len(listed) == 6 and not wrong and os.path.exists(os.path.join(fv, "LICENSE")),
+          "the face library and model the camera page uses are kept beside it with their licence, each file the one its publisher gives (%d checksums)" % len(listed), wrong)
+    # ... and it may talk to no other site: the rule is in the page for the browser to keep, and none of the page's
+    # own scripts sends or stores anything
+    m = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', read("face/index.html"))
+    rule = {d.split()[0]: d.split()[1:] for d in m.group(1).split(";") if d.strip()} if m else {}
+    sends = [rel for rel in scripts() if rel.startswith("face/")
+             and re.search(r"\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|localStorage|sessionStorage|indexedDB|document\.cookie", read(rel))]
+    check(rule.get("default-src") == ["'self'"] and rule.get("connect-src") == ["'self'"] and rule.get("form-action") == ["'none'"] and not sends,
+          "the camera page carries the rule that lets it talk to no other site, and none of its own scripts sends or stores anything", (rule, sends))
+
     # people: a page only for someone in the list; a share is on a page only if the list gives it to that person;
     # nobody else's typed name is on anyone's page; each page is written whole, with one script on top of it
     pidx = json.loads(read("people/index.json"))["people"]
@@ -298,6 +314,12 @@ def browser_checks(url, serve):
         for i in range(films.count()):
             r = pg.context.request.get(url + "space/" + films.nth(i).get_attribute("href"), headers={"Range": "bytes=0-1023"})
             check(r.status in (200, 206) and "video/mp4" in r.headers.get("content-type", ""), "rooms: %s is a video file that answers" % films.nth(i).get_attribute("href"), r.status)
+        check(pg.locator('nav a[href="face/"]').count() == 1 and all(pg.locator('#camera a.door[href="%s"]' % h).is_visible() for h in ("face/", "face/#how", "face/#not")),
+              "home, scripts off: the menu and a section open the camera page, how its numbers are made and what it does not do")
+        pg.goto(url + "face/", wait_until="load")
+        check(pg.locator("#plain").is_visible() and pg.locator("#start").is_hidden() and pg.locator("table.face-how tbody tr").count() == 9 and "does not score lying" in pg.inner_text("#not"),
+              "the camera page, scripts off: it says the camera part is left out, shows no dead button, and still tells how each number is made and what it does not do")
+        pg.goto(url, wait_until="load")
         pg.goto(url + "head/", wait_until="load")
         check(pg.locator("#plain").is_visible() and pg.locator("#plain img[src='still.png']").count() == 1 and "CT scan" in pg.inner_text("#plain"),
               "the head, scripts off: its still picture and its words stand in")
@@ -469,7 +491,7 @@ def browser_checks(url, serve):
         pg.context.close()
 
         print("7. a phone: nothing slides sideways")
-        for path in ("", "record.html", "space/", "head/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
+        for path in ("", "record.html", "space/", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
             pg, _ = page(width=390, height=844)
             pg.goto(url + path, wait_until="load")
             if path == "":
