@@ -48,6 +48,10 @@ const spike = createHearts();
 spike.push("x", garmin(40), 0);
 for (let s = 1; s < 20; s += 1) spike.push("x", garmin(70), s);
 check(spike.current(["x"], 19).rest >= 69, "one odd first reading does not become the rest");
+const early = createHearts();
+for (let s = 0; s < 3; s += 1) early.push("y", garmin(64), s);
+for (let s = 3; s < 30; s += 1) early.push("y", garmin(98), s);
+check(early.current(["y"], 29).rest === 64 && early.current(["y"], 29).lift === 1, "a heart that speeds up three readings into the share is lifted: the rest it set stays");
 hearts.forget("calm-heron-12");
 check(hearts.current(["calm-heron-12"], 1059) === null, "a sharer who leaves takes their heart along");
 

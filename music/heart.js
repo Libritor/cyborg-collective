@@ -52,15 +52,17 @@ export function createHearts() {
     const h = heartFrame(frame);
     if (!h || typeof pseudonym !== "string" || !pseudonym) return false;
     const key = `${pseudonym}|${h.source}`;
-    const one = hearts.get(key) || { pseudonym, source: h.source, recent: [], rest: null };
+    const one = hearts.get(key) || { pseudonym, source: h.source, recent: [], rest: null, low: null };
     one.bpm = h.bpm;
     one.device = h.device || one.device || "";
     one.at = at;
     one.recent.push(h.bpm);
     if (one.recent.length > STEADY_N) one.recent.shift();
     const steady = median(one.recent);
-    // rest: with too few readings to call anything a rest, the median so far; then the lowest steady rate of the share
-    one.rest = one.recent.length < 5 ? steady : Math.min(one.rest ?? steady, steady);
+    // rest: the lowest steady rate of the share, a median of at least three readings so one odd reading cannot set
+    // it; before there are three, the readings so far
+    if (one.recent.length >= 3) one.low = one.low === null ? steady : Math.min(one.low, steady);
+    one.rest = one.low ?? steady;
     hearts.set(key, one);
     return true;
   }
