@@ -68,13 +68,16 @@ export async function mountAverage(root, { top = null } = {}) {
   // the top of the page: the music is playing, which style, how to stop it, where to read about it
   let topButton = null;
   let topLine = null;
+  let topPicker = null;
   if (top) {
     topButton = el("button", "nav-btn", "♪ listen");
     topButton.type = "button";
     topLine = el("span", "nav-note", "");
     const link = el("a", "", "about this music");
     link.href = "#average";
-    top.replaceChildren(topButton, topLine, " · ", link);
+    // the style, at the top as well: the music starts up here, so the choice is up here too, beside its stop button
+    topPicker = createStylePicker({ value: state.engine, onChange: (key) => switchTo(key), id: "person-style", compact: true });
+    top.replaceChildren(topButton, topPicker.el, topLine, " · ", link);
     top.hidden = false;
   }
 
@@ -206,6 +209,8 @@ export async function mountAverage(root, { top = null } = {}) {
   }
 
   function switchTo(key) {
+    picker.set(key);                       // the two pickers always agree
+    if (topPicker) topPicker.set(key);
     const was = state.playing || state.waiting || starting;
     if (state.playing) stop(false);
     state.engine = key;
@@ -226,7 +231,7 @@ export async function mountAverage(root, { top = null } = {}) {
   // any gesture anywhere brings the sound in, as on the home page; the buttons and the style speak for themselves
   function onGesture(event) {
     if (state.stopped) return;
-    if (event.target && event.target.closest && event.target.closest(".average-play, #average-style, #person-music button")) return;
+    if (event.target && event.target.closest && event.target.closest(".average-play, #average-style, #person-music button, #person-style")) return;
     if (state.playing) {
       if (document.hidden) return;
       if (audible.wants()) audible.open();

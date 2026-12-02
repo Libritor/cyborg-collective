@@ -32,9 +32,9 @@ export function styleName(key) {
  * The picker: a radio group of two buttons, each with the style's name and one line about it. onChange(key) is
  * called when the visitor picks the other one (clicking, or the arrow keys as in any radio group).
  */
-export function createStylePicker({ value = "chains", onChange = null, id = "music-style", label = "Music style" } = {}) {
+export function createStylePicker({ value = "chains", onChange = null, id = "music-style", label = "Music style", compact = false } = {}) {
   const box = document.createElement("div");
-  box.className = "music-style";
+  box.className = compact ? "music-style compact" : "music-style";       // compact: the names only, on one line
   box.id = id;
   box.setAttribute("role", "radiogroup");
   const title = document.createElement("span");
