@@ -1,0 +1,169 @@
+"""Browser check: the "Music style" picker on the home page, and the average session playing on each person's page.
+
+    python -m http.server 8771 --bind 127.0.0.1        (in the repository root, in another terminal)
+    python music/test_music_styles.py [URL] [FOLDER]   -> "PASS <n> of <n>", exit 0
+
+URL defaults to the local copy; give https://6ense.com/ to check the published pages. With FOLDER, screenshots are
+saved there. Needs playwright with its Chromium.
+"""
+import sys
+import time
+
+from playwright.sync_api import sync_playwright
+
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8771/"
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
+results = []
+
+# a browser that holds sound back until a real tap, as most do on a first visit (from music/test_home_page.py)
+HOLD_SOUND = """(() => {
+  const Real = window.AudioContext;
+  let touched = false;
+  for (const type of ['pointerdown', 'mousedown', 'keydown', 'touchend']) {
+    window.addEventListener(type, (event) => { if (event.isTrusted) touched = true; }, true);
+  }
+  const waiting = [];
+  window.AudioContext = class extends Real {
+    constructor(...args) { super(...args); if (!touched) super.suspend(); }
+    resume() {
+      if (!touched) return new Promise((resolve) => { waiting.push(resolve); });
+      return super.resume().then(() => { while (waiting.length) waiting.shift()(); });
+    }
+  };
+})();"""
+
+
+def check(ok, label, detail=""):
+    results.append(bool(ok))
+    print(("  ok   " if ok else "  FAIL ") + label + (("  [" + str(detail) + "]") if detail != "" else ""))
+
+
+RMS_JS = """async () => {
+  const target = window.__harmony.output, ctx = target.context;
+  const a = ctx.createAnalyser(); a.fftSize = 2048; target.connect(a);
+  const buf = new Float32Array(a.fftSize); let best = 0;
+  for (let i = 0; i < 15; i++) { await new Promise(r => setTimeout(r, 100)); a.getFloatTimeDomainData(buf);
+    let s = 0; for (const v of buf) s += v * v; best = Math.max(best, Math.sqrt(s / buf.length)); }
+  return best;
+}"""
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required", "--js-flags=--max-old-space-size=256"])
+    errors = []
+
+    def page_at(url, width=1366, height=900, hold=False):
+        ctx = browser.new_context(viewport={"width": width, "height": height})
+        if hold:
+            ctx.add_init_script(HOLD_SOUND)
+        page = ctx.new_page()
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "404" not in m.text and "Failed to load resource" not in m.text else None)
+        page.goto(url, wait_until="load")
+        return ctx, page
+
+    def checked(page, group):
+        return page.eval_on_selector_all(group + " .style-option", "els => els.filter(e => e.getAttribute('aria-checked') === 'true').map(e => e.dataset.engine)")
+
+    print("home page")
+    ctx, page = page_at(BASE)
+    page.wait_for_selector("#music-style .style-option", timeout=30000)
+    opts = page.eval_on_selector_all("#music-style .style-option", "els => els.map(e => [e.dataset.engine, e.querySelector('b').textContent])")
+    check(opts == [["chains", "The Chains of Mar(G)off"], ["harmony", "Muse Harmony"]], "Music style offers both, each with its name", opts)
+    check(page.text_content("#music-style .ms-label") == "Music style", "under a visible label")
+    check(page.evaluate("document.getElementById('music-style').nextElementSibling.id === 'chains' && document.querySelector('.band-col').contains(document.getElementById('music-style'))"), "in the music's column, right above the panel of the music it picks")
+    page.wait_for_function("window.__player && window.__player.playing", timeout=30000)
+    check(checked(page, "#music-style") == ["chains"], "the chains are chosen by default")
+    page.click("#music-style [data-engine=harmony]")
+    page.wait_for_function("window.__player.playing && window.__player.engine === 'harmony'", timeout=15000)
+    time.sleep(3)
+    check(checked(page, "#music-style") == ["harmony"], "picking Muse Harmony marks it")
+    check(page.evaluate("window.__harmony.synth.state.running") and not page.evaluate("document.getElementById('harmony').hidden"), "Muse Harmony plays, with its panel")
+    rms = page.evaluate(RMS_JS)
+    check(rms > 0.005, "it makes sound", round(rms, 4))
+    page.keyboard.press("Tab")
+    page.focus("#music-style [data-engine=harmony]")
+    page.keyboard.press("ArrowLeft")
+    page.wait_for_function("window.__player.playing && window.__player.engine === 'chains'", timeout=15000)
+    check(checked(page, "#music-style") == ["chains"], "the arrow keys move the choice, as in any radio group")
+    page.click("#music-style [data-engine=harmony]")
+    page.wait_for_function("window.__player.engine === 'harmony'", timeout=15000)
+    if SHOTS:
+        time.sleep(1.5)
+        page.screenshot(path=SHOTS + "/home_style.png")
+    page.reload(wait_until="load")
+    page.wait_for_selector("#music-style .style-option", timeout=30000)
+    check(checked(page, "#music-style") == ["harmony"], "the choice is remembered on reload")
+    page.click("#listen")
+    time.sleep(0.4)
+    check(not page.evaluate("window.__player.playing"), "the listen button still stops it")
+    ctx.close()
+
+    print("home page on a phone")
+    ctx, page = page_at(BASE, 390, 844)
+    page.wait_for_selector("#music-style .style-option", timeout=30000)
+    over = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+    check(over <= 0, "no sideways scroll at 390 px", over)
+    if SHOTS:
+        page.screenshot(path=SHOTS + "/home_style_phone.png", full_page=True)
+    page.evaluate("localStorage.removeItem('collective.music.engine')")
+    ctx.close()
+
+    for slug in ("steve-mann", "alexander-vicol"):
+        print("person page", slug)
+        ctx, page = page_at(BASE + "people/%s/" % slug)
+        page.wait_for_function("window.__average && window.__average.state.playing", timeout=20000)
+        check(True, "the average session plays on arrival, without a click")
+        check(page.evaluate("!document.getElementById('person-music').hidden") and (page.text_content("#person-music button") or "").startswith("♪ stop"),
+              "a ♪ stop button at the top of the page")
+        top = page.text_content("#person-music") or ""
+        check("average session" in top and "Muse Harmony" in top, "the top line names the music and its style", top[:90])
+        check(checked(page, "#average-style") == ["harmony"], "Muse Harmony is the style the first time")
+        check(page.evaluate("document.querySelectorAll('body > script:not([type=module])').length") == 1, "the page itself still carries one script tag")
+        time.sleep(2)
+        check(page.evaluate("window.__average.state.t") > 1, "the arrangement moves on", page.evaluate("window.__average.state.section"))
+        page.evaluate("window.__average.plan.duration = 4")
+        page.wait_for_function("window.__average.state.rounds >= 1", timeout=15000)
+        check(page.evaluate("window.__average.state.playing"), "at the end it goes round again, still playing")
+        if SHOTS:
+            page.screenshot(path=SHOTS + "/person_top_%s.png" % slug)
+            page.locator("#average").screenshot(path=SHOTS + "/average_%s.png" % slug)
+        check(page.locator("#person-music #person-style .style-option").count() == 2, "the style can be chosen at the top of the page too")
+        page.click("#person-style [data-engine=chains]")
+        check(checked(page, "#average-style") == ["chains"] and checked(page, "#person-style") == ["chains"], "picking it at the top moves the choice in the section as well")
+        page.wait_for_function("window.__average.state.playing && window.__average.state.engine === 'chains'", timeout=15000)
+        page.wait_for_function("document.querySelector('#person-music').textContent.includes('Mar(G)off') && document.querySelector('#person-music').textContent.includes('bpm')", timeout=60000)
+        check(True, "picking the chains switches the music")
+        page.click("#person-music button")
+        time.sleep(0.4)
+        check(not page.evaluate("window.__average.state.playing") and "stopped" in (page.text_content("#person-music") or ""), "the top button stops it")
+        page.click("h1")
+        time.sleep(0.6)
+        check(not page.evaluate("window.__average.state.playing"), "and a later tap does not start it again on this visit")
+        over = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        check(over <= 0, "no sideways scroll", over)
+        page.evaluate("localStorage.removeItem('collective.music.engine')")
+        ctx.close()
+
+        ctx, page = page_at(BASE + "people/%s/" % slug, 390, 844, hold=True)
+        page.wait_for_selector("#average-music .average-play", timeout=20000)
+        time.sleep(1)
+        waiting = page.evaluate("window.__average.state.waiting") and not page.evaluate("window.__average.state.playing")
+        check(waiting and "tap anywhere" in (page.text_content("#person-music") or ""), "where the browser holds sound back, the page asks for a tap")
+        page.click("h1")
+        page.wait_for_function("window.__average.state.playing", timeout=15000)
+        check(True, "the first tap anywhere starts it")
+        over = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        check(over <= 0, "no sideways scroll at 390 px", over)
+        if SHOTS:
+            page.locator("#average").screenshot(path=SHOTS + "/average_%s_phone.png" % slug)
+        ctx.close()
+
+    print("a person with no recordings")
+    ctx, page = page_at(BASE + "people/michel-herrera-viyella/")
+    check(page.locator("#average").count() == 0 and page.locator("#person-music").count() == 0, "no section, no music, no button at the top")
+    ctx.close()
+    browser.close()
+    check(not errors, "no script errors", errors[:5])
+
+print("\n%s %d of %d" % ("PASS" if all(results) else "FAIL", sum(results), len(results)))
+sys.exit(0 if all(results) else 1)
