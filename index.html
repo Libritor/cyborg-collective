@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cyborg Collective</title>
 <meta name="description" content="A window the person opens, not a feed that is taken: live brain-sensing shared on the person's own terms, and the record of a year of wearable EEG experiments.">
-<link rel="stylesheet" href="style.css?v=1796244716">
+<link rel="stylesheet" href="style.css?v=1796245896">
 <noscript><style>.needs-js { display: none !important; }</style></noscript>
 </head>
 <body>
@@ -66,8 +66,8 @@
   <h2>No headband: your own pulse, from a camera</h2>
   <p class="sub">Everything else on this page comes from people wearing a headband. This needs none: the camera in front of you, read in your own browser. A heartbeat changes the colour of the skin of the face by a fraction of a percent, and a camera can measure that. Nothing the camera sees is sent anywhere, to this site or to any other.</p>
   <div class="doors">
-    <a class="card door" href="face/"><b>Read your pulse and your expression</b><span>Start the camera and sit still: a pulse from the colour of the skin of your face, the expression on it, and how often your eyes close, each with how far to trust it.</span></a>
-    <a class="card door" href="face/#how"><b>How each number is made</b><span>Nine steps from the picture to the numbers, each one a plain file to open, with what was checked and what was not.</span></a>
+    <a class="card door" href="face/"><b>Read your pulse and your expression</b><span>Start the camera and sit still: a pulse from the colour of the skin of your face, the expression on it, and how often your eyes close. A number stays grey until it has earned being called steady.</span></a>
+    <a class="card door" href="face/#how"><b>How each number is made</b><span>Every step from the picture to the numbers, each one a plain file to open, with what was checked and what was not.</span></a>
     <a class="card door" href="face/#not"><b>What it does not do</b><span>No score for lying, guilt or trust; no recognising who you are; nothing kept; not a medical device.</span></a>
   </div>
 </section>
@@ -211,7 +211,7 @@
     <li>Cameras: shown only while the computer they hang off runs its gateway; the picture goes from that computer to your browser and never through the relay, which carries only the camera's name and address. Recordings are ROS 2 bags that stay on that computer; the Collective keeps none of the video.</li>
     <li>Splats: a headset's card can show what its depth sensing sees as coloured blobs in 3-D. They are laid down straight from depth and the camera's colour, one for each 2 cm of surface; nothing is trained, so this is not an optimised Gaussian-splat scene. Unlike a camera's picture they do pass through the relay on their way to you. The relay keeps none of them; the recording (a ROS 2 bag and a splat file) stays on the computer the headset hangs off.</li>
     <li>Scans: each one says whether a headset saw it or whether it is a test of the method, drawn on a computer from a shape that is known so that the result can be measured. What is published of a scan was computed from its pictures (the splat, the solid, renders, print files); the camera pictures themselves are not here. The live Gaussians on <a href="scans/live.html">the live page</a> are placed from depth, not trained. A scan from a phone is a splat trained afterwards from the phone's pictures on a computer, never on the phone or the relay; a head scan shows a face, and is here because the person it belongs to sent it.</li>
-    <li>Camera: <a href="face/">the camera page</a> reads the visitor's own camera in the visitor's own browser. No picture and no number from it reaches this site, the relay or anyone else: a rule at the top of that page, kept by the browser, lets it talk to no other site, and its test fails if it tries. Its pulse is an estimate by a published method, shown with its signal quality and left out when that is low; it was checked against films of a face made to pulse at a known rate, not against a sensor on a person. Its expression is a rule over the shape of the face: it names expressions, not feelings. It scores nothing about lying or guilt.</li>
+    <li>Camera: <a href="face/">the camera page</a> reads the visitor's own camera in the visitor's own browser. No picture and no number from it reaches this site, the relay or anyone else: a rule at the top of that page, kept by the browser, lets it talk to no other site, and its test fails if it tries. Its pulse is an estimate by a published method, shown with its signal quality, left out when that is low, and called steady only when the same rhythm has held for eight seconds; it was checked against films of a face made to pulse at a known rate and against hours of made-up colour with no pulse in it, not against a sensor on a person. Its expression is a rule over the shape of the face: it names expressions, not feelings. It scores nothing about lying or guilt.</li>
     <li>People: a named page exists only for someone who agreed to it, and says what the agreement covers. A live share is on a person's page because that name was typed on the phone that sent it and the keeper of this site accepted it; a lab file because its own name carried the person's first name. The comparison on each page is with the rest of this record, which is one lab's recordings and not a sample of people. A pulse is printed under a name only where the optical reading was steady. The model of the person is kept apart from the measurements: it cannot read them, and nothing it says is counted as data.</li>
     <li>Trust: the two cards under Trust keep the same rule as the rest of the page. The benchmark numbers are copied from the preprint linked there (its Tables 2 and 3) and the figure was drawn from the same results; the tier table says, for each kind of number on this page, what was checked and what was not; the third card's numbers come from a pre-registered run whose design, every cell and the language model's own claims and reasons are published beside it, and whose raw recordings are not.</li>
     <li>The relay keeps a stream only when the person switched “keep this share” on; it then holds what was streamed, lists the session under The record, and removes all of it when the person asks from their phone. Published check-ins work the same way. Raw recordings stay with the person who made them.</li>
@@ -219,10 +219,10 @@
     <li>The chains: under the brain-wave panel, while the music plays, are the two chains the band runs on, drawn for the bar that is sounding from that bar and the numbers it was generated from: the chord walk (which step of which progression, and the generator's own reason for it) and the signal chain (what sets the concentration C, which devices C opens, which voices sound). Nothing in the drawing is decided by the drawing; <a href="music/listen.html?relay=1">the desk</a> shows the same chains with every rule beside them.</li>
   </ul>
 </footer>
-<script src="video-rtc.js?v=1796244716"></script>
-<script src="splat-view.js?v=1796244716"></script>
-<script src="app.js?v=1796244716"></script>
-<script src="quotes.js?v=1796244716"></script>
+<script src="video-rtc.js?v=1796245896"></script>
+<script src="splat-view.js?v=1796245896"></script>
+<script src="app.js?v=1796245896"></script>
+<script src="quotes.js?v=1796245896"></script>
 <script>
 // The head. Three layers, each standing where the one above it is missing:
 //   1. the still picture, always there, a link to the head's own page, with the electrodes' names written over it
@@ -315,7 +315,7 @@
 </script>
 <script type="module">
 // Asked for at run time, so that a band that is missing or broken says so on the page and takes nothing else down with it.
-import("./music/player.js?v=1796244716")
+import("./music/player.js?v=1796245896")
   .then(({ mountPlayer }) => mountPlayer({ button: document.getElementById("listen"), status: document.getElementById("listen-status"),
               mark: document.getElementById("mark-6ense"), note: document.getElementById("listen-note"),
               panel: document.getElementById("swim"), caption: document.getElementById("swim-caption"),
