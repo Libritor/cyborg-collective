@@ -356,7 +356,9 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
       else harmony.calibrate(null, null);         // live heads calibrate over their first ten seconds, as in the program
     }
     // a live heart: the drone beats with it and the voices loosen as it rises above its rest
-    harmony.setHeart(input.kind === "live" ? harmonyFromHeart(liveHeart(), { hold: DEFAULTS.hold, glide: DEFAULTS.glide }) : null);
+    const heart = input.kind === "live" ? liveHeart() : null;
+    if (input.kind !== "live") state.heart = null;           // nobody live: no heart to follow, and the line says so
+    harmony.setHeart(harmonyFromHeart(heart, { hold: DEFAULTS.hold, glide: DEFAULTS.glide }));
     if (input.logp) harmony.feed(input.logp, ctx.currentTime);
     if (harmonyPanel && state.playing) harmonyPanel.show(harmony.state, harmonyLine(input.kind));
   }
