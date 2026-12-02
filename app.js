@@ -250,7 +250,12 @@
     };
     const hm = s => (s ? new Date(s).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "");
     for (const [src, w] of Object.entries(p.wear)) {
-      if (src === "hr_strap") {
+      if (src === "garmin") {
+        // a Garmin watch broadcasting its heart rate over Bluetooth (the watch's "Broadcast Heart Rate")
+        row("♥ Garmin", w.contact === false
+          ? `${w.device || "watch"}: no contact`
+          : `${w.device || "watch"}: ${w.bpm != null ? w.bpm + " bpm" : "—"}${w.rmssd_ms != null ? ` · RMSSD ${Math.round(w.rmssd_ms)} ms (60-s RR)` : ""}${w.battery != null ? ` · battery ${w.battery} %` : ""} · from the watch's heart-rate broadcast`);
+      } else if (src === "hr_strap") {
         row("♥ strap", w.contact === false
           ? `${w.device || ""}: no contact`
           : `${w.device || ""}: ${w.bpm != null ? w.bpm + " bpm" : "—"}${w.rmssd_ms != null ? ` · RMSSD ${Math.round(w.rmssd_ms)} ms · SDNN ${Math.round(w.sdnn_ms)} ms (60-s RR)` : ` · HRV after ${Math.max(0, 20 - (w.rr_count_60s || 0))} more beats`}${w.contact === true ? " · contact ok" : ""}`);
