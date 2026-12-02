@@ -4,7 +4,8 @@
 // higher the voice, the same mix the program adds sample by sample. Pitch glides toward the note in pitch space
 // (the oscillators' detune, in cents), loudness eases in and out, each voice sits at its own place left to right,
 // a 0.31-second echo crosses from one side to the other, and the whole is rounded off by the same tanh the program
-// uses. createHarmony puts the mapper of harmony.js in front of it: feed it band powers and it plays.
+// uses. createHarmony puts the mapper of harmony.js in front of it: feed it band powers and it plays. A heart rate
+// (a Garmin watch or a strap, heart.js) makes the drone swell with every beat and loosens the voices.
 
 import { createMapper, makeKey, DEFAULTS, DEFAULT_VOLUMES, MAX_DETUNE_CENTS } from "./harmony.js?v=1";
 
@@ -69,14 +70,22 @@ export function createHarmonySynth({ ctx, destination = null, level = 2.2 } = {}
     gain.gain.value = 0;
     const pan = ctx.createStereoPanner();
     pan.pan.value = PANS[i];
-    gain.connect(pan);
+    let beatNode = null;
+    if (i === 5) {                                 // the drone: a heartbeat rides on it when there is a heart to follow
+      beatNode = ctx.createGain();
+      beatNode.gain.value = 1;
+      gain.connect(beatNode);
+      beatNode.connect(pan);
+    } else {
+      gain.connect(pan);
+    }
     pan.connect(bus);
     const wave = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0]), new Float32Array([0, 1, H2[i], H3[i]]), { disableNormalization: true });
-    voices.push({ gain, pan, wave, osc: null, ref: null });
+    voices.push({ gain, pan, wave, osc: null, ref: null, beat: beatNode });
   }
 
   let running = false;
-  const state = { running: false, pitches: [0, 0, 0, 0, 0, 0] };
+  const state = { running: false, pitches: [0, 0, 0, 0, 0, 0], beats: 0 };
 
   function start() {
     if (running) return;
@@ -111,7 +120,28 @@ export function createHarmonySynth({ ctx, destination = null, level = 2.2 } = {}
       if (osc) { try { osc.stop(now + fadeS + 0.05); } catch { /* already stopped */ } }
       v.gain.gain.cancelScheduledValues(now);
       v.gain.gain.setTargetAtTime(0, now, 0.08);
+      if (v.beat) { v.beat.gain.cancelScheduledValues(now); v.beat.gain.setValueAtTime(1, now); }
     }
+  }
+
+  /**
+   * One heartbeat on the drone at `at` (the context's clock): a swell and, when the beats leave room for it, a
+   * softer second one, the two sounds of a heart. `period` is the time to the next beat, so a fast heart's swells
+   * never run into each other.
+   */
+  function beat(at, depth = 0.9, period = 0.8) {
+    const v = voices[5];
+    if (!running || !v.beat) return;
+    const g = v.beat.gain;
+    const span = Math.min(0.5, 0.85 * period);
+    g.setValueAtTime(1, at);
+    g.linearRampToValueAtTime(1 + depth, at + 0.05);
+    g.linearRampToValueAtTime(1, at + span * 0.45);
+    if (period > 0.45) {
+      g.linearRampToValueAtTime(1 + depth * 0.5, at + span * 0.6);
+      g.linearRampToValueAtTime(1, at + span);
+    }
+    state.beats += 1;
   }
 
   /**
@@ -137,7 +167,7 @@ export function createHarmonySynth({ ctx, destination = null, level = 2.2 } = {}
     });
   }
 
-  return { start, stop, set, output: out, state, get level() { return level; } };
+  return { start, stop, set, beat, output: out, state, get level() { return level; } };
 }
 
 /**
@@ -149,6 +179,17 @@ export function createHarmony({ ctx, destination = null, key = makeKey(10, "Majo
   const synth = createHarmonySynth({ ctx, destination, level });
   const mapper = createMapper({ key, ...options });
   const mix = { volumes: volumes.slice(), master, drone, glide };
+  const base = { hold: mapper.settings.hold, glide };
+  let heart = null;          // harmonyFromHeart(...) of the heart the music follows, or null
+  let nextBeat = null;
+
+  /** Follow a heart (heart.js harmonyFromHeart) or, with null, let it go: hold and glide go back to their own. */
+  function setHeart(h) {
+    heart = h;
+    mapper.settings.hold = h ? h.hold : base.hold;
+    mix.glide = h ? h.glide : base.glide;
+    if (!h) nextBeat = null;
+  }
 
   function feed(logp, now, { on = null, gain = 1, fade = 0.08 } = {}) {
     const st = mapper.step(logp, now);
@@ -158,12 +199,22 @@ export function createHarmony({ ctx, destination = null, key = makeKey(10, "Majo
     const gains = mix.volumes.map((v, i) => v * mix.master * gain * (st.active[i] ? 1 : 0) * (!on || on[i] ? 1 : 0));
     gains.push(mix.drone * mix.master * gain);
     synth.set({ pitches, gains, glide: mix.glide, fade });
+    if (heart && synth.state.running) {            // the beats, scheduled a little ahead of the context's clock
+      const t = ctx.currentTime;
+      if (nextBeat === null || nextBeat < t) nextBeat = t + 0.05;
+      while (nextBeat < t + 0.6) {
+        synth.beat(nextBeat, heart.depth, heart.beatS);
+        nextBeat += heart.beatS;
+      }
+    }
     return st;
   }
 
   return {
     feed, mapper, synth, mix,
     calibrate: (center, spread) => mapper.calibrate(center, spread),
+    setHeart,
+    get heart() { return heart; },
     start: () => synth.start(),
     stop: (fadeS) => synth.stop(fadeS),
     get state() { return mapper.state; },

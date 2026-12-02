@@ -37,7 +37,9 @@ import { BANDS, hearingNote, panelCaption, powerWaves, sharesFromMedians, shares
 import { createAudible } from "./audible.js";
 // Muse Harmony, the second music a visitor can choose: five voices, one per band, over a drone (harmony.js)
 import { createHarmony } from "./harmonysynth.js?v=1";
-import { presetKey, bandPowerSeries, calibrationOf, logShares } from "./harmony.js?v=1";
+import { presetKey, bandPowerSeries, calibrationOf, logShares, DEFAULTS } from "./harmony.js?v=1";
+// a live sharer's heart (a Garmin watch or a strap, sent from the Wearables build) steers both musics
+import { createHearts, chainsFromHeart, harmonyFromHeart, heartWords, heartNote } from "./heart.js?v=1";
 import { createHarmonyPanel } from "./harmonypanel.js?v=1";
 // "Music style": the two musics as two labelled options, one choice for the whole site (stylepicker.js)
 import { createStylePicker, savedStyle } from "./stylepicker.js?v=1";
@@ -122,7 +124,7 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   const say = (text) => { if (status) status.textContent = text; };
   // waiting: the band has started but the browser is holding the sound back until the visitor touches the page;
   // preview: the wand is sweeping in that silence; stopped: the visitor pressed the button to stop it
-  const state = { playing: false, waiting: false, preview: false, stopped: false, mode: "idle", heads: 0, piece: null, bars: 0, waves: null, shares: null, engine: savedStyle("chains") };
+  const state = { playing: false, waiting: false, preview: false, stopped: false, mode: "idle", heads: 0, piece: null, bars: 0, waves: null, shares: null, engine: savedStyle("chains"), heart: null, tempo: null };
   window.__player = state;
 
   let kit;
@@ -157,15 +159,20 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     head.at = performance.now();
   }
 
+  // each admitted sharer's heart, from the `wearable` frames of a Garmin watch or a strap they switched on
+  const hearts = createHearts();
+  window.__hearts = hearts;
   const relay = createRelay({
     url: relayUrl, allow,
     onSharers: () => describe(),
-    onLeave: (pseudonym) => { rawHeads.delete(pseudonym); describe(); },
+    onLeave: (pseudonym) => { rawHeads.delete(pseudonym); hearts.forget(pseudonym); describe(); },
     onStale: () => describe(),
     onRaw,
+    onWearable: (pseudonym, frame) => hearts.push(pseudonym, frame, Date.now() / 1000),
   });
 
-  const gen = createGenerator({ seed: 5, tonicMidi: 57, bpm: 132, cruelty: 0.15 });
+  const BAND_BPM = 132;
+  const gen = createGenerator({ seed: 5, tonicMidi: 57, bpm: BAND_BPM, cruelty: 0.15 });
   let idle = null;
   const piece = await pieceOfTheDay();
   if (piece) {
@@ -178,6 +185,14 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     return relay.sharers(at).filter((v) => v && v.admitted !== false);
   }
 
+  /** The heart the music follows: a live sharer's watch or strap that sent a rate in the last ten seconds, or null. */
+  function liveHeart() {
+    const views = liveViews();
+    const h = views.length ? hearts.current(views.map((v) => v.pseudonym), Date.now() / 1000) : null;
+    state.heart = h ? { bpm: h.bpm, source: h.source, device: h.device, rest: h.rest, lift: h.lift } : null;
+    return h;
+  }
+
   // what each bar was generated from, kept until the bar is announced: the chains panel draws it
   const made = new Map();
   const RESTING = Object.freeze({ C: 0.3, alphaShare: 0.35, arousal: 0.3, motion: 0.3, asymmetry: 0.2 });
@@ -187,10 +202,17 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     const views = liveViews();
     if (views.length) {
       state.mode = "live"; state.heads = views.length;
-      const mix = aggregate(views, Date.now() / 1000);
-      made.set(index, { mix, parts: concentrationParts(views[0]), source: `${views.length} ${views.length === 1 ? "person" : "people"} sharing live` });
+      // a heart, when one is coming in, sets the tempo and lifts the arousal (heart.js)
+      const heart = liveHeart();
+      const steered = chainsFromHeart(aggregate(views, Date.now() / 1000), heart);
+      gen.bpm = steered.tempo || BAND_BPM;
+      state.tempo = gen.bpm;
+      const mix = steered.mix;
+      made.set(index, { mix, parts: concentrationParts(views[0]), source: `${views.length} ${views.length === 1 ? "person" : "people"} sharing live${heart ? ` · ${heartWords(heart)}` : ""}` });
       return nextBar(gen, mix);
     }
+    state.heart = null;
+    gen.bpm = BAND_BPM;
     state.heads = 0;
     if (idle) {
       state.mode = "record";
@@ -322,7 +344,7 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   }
   function harmonyLine(kind) {
     const live = liveViews().length;
-    if (kind === "live") return `${live} ${live === 1 ? "person" : "people"} sharing live: ${harmony.state.center ? "playing" : "calibrating on the first ten seconds"}`;
+    if (kind === "live") return `${live} ${live === 1 ? "person" : "people"} sharing live: ${harmony.state.center ? "playing" : "calibrating on the first ten seconds"}${state.heart ? ` · ${heartWords(state.heart)}` : ""}`;
     if (kind === "record") return `the stored minute of session ${state.piece}, band power every quarter second`;
     return "the session's band powers (no trace to read)";
   }
@@ -333,6 +355,8 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
       if (input.kind === "record") harmony.calibrate(recordCal.center, recordCal.spread);
       else harmony.calibrate(null, null);         // live heads calibrate over their first ten seconds, as in the program
     }
+    // a live heart: the drone beats with it and the voices loosen as it rises above its rest
+    harmony.setHeart(input.kind === "live" ? harmonyFromHeart(liveHeart(), { hold: DEFAULTS.hold, glide: DEFAULTS.glide }) : null);
     if (input.logp) harmony.feed(input.logp, ctx.currentTime);
     if (harmonyPanel && state.playing) harmonyPanel.show(harmony.state, harmonyLine(input.kind));
   }
@@ -386,11 +410,12 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     if (!note || noteClosed) return;
     const live = liveViews().length;
     const drawn = waveInfo();
-    const key = `${state.engine}|${live}|${state.piece}|${drawn ? `${drawn.kind}:${drawn.electrode}` : "none"}`;
+    const key = `${state.engine}|${live}|${state.piece}|${drawn ? `${drawn.kind}:${drawn.electrode}` : "none"}|${state.heart ? `${state.heart.source}:${Math.round(state.heart.bpm / 5)}` : "-"}`;
     if (key !== noteKey) {
       noteKey = key;
       const base = hearingNote({ live, piece: live ? null : (idle ? piece : null), waves: drawn });
-      const words = state.engine === "harmony" ? harmonyWords(base, live) : base;
+      const plain = state.engine === "harmony" ? harmonyWords(base, live) : base;
+      const words = live && state.heart ? { ...plain, how: `${plain.how} ${heartNote(state.engine, state.heart)}` } : plain;
       const el = (tag, text, cls) => {
         const node = document.createElement(tag);
         if (text) node.textContent = text;
@@ -464,7 +489,7 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     }
     const views = liveViews();
     const by = state.engine === "harmony" ? "Muse Harmony: " : "";
-    if (views.length) say(`${by}playing ${views.length} ${views.length === 1 ? "person" : "people"} sharing live · ♪ stops it`);
+    if (views.length) say(`${by}playing ${views.length} ${views.length === 1 ? "person" : "people"} sharing live${state.heart ? ` · ${heartWords(state.heart)}` : ""} · ♪ stops it`);
     else if (by && recordCal) say(`${by}nobody is sharing, so it plays the stored minute of session ${state.piece} · ♪ stops it`);
     else if (idle) say(`${by}nobody is sharing: a piece generated from the record, session ${state.piece} · ♪ stops it`);
     else say(`${by}playing · ♪ stops it`);

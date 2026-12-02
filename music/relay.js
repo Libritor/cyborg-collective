@@ -263,6 +263,9 @@ export function assignRoles(sharers, { now = null } = {}) {
  * `onRaw(pseudonym, frame)` hands over an admitted sharer's raw-trace frames
  * (`eeg`), which the band does not play but the page may draw; a sharer who is
  * not admitted to the music is not handed over either.
+ * `onWearable(pseudonym, frame)` does the same for `wearable` frames (a Garmin watch, a strap, a ring: whatever
+ * the person switched on in the Wearables build), admitted sharers only, including the last one of each source
+ * that a snapshot carries for someone already sharing when the page connected.
  */
 export function createRelay({
   url = DEFAULT_RELAY,
@@ -271,6 +274,7 @@ export function createRelay({
   onStale = null,
   onLeave = null,
   onRaw = null,
+  onWearable = null,
   onStatus = null,
   Socket = null,
   clock = null,
@@ -441,6 +445,11 @@ export function createRelay({
             const projected = projectFrame({ t: block, ...last[block] });
             if (projected) push(r.sharer, projected, at);
           }
+          if (onWearable && last.wearables && typeof last.wearables === "object") {
+            for (const [source, w] of Object.entries(last.wearables)) {
+              if (w && typeof w === "object") onWearable(pseudonym, { t: "wearable", ...w, source });
+            }
+          }
         }
       }
       for (const [pseudonym, r] of [...records]) {
@@ -482,6 +491,7 @@ export function createRelay({
       }
     }
     if (kind === "eeg" && onRaw && isAdmitted(r)) onRaw(pseudonym, frame);
+    if (kind === "wearable" && onWearable && isAdmitted(r)) onWearable(pseudonym, frame);
     const projected = projectFrame(frame);
     if (projected && isAdmitted(r)) {
       push(r.sharer, projected, at);
