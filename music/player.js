@@ -35,6 +35,22 @@ import { concentrationParts, getConcentrationWeights } from "./conditioner.js";
 import { decodeCounts, splitBands, createLiveBands } from "./eegbands.js?v=3";
 import { BANDS, hearingNote, panelCaption, powerWaves, sharesFromMedians, sharesFromViews } from "./hearing.js?v=3";
 import { createAudible } from "./audible.js";
+// Muse Harmony, the second music a visitor can choose: five voices, one per band, over a drone (harmony.js)
+import { createHarmony } from "./harmonysynth.js?v=1";
+import { presetKey, bandPowerSeries, calibrationOf, logShares } from "./harmony.js?v=1";
+import { createHarmonyPanel } from "./harmonypanel.js?v=1";
+
+const ENGINE_KEY = "collective.music.engine";
+export const ENGINES = Object.freeze({ chains: "The Chains of Mar(G)off", harmony: "Muse Harmony" });
+/** The music this visitor chose last time on this browser: the chains unless Muse Harmony was picked. */
+function savedEngine() {
+  try {
+    const v = localStorage.getItem(ENGINE_KEY);
+    return v && Object.prototype.hasOwnProperty.call(ENGINES, v) ? v : "chains";
+  } catch {
+    return "chains";
+  }
+}
 
 /** A stable small hash, so the day's piece is the same for every visitor that day. */
 function hash(text) {
@@ -116,7 +132,7 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   const say = (text) => { if (status) status.textContent = text; };
   // waiting: the band has started but the browser is holding the sound back until the visitor touches the page;
   // preview: the wand is sweeping in that silence; stopped: the visitor pressed the button to stop it
-  const state = { playing: false, waiting: false, preview: false, stopped: false, mode: "idle", heads: 0, piece: null, bars: 0, waves: null, shares: null };
+  const state = { playing: false, waiting: false, preview: false, stopped: false, mode: "idle", heads: 0, piece: null, bars: 0, waves: null, shares: null, engine: savedEngine() };
   window.__player = state;
 
   let kit;
@@ -278,7 +294,98 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   }
 
   const loop = createLoop({ ctx, kit, pullBar, bpm: idle ? idle.bpm : 132, muted: ["lead"], onBar });
-  waves = createSwim({ audio: ctx, tap: loop.voices.master, mark, panel });
+  // the waves swell with whichever music is sounding: both feed one tap, which goes nowhere but to the waves
+  const tap = ctx.createGain();
+  loop.voices.master.connect(tap);
+  waves = createSwim({ audio: ctx, tap, mark, panel });
+
+  // ---- Muse Harmony: the program's own default key (B-flat, major pentatonic), fed four times a second from the
+  // same place the waves come from: live heads, else the stored minute (there and back, read against itself)
+  const harmony = createHarmony({ ctx, key: presetKey(10, "Major pentatonic") });
+  harmony.output.connect(tap);
+  window.__harmony = harmony;
+  const recordSeries = recordSource ? bandPowerSeries({ read: recordSource.read, length: recordSource.length, fs: recordSource.fs }) : null;
+  const recordCal = recordSeries && recordSeries.values.length ? calibrationOf(recordSeries.values) : null;
+  let harmonyPanel = null;
+  if (chains && chains.parentNode) {
+    const fig = document.createElement("figure");
+    fig.id = "harmony";
+    fig.hidden = true;
+    chains.parentNode.insertBefore(fig, chains.nextSibling);
+    harmonyPanel = createHarmonyPanel({ root: fig });
+  }
+  const HARMONY_TEMPO = 60;              // the wand sweeps one bar, four seconds, at a time
+  let feedTimer = null;
+  let barTimer = null;
+  let feedFrom = null;
+  let feedT0 = 0;
+  function harmonyInput() {
+    const views = liveViews();
+    if (views.length) return { kind: "live", logp: logShares(sharesFromViews(views)) };
+    if (recordCal) {
+      const n = recordSeries.values.length;
+      const k = Math.max(0, Math.floor((ctx.currentTime - feedT0) / recordSeries.stepS));
+      const i = Math.floor(k / n) % 2 ? n - 1 - (k % n) : k % n;
+      return { kind: "record", logp: recordSeries.values[i] };
+    }
+    return { kind: "powers", logp: logShares(pieceShares) };
+  }
+  function harmonyLine(kind) {
+    const live = liveViews().length;
+    if (kind === "live") return `${live} ${live === 1 ? "person" : "people"} sharing live: ${harmony.state.center ? "playing" : "calibrating on the first ten seconds"}`;
+    if (kind === "record") return `the stored minute of session ${state.piece}, band power every quarter second`;
+    return "the session's band powers (no trace to read)";
+  }
+  function harmonyStep() {
+    const input = harmonyInput();
+    if (input.kind !== feedFrom) {
+      feedFrom = input.kind;
+      if (input.kind === "record") harmony.calibrate(recordCal.center, recordCal.spread);
+      else harmony.calibrate(null, null);         // live heads calibrate over their first ten seconds, as in the program
+    }
+    if (input.logp) harmony.feed(input.logp, ctx.currentTime);
+    if (harmonyPanel && state.playing) harmonyPanel.show(harmony.state, harmonyLine(input.kind));
+  }
+  function harmonyBar() {
+    if (!waves) return;
+    const source = waveSource();
+    state.waves = waves.state.reduced ? null : { kind: source.kind, electrode: source.electrode || null };
+    waves.setSource(source);
+    waves.bar(ctx.currentTime, HARMONY_TEMPO);
+    describe();
+  }
+  function startHarmony() {
+    harmony.start();
+    feedT0 = ctx.currentTime;
+    feedFrom = null;
+    harmonyStep();
+    feedTimer = setInterval(harmonyStep, 250);
+    harmonyBar();
+    barTimer = setInterval(harmonyBar, (240 / HARMONY_TEMPO) * 1000);
+  }
+  function stopHarmony() {
+    if (feedTimer) clearInterval(feedTimer);
+    if (barTimer) clearInterval(barTimer);
+    feedTimer = null;
+    barTimer = null;
+    harmony.stop();
+    if (harmonyPanel) harmonyPanel.hide();
+  }
+  /** The note, for Muse Harmony: the same layout, its own words. */
+  function harmonyWords(base, live) {
+    const from = live
+      ? `the ${live === 1 ? "person" : `${live} people`} sharing live (each band's share of the power, calibrated over the first ten seconds)`
+      : recordCal ? `the stored minute of session ${state.piece}: its band power every quarter second, read against the minute's own median`
+        : "the band powers of the day's session";
+    return {
+      ...base,
+      title: "Muse Harmony",
+      what: `Five voices, one for each band of brain waves, delta lowest and gamma highest, over a drone on the key's root. It is playing ${from}. Nothing here is a recording.`,
+      how: "When a band rises above its calibration, its voice steps up the scale (B♭ major pentatonic), once it is well past the halfway point "
+        + "and the note has been held for two seconds; the activity all five bands share is taken out first. Muse Harmony 2.1.3, rebuilt for the browser.",
+      more: { text: "The other music, the chains, has a desk that shows every rule", href: base.more.href },
+    };
+  }
   waves.setStill(recordSource);                    // while the band is silent the panel shows the start of the stored minute, still
   window.__waves = waves;
 
@@ -289,10 +396,11 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     if (!note || noteClosed) return;
     const live = liveViews().length;
     const drawn = waveInfo();
-    const key = `${live}|${state.piece}|${drawn ? `${drawn.kind}:${drawn.electrode}` : "none"}`;
+    const key = `${state.engine}|${live}|${state.piece}|${drawn ? `${drawn.kind}:${drawn.electrode}` : "none"}`;
     if (key !== noteKey) {
       noteKey = key;
-      const words = hearingNote({ live, piece: live ? null : (idle ? piece : null), waves: drawn });
+      const base = hearingNote({ live, piece: live ? null : (idle ? piece : null), waves: drawn });
+      const words = state.engine === "harmony" ? harmonyWords(base, live) : base;
       const el = (tag, text, cls) => {
         const node = document.createElement(tag);
         if (text) node.textContent = text;
@@ -365,9 +473,11 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
       return;
     }
     const views = liveViews();
-    if (views.length) say(`playing ${views.length} ${views.length === 1 ? "person" : "people"} sharing live · ♪ stops it`);
-    else if (idle) say(`nobody is sharing: a piece generated from the record, session ${state.piece} · ♪ stops it`);
-    else say("playing · ♪ stops it");
+    const by = state.engine === "harmony" ? "Muse Harmony: " : "";
+    if (views.length) say(`${by}playing ${views.length} ${views.length === 1 ? "person" : "people"} sharing live · ♪ stops it`);
+    else if (by && recordCal) say(`${by}nobody is sharing, so it plays the stored minute of session ${state.piece} · ♪ stops it`);
+    else if (idle) say(`${by}nobody is sharing: a piece generated from the record, session ${state.piece} · ♪ stops it`);
+    else say(`${by}playing · ♪ stops it`);
     showNote();                                   // the note follows who is playing (a head joins, the last one leaves)
   }
 
@@ -376,7 +486,10 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     if (state.playing || starting) return;
     starting = true;
     // where the browser has not let the page sound yet, this waits for the gesture that does
-    try { await loop.play(); } catch (err) { say("could not start audio: " + err.message); return; } finally { starting = false; }
+    try {
+      if (state.engine === "harmony") { await ctx.resume(); startHarmony(); }
+      else await loop.play();
+    } catch (err) { say("could not start audio: " + err.message); return; } finally { starting = false; }
     state.playing = true;
     state.waiting = false;
     state.preview = false;
@@ -385,13 +498,14 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     button.setAttribute("aria-pressed", "true");
     button.textContent = "♪ stop";
     waves.start();
-    if (chains) chains.hidden = false;           // the chains are drawn while there is a bar to draw
+    if (chains) chains.hidden = state.engine !== "chains";    // the chains are drawn while there is a bar to draw
     describe();
   }
 
   function stop(byVisitor = true) {
     if (!state.playing) return;
     loop.stop();
+    stopHarmony();
     state.playing = false;
     button.setAttribute("aria-pressed", "false");
     button.textContent = "♪ listen";
@@ -407,6 +521,32 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     chainView.clear();
     describe();
   }
+
+  // Which music: a choice beside the button, kept on this browser. Changing it while the music plays switches at once.
+  const picker = document.createElement("select");
+  picker.id = "music-engine";
+  picker.className = "nav-btn music-engine";
+  picker.title = "Which music plays";
+  picker.setAttribute("aria-label", "Which music plays");
+  for (const [value, label] of Object.entries(ENGINES)) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    picker.append(option);
+  }
+  picker.value = state.engine;
+  button.insertAdjacentElement("afterend", picker);
+  picker.addEventListener("change", () => {
+    const next = Object.prototype.hasOwnProperty.call(ENGINES, picker.value) ? picker.value : "chains";
+    if (next === state.engine) return;
+    const was = state.playing;
+    if (was) stop(false);
+    state.engine = next;
+    try { localStorage.setItem(ENGINE_KEY, next); } catch { /* private window: the choice lasts this visit */ }
+    stopSilent();
+    if (was || !state.stopped) { audible.open(); ctx.resume().catch(() => {}); start(); }
+    else describe();
+  });
 
   button.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -425,11 +565,11 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   const GESTURES = ["pointerdown", "keydown", "touchend", "click"];
   function onGesture(event) {
     if (state.stopped) return;
-    if (event.target && event.target.closest && event.target.closest("#listen")) return;   // the button speaks for itself
+    if (event.target && event.target.closest && event.target.closest("#listen, #music-engine")) return;   // the button and the picker speak for themselves
     if (state.playing) {
       if (document.hidden) return;
       if (audible.wants()) audible.open();
-      if (ctx.state !== "running") loop.resume().then(describe, () => {});
+      if (ctx.state !== "running") (state.engine === "harmony" ? ctx.resume() : loop.resume()).then(describe, () => {});
       return;
     }
     audible.open();
@@ -448,15 +588,16 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     if (ctx.state === "running") { await start(); return; }
     state.waiting = true;
     state.preview = waves.preview({ source: recordSource, tempo: idle ? idle.bpm : 132 });
-    if (state.preview) startSilent();          // not for a visitor who asked for less motion: their page stays still
+    if (state.preview && state.engine === "chains") startSilent();          // not for a visitor who asked for less motion: their page stays still
     describe();
   }
 
   // a hidden tab throttles timers to about 1 Hz; the loop suspends the context and reanchors
   document.addEventListener("visibilitychange", () => {
     if (!state.playing) return;
-    if (document.hidden) { audible.rest(); loop.suspend(); }
-    else { if (audible.state.loop !== "none") audible.open(); loop.resume().then(describe, () => {}); }
+    const harmonyOn = state.engine === "harmony";
+    if (document.hidden) { audible.rest(); if (harmonyOn) ctx.suspend().catch(() => {}); else loop.suspend(); }
+    else { if (audible.state.loop !== "none") audible.open(); (harmonyOn ? ctx.resume() : loop.resume()).then(describe, () => {}); }
   });
   // the line under the menu says so when the phone has taken the sound away, and stops saying so when it is back
   ctx.addEventListener("statechange", () => { if (state.playing) describe(); });
@@ -464,5 +605,5 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   button.disabled = false;
   describe();
   arrive();
-  return { start, stop, loop, relay, ctx, waves };
+  return { start, stop, loop, relay, ctx, waves, harmony, picker };
 }
