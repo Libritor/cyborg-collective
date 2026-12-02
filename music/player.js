@@ -512,9 +512,10 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     describe();
   }
 
-  // Which music: "Music style", two labelled options on a line of their own under the button, one choice for the
-  // whole site, kept on this browser. Picking the other one while the music plays switches at once; picking one
-  // before the sound has started starts it (the click is the gesture the browser waits for).
+  // Which music: "Music style", two labelled options in the music's own column, right above the panel of the music it
+  // picks (on a phone, under the menu); one choice for the whole site, kept on this browser. Picking the other one
+  // while the music plays switches at once; picking one before the sound has started starts it (the click is the
+  // gesture the browser waits for).
   function switchTo(next) {
     if (next === state.engine) return;
     const was = state.playing;
@@ -525,7 +526,8 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     else describe();
   }
   const picker = createStylePicker({ value: state.engine, onChange: switchTo });
-  (status || button).insertAdjacentElement("afterend", picker.el);
+  if (chains && chains.parentNode) chains.parentNode.insertBefore(picker.el, chains);
+  else (status || button).insertAdjacentElement("afterend", picker.el);
 
   button.addEventListener("click", (event) => {
     event.stopPropagation();
