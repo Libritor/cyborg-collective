@@ -314,6 +314,7 @@ def browser_checks(url, serve):
         for i in range(films.count()):
             r = pg.context.request.get(url + "space/" + films.nth(i).get_attribute("href"), headers={"Range": "bytes=0-1023"})
             check(r.status in (200, 206) and "video/mp4" in r.headers.get("content-type", ""), "rooms: %s is a video file that answers" % films.nth(i).get_attribute("href"), r.status)
+        pg.goto(url, wait_until="load")
         check(pg.locator('nav a[href="face/"]').count() == 1 and all(pg.locator('#camera a.door[href="%s"]' % h).is_visible() for h in ("face/", "face/#how", "face/#not")),
               "home, scripts off: the menu and a section open the camera page, how its numbers are made and what it does not do")
         pg.goto(url + "face/", wait_until="load")
