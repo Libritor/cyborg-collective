@@ -1,0 +1,418 @@
+{
+ "slug": "steve-mann",
+ "files_n": 24,
+ "minutes": 523.7,
+ "record_n": 810,
+ "bands": [
+  "delta",
+  "theta",
+  "alpha",
+  "beta",
+  "gamma"
+ ],
+ "average": {
+  "delta": 0.2016,
+  "theta": 0.12921,
+  "alpha": 0.2503,
+  "beta": 0.24648,
+  "gamma": 0.17242
+ },
+ "everyone": {
+  "delta": 0.27946,
+  "theta": 0.15268,
+  "alpha": 0.21295,
+  "beta": 0.2137,
+  "gamma": 0.14121
+ },
+ "spread_log": {
+  "delta": 0.21832,
+  "theta": 0.26874,
+  "alpha": 0.14511,
+  "beta": 0.2955,
+  "gamma": 0.41627
+ },
+ "z": {
+  "delta": -0.65,
+  "theta": -0.27,
+  "alpha": 0.484,
+  "beta": 0.21,
+  "gamma": 0.208
+ },
+ "files": [
+  {
+   "date": "2025-10-18",
+   "minutes": 4.9,
+   "shares": {
+    "delta": 0.23244,
+    "theta": 0.143,
+    "alpha": 0.27537,
+    "beta": 0.21998,
+    "gamma": 0.12921
+   }
+  },
+  {
+   "date": "2025-10-18",
+   "minutes": 4.54,
+   "shares": {
+    "delta": 0.20173,
+    "theta": 0.14065,
+    "alpha": 0.32857,
+    "beta": 0.21355,
+    "gamma": 0.1155
+   }
+  },
+  {
+   "date": "2025-10-18",
+   "minutes": 4.47,
+   "shares": {
+    "delta": 0.20137,
+    "theta": 0.13344,
+    "alpha": 0.3277,
+    "beta": 0.21728,
+    "gamma": 0.12021
+   }
+  },
+  {
+   "date": "2025-10-18",
+   "minutes": 4.44,
+   "shares": {
+    "delta": 0.19551,
+    "theta": 0.13905,
+    "alpha": 0.33514,
+    "beta": 0.20655,
+    "gamma": 0.12375
+   }
+  },
+  {
+   "date": "2025-10-18",
+   "minutes": 4.52,
+   "shares": {
+    "delta": 0.23031,
+    "theta": 0.14809,
+    "alpha": 0.32087,
+    "beta": 0.20153,
+    "gamma": 0.0992
+   }
+  },
+  {
+   "date": "2025-10-18",
+   "minutes": 4.51,
+   "shares": {
+    "delta": 0.17201,
+    "theta": 0.13605,
+    "alpha": 0.33917,
+    "beta": 0.22817,
+    "gamma": 0.1246
+   }
+  },
+  {
+   "date": "2026-01-17",
+   "minutes": 6.83,
+   "shares": {
+    "delta": 0.34659,
+    "theta": 0.15378,
+    "alpha": 0.15777,
+    "beta": 0.19728,
+    "gamma": 0.14458
+   }
+  },
+  {
+   "date": "2026-01-19",
+   "minutes": 8.98,
+   "shares": {
+    "delta": 0.39331,
+    "theta": 0.27502,
+    "alpha": 0.20918,
+    "beta": 0.0887,
+    "gamma": 0.03378
+   }
+  },
+  {
+   "date": "2026-03-15",
+   "minutes": 1.01,
+   "shares": {
+    "delta": 0.13227,
+    "theta": 0.08303,
+    "alpha": 0.23105,
+    "beta": 0.34839,
+    "gamma": 0.20526
+   }
+  },
+  {
+   "date": "2026-03-15",
+   "minutes": 1.02,
+   "shares": {
+    "delta": 0.0993,
+    "theta": 0.04873,
+    "alpha": 0.22577,
+    "beta": 0.38476,
+    "gamma": 0.24144
+   }
+  },
+  {
+   "date": "2026-03-15",
+   "minutes": 1.02,
+   "shares": {
+    "delta": 0.16302,
+    "theta": 0.07791,
+    "alpha": 0.28292,
+    "beta": 0.2741,
+    "gamma": 0.20205
+   }
+  },
+  {
+   "date": "2026-03-15",
+   "minutes": 1.0,
+   "shares": {
+    "delta": 0.12681,
+    "theta": 0.09445,
+    "alpha": 0.40222,
+    "beta": 0.249,
+    "gamma": 0.12752
+   }
+  },
+  {
+   "date": "2026-04-23",
+   "minutes": 1.13,
+   "shares": {
+    "delta": 0.15079,
+    "theta": 0.07255,
+    "alpha": 0.12913,
+    "beta": 0.31458,
+    "gamma": 0.33296
+   }
+  },
+  {
+   "date": "2026-05-01",
+   "minutes": 2.08,
+   "shares": {
+    "delta": 0.18951,
+    "theta": 0.15389,
+    "alpha": 0.26205,
+    "beta": 0.22258,
+    "gamma": 0.17197
+   }
+  },
+  {
+   "date": "2026-05-01",
+   "minutes": 2.08,
+   "shares": {
+    "delta": 0.20299,
+    "theta": 0.21341,
+    "alpha": 0.26127,
+    "beta": 0.22498,
+    "gamma": 0.09736
+   }
+  },
+  {
+   "date": "2026-05-01",
+   "minutes": 2.07,
+   "shares": {
+    "delta": 0.18377,
+    "theta": 0.19137,
+    "alpha": 0.27632,
+    "beta": 0.22769,
+    "gamma": 0.12086
+   }
+  },
+  {
+   "date": "2026-10-04",
+   "minutes": 6.29,
+   "shares": {
+    "delta": 0.27793,
+    "theta": 0.12559,
+    "alpha": 0.17207,
+    "beta": 0.24849,
+    "gamma": 0.17592
+   }
+  },
+  {
+   "date": "2026-10-22",
+   "minutes": 3.75,
+   "shares": {
+    "delta": 0.06859,
+    "theta": 0.07869,
+    "alpha": 0.22779,
+    "beta": 0.32597,
+    "gamma": 0.29897
+   }
+  },
+  {
+   "date": "2026-10-22",
+   "minutes": 10.98,
+   "shares": {
+    "delta": 0.11278,
+    "theta": 0.08196,
+    "alpha": 0.21631,
+    "beta": 0.33672,
+    "gamma": 0.25224
+   }
+  },
+  {
+   "date": "2026-10-22",
+   "minutes": 4.27,
+   "shares": {
+    "delta": 0.11373,
+    "theta": 0.1325,
+    "alpha": 0.22915,
+    "beta": 0.23138,
+    "gamma": 0.29325
+   }
+  },
+  {
+   "date": "2026-11-13",
+   "minutes": 61.02,
+   "shares": {
+    "delta": 0.26878,
+    "theta": 0.11586,
+    "alpha": 0.19079,
+    "beta": 0.2558,
+    "gamma": 0.16876
+   }
+  },
+  {
+   "date": "2026-11-13",
+   "minutes": 6.4,
+   "shares": {
+    "delta": 0.15324,
+    "theta": 0.08729,
+    "alpha": 0.18447,
+    "beta": 0.31281,
+    "gamma": 0.26219
+   }
+  },
+  {
+   "date": "2026-11-15",
+   "minutes": 356.0,
+   "shares": {
+    "delta": 0.3663,
+    "theta": 0.13185,
+    "alpha": 0.19244,
+    "beta": 0.16138,
+    "gamma": 0.14803
+   }
+  },
+  {
+   "date": "2026-11-15",
+   "minutes": 20.44,
+   "shares": {
+    "delta": 0.25527,
+    "theta": 0.14279,
+    "alpha": 0.22969,
+    "beta": 0.22382,
+    "gamma": 0.14843
+   }
+  }
+ ],
+ "summary": {
+  "bands_median": {
+   "delta": {
+    "TP9": -0.81488,
+    "AF7": -0.72481,
+    "AF8": -0.55678,
+    "TP10": -0.68579
+   },
+   "theta": {
+    "TP9": -0.97037,
+    "AF7": -0.87115,
+    "AF8": -0.783,
+    "TP10": -0.89127
+   },
+   "alpha": {
+    "TP9": -0.58612,
+    "AF7": -0.62949,
+    "AF8": -0.62449,
+    "TP10": -0.54932
+   },
+   "beta": {
+    "TP9": -0.56747,
+    "AF7": -0.58023,
+    "AF8": -0.7126,
+    "TP10": -0.62635
+   },
+   "gamma": {
+    "TP9": -0.67837,
+    "AF7": -0.74611,
+    "AF8": -0.898,
+    "TP10": -0.83355
+   }
+  },
+  "clean_epoch_frac": {
+   "mean": 0.7402
+  },
+  "gyro_rms": 23.083,
+  "pulse": {
+   "bpm_mean": 63.3
+  }
+ },
+ "arrangement": {
+  "by": "ai",
+  "made": "1 December 2026",
+  "title": "Steve Mann's average session",
+  "root": 9,
+  "preset": "Lydian / Mixolydian",
+  "glide": 1.4,
+  "hold": 2.5,
+  "tau": 2.2,
+  "detune": 4,
+  "drone": 0.22,
+  "sections": [
+   {
+    "kind": "home",
+    "label": "the average: alpha alone",
+    "seconds": 18,
+    "voices": [
+     "alpha"
+    ],
+    "breath": 0.3,
+    "fadeIn": 6
+   },
+   {
+    "kind": "home",
+    "label": "the average: beta and gamma join",
+    "seconds": 14,
+    "voices": [
+     "alpha",
+     "beta",
+     "gamma"
+    ],
+    "breath": 0.3
+   },
+   {
+    "kind": "home",
+    "label": "the average: the low voices join",
+    "seconds": 12,
+    "breath": 0.25
+   },
+   {
+    "kind": "walk",
+    "label": "each recording, oldest first",
+    "each": 5,
+    "pull": 0.35,
+    "order": "date",
+    "max": 60,
+    "breath": 0.15
+   },
+   {
+    "kind": "everyone",
+    "label": "the whole record, for contrast",
+    "seconds": 10,
+    "breath": 0.15
+   },
+   {
+    "kind": "home",
+    "label": "the average again",
+    "seconds": 24,
+    "breath": 0.25,
+    "fadeOut": 12
+   }
+  ],
+  "why": [
+   "Steve's recordings hold less delta and more alpha than most of the record (by about half a recording's usual spread or more), so the piece opens on the alpha voice alone and brings delta in last, low in its range.",
+   "The key is A, because Natural Pitch Notation, in which Muse Harmony names its notes, starts each octave on A. Lydian going up and Mixolydian coming down: bright modes, for a balance tilted away from the slowest band.",
+   "The middle walks through every recording in the order it was made, five seconds each, each pulled about a third of the way back toward the average, so the piece stays one person's.",
+   "Ten seconds of the whole record's average come before the end, so that the return to Steve's own average is heard as a return.",
+   "Slow glides and long holds, so the voices move as lines rather than jumps."
+  ]
+ }
+}

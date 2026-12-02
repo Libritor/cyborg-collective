@@ -1,0 +1,690 @@
+{
+ "slug": "alexander-vicol",
+ "files_n": 50,
+ "minutes": 2425.9,
+ "record_n": 810,
+ "bands": [
+  "delta",
+  "theta",
+  "alpha",
+  "beta",
+  "gamma"
+ ],
+ "average": {
+  "delta": 0.27177,
+  "theta": 0.16737,
+  "alpha": 0.22985,
+  "beta": 0.20044,
+  "gamma": 0.13057
+ },
+ "everyone": {
+  "delta": 0.27946,
+  "theta": 0.15268,
+  "alpha": 0.21295,
+  "beta": 0.2137,
+  "gamma": 0.14121
+ },
+ "spread_log": {
+  "delta": 0.21832,
+  "theta": 0.26874,
+  "alpha": 0.14511,
+  "beta": 0.2955,
+  "gamma": 0.41627
+ },
+ "z": {
+  "delta": -0.056,
+  "theta": 0.149,
+  "alpha": 0.229,
+  "beta": -0.094,
+  "gamma": -0.082
+ },
+ "files": [
+  {
+   "date": "2025-10-18",
+   "minutes": 8.6,
+   "shares": {
+    "delta": 0.3427,
+    "theta": 0.17537,
+    "alpha": 0.27775,
+    "beta": 0.1427,
+    "gamma": 0.06149
+   }
+  },
+  {
+   "date": "2025-10-18",
+   "minutes": 6.53,
+   "shares": {
+    "delta": 0.23094,
+    "theta": 0.16476,
+    "alpha": 0.27722,
+    "beta": 0.2503,
+    "gamma": 0.07678
+   }
+  },
+  {
+   "date": "2026-01-19",
+   "minutes": 8.84,
+   "shares": {
+    "delta": 0.38937,
+    "theta": 0.16104,
+    "alpha": 0.17927,
+    "beta": 0.17948,
+    "gamma": 0.09085
+   }
+  },
+  {
+   "date": "2026-03-12",
+   "minutes": 2.15,
+   "shares": {
+    "delta": 0.19171,
+    "theta": 0.14744,
+    "alpha": 0.26724,
+    "beta": 0.24273,
+    "gamma": 0.15087
+   }
+  },
+  {
+   "date": "2026-03-12",
+   "minutes": 11.76,
+   "shares": {
+    "delta": 0.24011,
+    "theta": 0.15565,
+    "alpha": 0.21027,
+    "beta": 0.21919,
+    "gamma": 0.17479
+   }
+  },
+  {
+   "date": "2026-03-12",
+   "minutes": 16.39,
+   "shares": {
+    "delta": 0.28934,
+    "theta": 0.17398,
+    "alpha": 0.19895,
+    "beta": 0.22799,
+    "gamma": 0.10974
+   }
+  },
+  {
+   "date": "2026-03-12",
+   "minutes": 0.98,
+   "shares": {
+    "delta": 0.06469,
+    "theta": 0.2823,
+    "alpha": 0.15885,
+    "beta": 0.23754,
+    "gamma": 0.25662
+   }
+  },
+  {
+   "date": "2026-03-12",
+   "minutes": 15.55,
+   "shares": {
+    "delta": 0.26825,
+    "theta": 0.17866,
+    "alpha": 0.23313,
+    "beta": 0.20573,
+    "gamma": 0.11423
+   }
+  },
+  {
+   "date": "2026-03-12",
+   "minutes": 16.03,
+   "shares": {
+    "delta": 0.19047,
+    "theta": 0.13502,
+    "alpha": 0.21289,
+    "beta": 0.25659,
+    "gamma": 0.20503
+   }
+  },
+  {
+   "date": "2026-03-12",
+   "minutes": 16.03,
+   "shares": {
+    "delta": 0.19047,
+    "theta": 0.13502,
+    "alpha": 0.21289,
+    "beta": 0.25659,
+    "gamma": 0.20503
+   }
+  },
+  {
+   "date": "2026-03-12",
+   "minutes": 2.18,
+   "shares": {
+    "delta": 0.11353,
+    "theta": 0.11828,
+    "alpha": 0.2185,
+    "beta": 0.28535,
+    "gamma": 0.26434
+   }
+  },
+  {
+   "date": "2026-03-14",
+   "minutes": 1.06,
+   "shares": {
+    "delta": 0.28746,
+    "theta": 0.1528,
+    "alpha": 0.2725,
+    "beta": 0.18803,
+    "gamma": 0.09921
+   }
+  },
+  {
+   "date": "2026-03-14",
+   "minutes": 1.01,
+   "shares": {
+    "delta": 0.16004,
+    "theta": 0.23705,
+    "alpha": 0.35919,
+    "beta": 0.14612,
+    "gamma": 0.0976
+   }
+  },
+  {
+   "date": "2026-03-14",
+   "minutes": 1.11,
+   "shares": {
+    "delta": 0.16382,
+    "theta": 0.13643,
+    "alpha": 0.22776,
+    "beta": 0.29748,
+    "gamma": 0.17451
+   }
+  },
+  {
+   "date": "2026-03-14",
+   "minutes": 1.01,
+   "shares": {
+    "delta": 0.32534,
+    "theta": 0.13633,
+    "alpha": 0.21289,
+    "beta": 0.20664,
+    "gamma": 0.1188
+   }
+  },
+  {
+   "date": "2026-03-20",
+   "minutes": 1.25,
+   "shares": {
+    "delta": 0.21616,
+    "theta": 0.14362,
+    "alpha": 0.15455,
+    "beta": 0.27314,
+    "gamma": 0.21253
+   }
+  },
+  {
+   "date": "2026-03-20",
+   "minutes": 1.95,
+   "shares": {
+    "delta": 0.12953,
+    "theta": 0.08208,
+    "alpha": 0.14291,
+    "beta": 0.38166,
+    "gamma": 0.26382
+   }
+  },
+  {
+   "date": "2026-03-20",
+   "minutes": 1.65,
+   "shares": {
+    "delta": 0.25989,
+    "theta": 0.1416,
+    "alpha": 0.19126,
+    "beta": 0.23126,
+    "gamma": 0.17598
+   }
+  },
+  {
+   "date": "2026-04-23",
+   "minutes": 1.69,
+   "shares": {
+    "delta": 0.32667,
+    "theta": 0.09811,
+    "alpha": 0.10512,
+    "beta": 0.21094,
+    "gamma": 0.25916
+   }
+  },
+  {
+   "date": "2026-04-24",
+   "minutes": 3.16,
+   "shares": {
+    "delta": 0.29283,
+    "theta": 0.1152,
+    "alpha": 0.15161,
+    "beta": 0.22811,
+    "gamma": 0.21225
+   }
+  },
+  {
+   "date": "2026-04-27",
+   "minutes": 2.01,
+   "shares": {
+    "delta": 0.28052,
+    "theta": 0.17889,
+    "alpha": 0.17714,
+    "beta": 0.2119,
+    "gamma": 0.15155
+   }
+  },
+  {
+   "date": "2026-04-27",
+   "minutes": 2.01,
+   "shares": {
+    "delta": 0.45947,
+    "theta": 0.17521,
+    "alpha": 0.17012,
+    "beta": 0.12855,
+    "gamma": 0.06665
+   }
+  },
+  {
+   "date": "2026-04-27",
+   "minutes": 2.01,
+   "shares": {
+    "delta": 0.2761,
+    "theta": 0.18324,
+    "alpha": 0.27639,
+    "beta": 0.16962,
+    "gamma": 0.09465
+   }
+  },
+  {
+   "date": "2026-04-27",
+   "minutes": 2.01,
+   "shares": {
+    "delta": 0.29812,
+    "theta": 0.28587,
+    "alpha": 0.2146,
+    "beta": 0.13023,
+    "gamma": 0.07118
+   }
+  },
+  {
+   "date": "2026-04-30",
+   "minutes": 2.24,
+   "shares": {
+    "delta": 0.28859,
+    "theta": 0.16672,
+    "alpha": 0.2485,
+    "beta": 0.18375,
+    "gamma": 0.11244
+   }
+  },
+  {
+   "date": "2026-04-30",
+   "minutes": 2.11,
+   "shares": {
+    "delta": 0.21516,
+    "theta": 0.28453,
+    "alpha": 0.2403,
+    "beta": 0.17528,
+    "gamma": 0.08473
+   }
+  },
+  {
+   "date": "2026-05-05",
+   "minutes": 1.96,
+   "shares": {
+    "delta": 0.24929,
+    "theta": 0.11338,
+    "alpha": 0.13384,
+    "beta": 0.26389,
+    "gamma": 0.2396
+   }
+  },
+  {
+   "date": "2026-05-05",
+   "minutes": 2.01,
+   "shares": {
+    "delta": 0.48046,
+    "theta": 0.09118,
+    "alpha": 0.14881,
+    "beta": 0.1634,
+    "gamma": 0.11615
+   }
+  },
+  {
+   "date": "2026-10-29",
+   "minutes": 21.46,
+   "shares": {
+    "delta": 0.35488,
+    "theta": 0.18339,
+    "alpha": 0.23834,
+    "beta": 0.14667,
+    "gamma": 0.07672
+   }
+  },
+  {
+   "date": "2026-10-29",
+   "minutes": 23.67,
+   "shares": {
+    "delta": 0.24375,
+    "theta": 0.18798,
+    "alpha": 0.35214,
+    "beta": 0.13121,
+    "gamma": 0.08492
+   }
+  },
+  {
+   "date": "2026-10-29",
+   "minutes": 728.33,
+   "shares": {
+    "delta": 0.32766,
+    "theta": 0.19401,
+    "alpha": 0.32902,
+    "beta": 0.09263,
+    "gamma": 0.05668
+   }
+  },
+  {
+   "date": "2026-10-29",
+   "minutes": 2.91,
+   "shares": {
+    "delta": 0.16821,
+    "theta": 0.15883,
+    "alpha": 0.32389,
+    "beta": 0.24516,
+    "gamma": 0.10391
+   }
+  },
+  {
+   "date": "2026-10-29",
+   "minutes": 2.7,
+   "shares": {
+    "delta": 0.32259,
+    "theta": 0.16555,
+    "alpha": 0.23701,
+    "beta": 0.19463,
+    "gamma": 0.08022
+   }
+  },
+  {
+   "date": "2026-10-30",
+   "minutes": 189.99,
+   "shares": {
+    "delta": 0.28049,
+    "theta": 0.15856,
+    "alpha": 0.25284,
+    "beta": 0.21132,
+    "gamma": 0.0968
+   }
+  },
+  {
+   "date": "2026-10-30",
+   "minutes": 23.64,
+   "shares": {
+    "delta": 0.24102,
+    "theta": 0.16157,
+    "alpha": 0.23749,
+    "beta": 0.22968,
+    "gamma": 0.13024
+   }
+  },
+  {
+   "date": "2026-10-30",
+   "minutes": 155.77,
+   "shares": {
+    "delta": 0.19088,
+    "theta": 0.12481,
+    "alpha": 0.15084,
+    "beta": 0.33201,
+    "gamma": 0.20146
+   }
+  },
+  {
+   "date": "2026-10-30",
+   "minutes": 282.74,
+   "shares": {
+    "delta": 0.37989,
+    "theta": 0.18822,
+    "alpha": 0.24836,
+    "beta": 0.13146,
+    "gamma": 0.05207
+   }
+  },
+  {
+   "date": "2026-10-30",
+   "minutes": 40.0,
+   "shares": {
+    "delta": 0.40982,
+    "theta": 0.19597,
+    "alpha": 0.23496,
+    "beta": 0.11341,
+    "gamma": 0.04584
+   }
+  },
+  {
+   "date": "2026-10-30",
+   "minutes": 29.0,
+   "shares": {
+    "delta": 0.33132,
+    "theta": 0.14183,
+    "alpha": 0.17104,
+    "beta": 0.17728,
+    "gamma": 0.17853
+   }
+  },
+  {
+   "date": "2026-10-31",
+   "minutes": 59.04,
+   "shares": {
+    "delta": 0.3456,
+    "theta": 0.18029,
+    "alpha": 0.26691,
+    "beta": 0.14252,
+    "gamma": 0.06468
+   }
+  },
+  {
+   "date": "2026-11-03",
+   "minutes": 52.24,
+   "shares": {
+    "delta": 0.32826,
+    "theta": 0.19235,
+    "alpha": 0.2105,
+    "beta": 0.17029,
+    "gamma": 0.09859
+   }
+  },
+  {
+   "date": "2026-11-03",
+   "minutes": 211.78,
+   "shares": {
+    "delta": 0.25993,
+    "theta": 0.19674,
+    "alpha": 0.34433,
+    "beta": 0.13641,
+    "gamma": 0.06259
+   }
+  },
+  {
+   "date": "2026-11-03",
+   "minutes": 202.37,
+   "shares": {
+    "delta": 0.22554,
+    "theta": 0.17456,
+    "alpha": 0.29375,
+    "beta": 0.19636,
+    "gamma": 0.10978
+   }
+  },
+  {
+   "date": "2026-11-03",
+   "minutes": 34.17,
+   "shares": {
+    "delta": 0.30039,
+    "theta": 0.19432,
+    "alpha": 0.28975,
+    "beta": 0.15055,
+    "gamma": 0.06499
+   }
+  },
+  {
+   "date": "2026-11-04",
+   "minutes": 4.07,
+   "shares": {
+    "delta": 0.27699,
+    "theta": 0.18563,
+    "alpha": 0.29973,
+    "beta": 0.15816,
+    "gamma": 0.07949
+   }
+  },
+  {
+   "date": "2026-11-04",
+   "minutes": 43.71,
+   "shares": {
+    "delta": 0.21073,
+    "theta": 0.16242,
+    "alpha": 0.284,
+    "beta": 0.21803,
+    "gamma": 0.12482
+   }
+  },
+  {
+   "date": "2026-11-04",
+   "minutes": 111.3,
+   "shares": {
+    "delta": 0.26851,
+    "theta": 0.15898,
+    "alpha": 0.23112,
+    "beta": 0.20246,
+    "gamma": 0.13894
+   }
+  },
+  {
+   "date": "2026-11-06",
+   "minutes": 36.0,
+   "shares": {
+    "delta": 0.35075,
+    "theta": 0.18242,
+    "alpha": 0.20585,
+    "beta": 0.17324,
+    "gamma": 0.08773
+   }
+  },
+  {
+   "date": "2026-11-13",
+   "minutes": 29.33,
+   "shares": {
+    "delta": 0.17542,
+    "theta": 0.11678,
+    "alpha": 0.16315,
+    "beta": 0.27138,
+    "gamma": 0.27326
+   }
+  },
+  {
+   "date": "2026-11-23",
+   "minutes": 6.41,
+   "shares": {
+    "delta": 0.37477,
+    "theta": 0.2137,
+    "alpha": 0.25285,
+    "beta": 0.10296,
+    "gamma": 0.05572
+   }
+  }
+ ],
+ "summary": {
+  "bands_median": {
+   "delta": {
+    "TP9": -0.71551,
+    "AF7": -0.49286,
+    "AF8": -0.46699,
+    "TP10": -0.6033
+   },
+   "theta": {
+    "TP9": -0.82267,
+    "AF7": -0.79947,
+    "AF8": -0.76141,
+    "TP10": -0.73919
+   },
+   "alpha": {
+    "TP9": -0.59314,
+    "AF7": -0.73903,
+    "AF8": -0.68844,
+    "TP10": -0.58075
+   },
+   "beta": {
+    "TP9": -0.64125,
+    "AF7": -0.67601,
+    "AF8": -0.76139,
+    "TP10": -0.70991
+   },
+   "gamma": {
+    "TP9": -0.76088,
+    "AF7": -0.89752,
+    "AF8": -0.9688,
+    "TP10": -0.95545
+   }
+  },
+  "clean_epoch_frac": {
+   "mean": 0.6088
+  },
+  "gyro_rms": 22.227
+ },
+ "arrangement": {
+  "by": "ai",
+  "made": "1 December 2026",
+  "title": "Alexander Vicol's average session",
+  "root": 2,
+  "preset": "Doriaeolian",
+  "glide": 1.1,
+  "hold": 2,
+  "tau": 2,
+  "detune": 5,
+  "drone": 0.2,
+  "sections": [
+   {
+    "kind": "home",
+    "label": "the average: theta and alpha",
+    "seconds": 16,
+    "voices": [
+     "theta",
+     "alpha"
+    ],
+    "breath": 0.3,
+    "fadeIn": 6
+   },
+   {
+    "kind": "home",
+    "label": "the average: all five",
+    "seconds": 14,
+    "breath": 0.25
+   },
+   {
+    "kind": "walk",
+    "label": "each recording, oldest first",
+    "each": 3,
+    "pull": 0.3,
+    "order": "date",
+    "max": 60,
+    "breath": 0.12
+   },
+   {
+    "kind": "everyone",
+    "label": "the whole record, for contrast",
+    "seconds": 10,
+    "breath": 0.15
+   },
+   {
+    "kind": "home",
+    "label": "the average again",
+    "seconds": 22,
+    "breath": 0.25,
+    "fadeOut": 12
+   }
+  ],
+  "why": [
+   "Alexander's average sits close to the record's: a little more theta and alpha, a little less beta and gamma (each by less than a quarter of a recording's usual spread), so the piece opens on the theta and alpha voices and lets the others in after.",
+   "The key is D, with Doriaeolian, Muse Harmony's own experimental preset (Dorian going up, Aeolian coming down): a minor colour with room in it, for a balance that leans a little toward the slower bands.",
+   "The middle walks through every recording in the order it was made, three seconds each, each pulled about a third of the way toward the average. At that pace the voices' smoothing blends one recording into the next, so the walk is heard as a drift rather than a list.",
+   "Ten seconds of the whole record's average come before the end, then the piece goes home."
+  ]
+ }
+}

@@ -69,6 +69,25 @@
   <!--/reading-->
 </section>
 </div>
+<section id="average">
+  <h2>The average session, as music</h2>
+  <p class="sub">What Steve's recordings hold on average, and a piece made from it. The summaries keep one value per band for each recording, not how it moved minute by minute, so the piece cannot follow the inside of a session: it plays the average, then walks through Steve's recordings one by one, then comes home to the average.</p>
+  <div class="average-grid">
+    <div class="card average-measured">
+      <h3><span class="tier tier-measured">measured</span> The average session</h3>
+      <svg class="average-bars" viewBox="0 0 360 166" role="img" aria-label="Steve Mann: each band's average share of the power across 24 recordings, a coloured bar, with the whole record's average as a dark tick"><line x1="58.0" y1="10" x2="58.0" y2="144" class="sig-grid"/><text x="58.0" y="158" class="sig-tick" text-anchor="middle">0</text><line x1="120.0" y1="10" x2="120.0" y2="144" class="sig-grid"/><text x="120.0" y="158" class="sig-tick" text-anchor="middle">10</text><line x1="182.0" y1="10" x2="182.0" y2="144" class="sig-grid"/><text x="182.0" y="158" class="sig-tick" text-anchor="middle">20</text><line x1="244.0" y1="10" x2="244.0" y2="144" class="sig-grid"/><text x="244.0" y="158" class="sig-tick" text-anchor="middle">30</text><line x1="306.0" y1="10" x2="306.0" y2="144" class="sig-grid"/><text x="306.0" y="158" class="sig-tick" text-anchor="middle">40 %</text><text x="50" y="31.0" class="sig-band" text-anchor="end">delta</text><rect x="58" y="20.0" width="125.0" height="14" rx="3" fill="#f44336"><title>delta: 20 % on average, the record 28 %</title></rect><line x1="231.3" y1="17.0" x2="231.3" y2="37.0" class="average-tick"/><text x="354" y="31.0" class="sig-val" text-anchor="end">20 %</text><text x="50" y="57.0" class="sig-band" text-anchor="end">theta</text><rect x="58" y="46.0" width="80.1" height="14" rx="3" fill="#ff9800"><title>theta: 13 % on average, the record 15 %</title></rect><line x1="152.7" y1="43.0" x2="152.7" y2="63.0" class="average-tick"/><text x="354" y="57.0" class="sig-val" text-anchor="end">13 %</text><text x="50" y="83.0" class="sig-band" text-anchor="end">alpha</text><rect x="58" y="72.0" width="155.2" height="14" rx="3" fill="#4caf50"><title>alpha: 25 % on average, the record 21 %</title></rect><line x1="190.0" y1="69.0" x2="190.0" y2="89.0" class="average-tick"/><text x="354" y="83.0" class="sig-val" text-anchor="end">25 %</text><text x="50" y="109.0" class="sig-band" text-anchor="end">beta</text><rect x="58" y="98.0" width="152.8" height="14" rx="3" fill="#2196f3"><title>beta: 25 % on average, the record 21 %</title></rect><line x1="190.5" y1="95.0" x2="190.5" y2="115.0" class="average-tick"/><text x="354" y="109.0" class="sig-val" text-anchor="end">25 %</text><text x="50" y="135.0" class="sig-band" text-anchor="end">gamma</text><rect x="58" y="124.0" width="106.9" height="14" rx="3" fill="#9c27b0"><title>gamma: 17 % on average, the record 14 %</title></rect><line x1="145.6" y1="121.0" x2="145.6" y2="141.0" class="average-tick"/><text x="354" y="135.0" class="sig-val" text-anchor="end">17 %</text></svg>
+      <p class="status">24 usable recordings, 8.7 h in all (each counts once, however long it was), set against 810 in the whole record. Against the record, Steve's average holds more alpha, less delta and theta than most recordings do.</p>
+    </div>
+    <div class="card average-generated">
+      <h3><span class="tier tier-generated">generated</span> Its music</h3>
+      <p>Played by <b>Muse Harmony</b> (five voices, one per band, delta lowest and gamma highest, over a drone; a band Steve has more of than the record sits higher in its voice) or by <b>The Chains of Mar(G)off</b>, which generates a piece from the average as if it were one session. Nothing is a recording.</p>
+      <p class="status">Arranged by an AI model, once (1 December 2026), from the numbers on the left: it chose the key, the order of the sections and which voices sound in each. The notes themselves are still the data: each moment's band powers go through Muse Harmony's own rules. It is not re-arranged when new recordings come in.</p>
+      <ul class="average-why"><li>Steve&#x27;s recordings hold less delta and more alpha than most of the record (by about half a recording&#x27;s usual spread or more), so the piece opens on the alpha voice alone and brings delta in last, low in its range.</li><li>The key is A, because Natural Pitch Notation, in which Muse Harmony names its notes, starts each octave on A. Lydian going up and Mixolydian coming down: bright modes, for a balance tilted away from the slowest band.</li><li>The middle walks through every recording in the order it was made, five seconds each, each pulled about a third of the way back toward the average, so the piece stays one person&#x27;s.</li><li>Ten seconds of the whole record&#x27;s average come before the end, so that the return to Steve&#x27;s own average is heard as a return.</li><li>Slow glides and long holds, so the voices move as lines rather than jumps.</li></ul>
+      <div id="average-music" class="needs-js" data-music="music.json"></div>
+      <noscript><p class="status">The music needs scripts.</p></noscript>
+    </div>
+  </div>
+</section>
 <section id="signature">
   <h2>Signature</h2>
   <p class="sub">How the power in Steve's recordings divides among five frequency bands at each of the headband's four electrodes: the median across the usable files (dot), from the lowest file to the highest (line), over the middle half of every other usable file in the record (grey bar) and its median (tick). 28 usable headband files over 12 days.</p>
@@ -177,7 +196,7 @@
 </section>
 </main>
 <footer>
-  <p>Written by <code>build_people.py</code> from the same files <a href="../../#record">the record</a> is drawn from, on 29 Nov 2026. <a href="../">Everyone with a page</a> · <a href="../../">Cyborg Collective</a></p>
+  <p>Written by <code>build_people.py</code> from the same files <a href="../../#record">the record</a> is drawn from, on 1 Dec 2026. <a href="../">Everyone with a page</a> · <a href="../../">Cyborg Collective</a></p>
 </footer>
 <script src="../../people.js"></script>
 </body>

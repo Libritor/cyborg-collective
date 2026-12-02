@@ -111,6 +111,15 @@
     document.head.appendChild(qs);
   }
 
+  // 2d. The average session as music (music/average.js, a module that brings Muse Harmony with it): fetched only
+  //     when the page has the box, that is when the person has recordings. Nothing sounds until the play button.
+  if (document.getElementById("average-music") && window.fetch) {
+    var ms = document.createElement("script");
+    ms.type = "module";
+    ms.src = "../../music/average.js?v=1";
+    document.head.appendChild(ms);
+  }
+
   // 3. The model of the person. The relay says whether it is switched on for this person; until it is, the page
   //    keeps its plain card saying it is not. Every answer arrives already checked by the relay (persona.py):
   //    each sentence is quoted or grounded and carries its source, or it was left out. Nothing here decides that;
