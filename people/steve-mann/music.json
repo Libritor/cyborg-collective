@@ -38,6 +38,38 @@
   "beta": 0.21,
   "gamma": 0.208
  },
+ "tendency": {
+  "measure": "log10((beta + gamma) / (theta + alpha)), from each recording's shares of band power",
+  "thirds": [
+   -0.1982,
+   0.0999
+  ],
+  "axis": [
+   -0.6155,
+   0.5777
+  ],
+  "calm": 1,
+  "middle": 13,
+  "aroused": 10,
+  "lean": 0.375,
+  "home": 0.6875,
+  "pulse_bpm": 106,
+  "chains_bpm": 140,
+  "pattern": [
+   "middle",
+   "aroused",
+   "middle",
+   "aroused",
+   "middle",
+   "middle",
+   "aroused",
+   "middle",
+   "aroused",
+   "middle",
+   "aroused",
+   "middle"
+  ]
+ },
  "files": [
   {
    "date": "2025-10-18",
@@ -48,7 +80,10 @@
     "alpha": 0.27537,
     "beta": 0.21998,
     "gamma": 0.12921
-   }
+   },
+   "balance": -0.0785,
+   "place": 0.471,
+   "side": "middle"
   },
   {
    "date": "2025-10-18",
@@ -59,7 +94,10 @@
     "alpha": 0.32857,
     "beta": 0.21355,
     "gamma": 0.1155
-   }
+   },
+   "balance": -0.1541,
+   "place": 0.3858,
+   "side": "middle"
   },
   {
    "date": "2025-10-18",
@@ -70,7 +108,10 @@
     "alpha": 0.3277,
     "beta": 0.21728,
     "gamma": 0.12021
-   }
+   },
+   "balance": -0.1356,
+   "place": 0.4105,
+   "side": "middle"
   },
   {
    "date": "2025-10-18",
@@ -81,7 +122,10 @@
     "alpha": 0.33514,
     "beta": 0.20655,
     "gamma": 0.12375
-   }
+   },
+   "balance": -0.157,
+   "place": 0.3846,
+   "side": "middle"
   },
   {
    "date": "2025-10-18",
@@ -92,7 +136,10 @@
     "alpha": 0.32087,
     "beta": 0.20153,
     "gamma": 0.0992
-   }
+   },
+   "balance": -0.193,
+   "place": 0.3364,
+   "side": "middle"
   },
   {
    "date": "2025-10-18",
@@ -103,7 +150,10 @@
     "alpha": 0.33917,
     "beta": 0.22817,
     "gamma": 0.1246
-   }
+   },
+   "balance": -0.1294,
+   "place": 0.4204,
+   "side": "middle"
   },
   {
    "date": "2026-01-17",
@@ -114,7 +164,10 @@
     "alpha": 0.15777,
     "beta": 0.19728,
     "gamma": 0.14458
-   }
+   },
+   "balance": 0.0403,
+   "place": 0.6062,
+   "side": "middle"
   },
   {
    "date": "2026-01-19",
@@ -125,7 +178,10 @@
     "alpha": 0.20918,
     "beta": 0.0887,
     "gamma": 0.03378
-   }
+   },
+   "balance": -0.597,
+   "place": 0.0284,
+   "side": "calm"
   },
   {
    "date": "2026-03-15",
@@ -136,7 +192,10 @@
     "alpha": 0.23105,
     "beta": 0.34839,
     "gamma": 0.20526
-   }
+   },
+   "balance": 0.2462,
+   "place": 0.8154,
+   "side": "aroused"
   },
   {
    "date": "2026-03-15",
@@ -147,7 +206,10 @@
     "alpha": 0.22577,
     "beta": 0.38476,
     "gamma": 0.24144
-   }
+   },
+   "balance": 0.3582,
+   "place": 0.9019,
+   "side": "aroused"
   },
   {
    "date": "2026-03-15",
@@ -158,7 +220,10 @@
     "alpha": 0.28292,
     "beta": 0.2741,
     "gamma": 0.20205
-   }
+   },
+   "balance": 0.1204,
+   "place": 0.7019,
+   "side": "aroused"
   },
   {
    "date": "2026-03-15",
@@ -169,7 +234,10 @@
     "alpha": 0.40222,
     "beta": 0.249,
     "gamma": 0.12752
-   }
+   },
+   "balance": -0.1203,
+   "place": 0.4315,
+   "side": "middle"
   },
   {
    "date": "2026-04-23",
@@ -180,7 +248,10 @@
     "alpha": 0.12913,
     "beta": 0.31458,
     "gamma": 0.33296
-   }
+   },
+   "balance": 0.5066,
+   "place": 0.9654,
+   "side": "aroused"
   },
   {
    "date": "2026-05-01",
@@ -191,7 +262,10 @@
     "alpha": 0.26205,
     "beta": 0.22258,
     "gamma": 0.17197
-   }
+   },
+   "balance": -0.0229,
+   "place": 0.5346,
+   "side": "middle"
   },
   {
    "date": "2026-05-01",
@@ -202,7 +276,10 @@
     "alpha": 0.26127,
     "beta": 0.22498,
     "gamma": 0.09736
-   }
+   },
+   "balance": -0.1681,
+   "place": 0.3741,
+   "side": "middle"
   },
   {
    "date": "2026-05-01",
@@ -213,7 +290,10 @@
     "alpha": 0.27632,
     "beta": 0.22769,
     "gamma": 0.12086
-   }
+   },
+   "balance": -0.1277,
+   "place": 0.4235,
+   "side": "middle"
   },
   {
    "date": "2026-10-04",
@@ -224,7 +304,10 @@
     "alpha": 0.17207,
     "beta": 0.24849,
     "gamma": 0.17592
-   }
+   },
+   "balance": 0.1541,
+   "place": 0.7333,
+   "side": "aroused"
   },
   {
    "date": "2026-10-22",
@@ -235,7 +318,10 @@
     "alpha": 0.22779,
     "beta": 0.32597,
     "gamma": 0.29897
-   }
+   },
+   "balance": 0.3094,
+   "place": 0.8815,
+   "side": "aroused"
   },
   {
    "date": "2026-10-22",
@@ -246,7 +332,10 @@
     "alpha": 0.21631,
     "beta": 0.33672,
     "gamma": 0.25224
-   }
+   },
+   "balance": 0.2955,
+   "place": 0.8617,
+   "side": "aroused"
   },
   {
    "date": "2026-10-22",
@@ -257,7 +346,10 @@
     "alpha": 0.22915,
     "beta": 0.23138,
     "gamma": 0.29325
-   }
+   },
+   "balance": 0.1616,
+   "place": 0.7407,
+   "side": "aroused"
   },
   {
    "date": "2026-11-13",
@@ -268,7 +360,10 @@
     "alpha": 0.19079,
     "beta": 0.2558,
     "gamma": 0.16876
-   }
+   },
+   "balance": 0.1413,
+   "place": 0.7167,
+   "side": "aroused"
   },
   {
    "date": "2026-11-13",
@@ -279,7 +374,10 @@
     "alpha": 0.18447,
     "beta": 0.31281,
     "gamma": 0.26219
-   }
+   },
+   "balance": 0.3255,
+   "place": 0.8907,
+   "side": "aroused"
   },
   {
    "date": "2026-11-15",
@@ -290,7 +388,10 @@
     "alpha": 0.19244,
     "beta": 0.16138,
     "gamma": 0.14803
-   }
+   },
+   "balance": -0.0204,
+   "place": 0.5438,
+   "side": "middle"
   },
   {
    "date": "2026-11-15",
@@ -301,7 +402,10 @@
     "alpha": 0.22969,
     "beta": 0.22382,
     "gamma": 0.14843
-   }
+   },
+   "balance": -0.0003,
+   "place": 0.5623,
+   "side": "middle"
   }
  ],
  "summary": {
@@ -411,8 +515,7 @@
    "Steve's recordings hold less delta and more alpha than most of the record (by about half a recording's usual spread or more), so the piece opens on the alpha voice alone and brings delta in last, low in its range.",
    "The key is A, because Natural Pitch Notation, in which Muse Harmony names its notes, starts each octave on A. Lydian going up and Mixolydian coming down: bright modes, for a balance tilted away from the slowest band.",
    "The middle walks through every recording in the order it was made, five seconds each, each pulled about a third of the way back toward the average, so the piece stays one person's.",
-   "Ten seconds of the whole record's average come before the end, so that the return to Steve's own average is heard as a return.",
-   "Slow glides and long holds, so the voices move as lines rather than jumps."
+   "Ten seconds of the whole record's average come before the end, so that the return to Steve's own average is heard as a return."
   ]
  }
 }

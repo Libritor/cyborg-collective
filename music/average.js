@@ -3,11 +3,16 @@
 //
 // build_people.py writes music.json beside the page: the person's average share of power in each band (each
 // recording counted once), the same for the whole record, how far one recording strays, each usable recording's
-// shares, and an arrangement that says how to play them. Two styles can play it, the site's two musics:
+// shares, where each recording sits in the record between calm and aroused, and an arrangement that says how to
+// play them. Two styles can play it, the site's two musics:
 //   Muse Harmony: the arrangement in time (harmony.js timeline): the average, then the person's own recordings
 //     one after another, each pulled part of the way back toward the average, then the average again; read against
 //     the whole record, so a band the person has more of than most sits higher in its voice. It goes round again.
 //   The Chains of Mar(G)off: the band's idle piece (idle.js), generated from the average as if it were one session.
+// Both carry the person's signature (signature.js): how often their recordings are calm and how often aroused.
+// In Muse Harmony a bell (pulse.js) strikes on every beat, low for a calm recording and high for an aroused one,
+// at a pace that runs from slow (calm) to quick (aroused), and the voices that lead change with it; the chains
+// play at the person's tempo and their bars are quiet or busy as often as the recordings are calm or aroused.
 // Nothing is a recording, and the summaries hold one value per band per recording, not how it moved within one.
 //
 // On arrival the sound starts at once where the browser allows it; where it does not (most, on a first visit),
@@ -15,10 +20,12 @@
 // the section stop it for this visit. The style is one choice for the whole site (stylepicker.js).
 
 import { createHarmony } from "./harmonysynth.js?v=1";
-import { presetKey, timeline, defaultArrangement, DEFAULTS } from "./harmony.js?v=1";
+import { presetKey, timeline, defaultArrangement, degrees, DEFAULTS, DEFAULT_VOLUMES } from "./harmony.js?v=1";
 import { createHarmonyPanel } from "./harmonypanel.js?v=1";
 import { createStylePicker, savedStyle, styleName } from "./stylepicker.js?v=1";
 import { createAudible } from "./audible.js";
+import { readTendency, soundOf, pattern, bellNotes, leanWords, chainsPlan, homeBpm, chainsBpm, BELL } from "./signature.js?v=1";
+import { createPulse } from "./pulse.js?v=1";
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -29,6 +36,9 @@ function el(tag, cls, text) {
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const GESTURES = ["pointerdown", "keydown", "touchend", "click"];
+const SIDE_WORDS = { calm: "on the calm side", middle: "in the middle", aroused: "on the aroused side" };
+const EASE_S = 1.0;            // how quickly the pace moves from one recording's to the next
+const EVERYONE = pattern({ calm: 1, middle: 1, aroused: 1 });      // the whole record is thirds by its own measure
 
 export async function mountAverage(root, { top = null } = {}) {
   if (!root || root.dataset.mounted) return null;
@@ -46,11 +56,23 @@ export async function mountAverage(root, { top = null } = {}) {
   const plan = timeline(arrangement, data);
   const who = (document.getElementById("model") && document.getElementById("model").dataset.short) || "this person";
 
-  const state = { playing: false, waiting: false, stopped: false, engine: savedStyle("harmony"), t: 0, section: null, file: null, rounds: 0 };
-  window.__average = { state, plan, arrangement };
+  // the signature: how often the person's recordings are calm, how often aroused, and what that sounds like
+  const tendency = readTendency(data);
+  const key = presetKey(Number.isInteger(arrangement.root) ? arrangement.root : 2, arrangement.preset || "Doriaeolian");
+  const bell = bellNotes(key.root, degrees(key));
+  const own = pattern(tendency.counts);
+  const lean = leanWords(tendency);
+  const dots = [...document.querySelectorAll("#tendency .tend-dot")];
+
+  const state = {
+    playing: false, waiting: false, stopped: false, engine: savedStyle("harmony"), t: 0, section: null, file: null, rounds: 0,
+    place: null, bpm: null, side: null, beats: 0,
+  };
+  const debug = { state, plan, arrangement, tendency, bell, pattern: own, home: { bpm: homeBpm(tendency), chainsBpm: chainsBpm(tendency) }, pulse: null, harmony: null, chains: null };
+  window.__average = debug;
 
   // the section: the style, the button and where the piece is, then the voices' panel
-  const picker = createStylePicker({ value: state.engine, onChange: (key) => switchTo(key), id: "average-style" });
+  const picker = createStylePicker({ value: state.engine, onChange: (key_) => switchTo(key_), id: "average-style" });
   const controls = el("div", "average-controls");
   const button = el("button", "nav-btn average-play", "♪ listen");
   button.type = "button";
@@ -76,7 +98,7 @@ export async function mountAverage(root, { top = null } = {}) {
     const link = el("a", "", "about this music");
     link.href = "#average";
     // the style, at the top as well: the music starts up here, so the choice is up here too, beside its stop button
-    topPicker = createStylePicker({ value: state.engine, onChange: (key) => switchTo(key), id: "person-style", compact: true });
+    topPicker = createStylePicker({ value: state.engine, onChange: (key_) => switchTo(key_), id: "person-style", compact: true });
     top.replaceChildren(topButton, topPicker.el, topLine, " · ", link);
     top.hidden = false;
   }
@@ -84,14 +106,25 @@ export async function mountAverage(root, { top = null } = {}) {
   const ctx = new AudioContext();
   const audible = createAudible({ ctx });
   let harmony = null;
+  let pulse = null;              // the bell
+  let nextBeat = null;           // when the next stroke falls (the context's clock)
+  let lastStep = 0;
   let timer = null;
   let t0 = 0;
   let chains = null;           // the other style, loaded only when chosen
   let chainsTempo = null;
+  debug.seek = (seconds) => { t0 = ctx.currentTime - seconds; };      // for the browser check: go to a moment of the piece
 
   function say(text) {
     line.textContent = text;
     if (topLine) topLine.textContent = text;
+  }
+  // in words, where the music is between calm and aroused at this moment
+  function paceWords() {
+    if (!tendency.known || state.bpm === null) return "";
+    const kind = state.kind;
+    const what = state.file ? SIDE_WORDS[state.side] : kind === "everyone" ? "the whole record's pace" : lean;
+    return ` · ${what}, ${Math.round(state.bpm)} beats a minute`;
   }
   function describe() {
     const name = styleName(state.engine);
@@ -102,9 +135,9 @@ export async function mountAverage(root, { top = null } = {}) {
     if (state.playing && ctx.state !== "running" && !document.hidden) { say("the sound was interrupted: tap anywhere to bring it back"); return; }
     if (state.playing && state.engine === "harmony") {
       const where = state.file ? `${state.section}: ${state.file}` : state.section;
-      say(`${who}'s average session · ${name} · ${where || "starting"}`);
+      say(`${who}'s average session · ${name} · ${where || "starting"}${paceWords()}`);
     } else if (state.playing) {
-      say(`${who}'s average session · ${name}${chainsTempo ? ` · ${chainsTempo} bpm` : ""}`);
+      say(`${who}'s average session · ${name}${chainsTempo ? ` · ${chainsTempo} bpm${lean ? `, ${lean}` : ""}` : ""}`);
     } else if (state.waiting) {
       say(`${who}'s average session, as ${name}: tap anywhere or press a key for sound`);
     } else if (state.stopped) {
@@ -114,8 +147,44 @@ export async function mountAverage(root, { top = null } = {}) {
     }
   }
 
+  // the dot of the recording being played, on the page's strip of recordings from calm to aroused
+  function mark(index) {
+    for (const d of dots) d.classList.toggle("now", index !== null && d.dataset.i === String(index));
+  }
+
+  // The signature at this moment. A recording of the walk sounds at its own place in the record; the whole
+  // record sounds at its middle; the person's average sounds at the person's own lean, and there the bell goes
+  // through their recordings in their proportions.
+  function sign(at, now) {
+    if (!tendency.known) return;
+    const kind = (arrangement.sections && arrangement.sections[at.section] && arrangement.sections[at.section].kind) || "home";
+    const file = at.file !== null && tendency.files[at.file] ? tendency.files[at.file] : null;
+    const target = file ? file.place : kind === "everyone" ? 0.5 : tendency.home;
+    const dt = Math.min(1, Math.max(0, now - lastStep));
+    state.place = state.place === null ? target : state.place + (target - state.place) * (1 - Math.exp(-dt / EASE_S));
+    const sound = soundOf(state.place);
+    state.kind = kind;
+    state.bpm = sound.bpm;
+    state.side = file ? file.side : sound.side;
+    harmony.mapper.settings.hold = sound.hold;
+    harmony.mix.glide = sound.glide;
+    for (let i = 0; i < 5; i += 1) harmony.mix.volumes[i] = DEFAULT_VOLUMES[i] * sound.gains[i];
+    // the strokes, laid a little ahead of the clock so a slow timer never drops one
+    if (nextBeat === null || nextBeat < now) nextBeat = now + 0.05;
+    while (nextBeat < now + 0.6) {
+      const side = file ? file.side : (kind === "everyone" ? EVERYONE : own)[state.beats % own.length];
+      const stroke = BELL[side];
+      pulse.strike(nextBeat, bell[side], { gain: stroke.gain * at.gain, decay: stroke.decay, bright: stroke.bright });
+      harmony.synth.beat(nextBeat, sound.depth, sound.beatS);
+      state.beats += 1;
+      nextBeat += sound.beatS;
+    }
+    mark(at.file);
+  }
+
   function stepHarmony() {
-    let t = ctx.currentTime - t0;
+    const now = ctx.currentTime;
+    let t = now - t0;
     if (t >= plan.duration) {                     // the last section fades out and the first fades in: round again
       t0 += plan.duration;
       t -= plan.duration;
@@ -125,15 +194,16 @@ export async function mountAverage(root, { top = null } = {}) {
     state.t = t;
     state.section = at.label;
     state.file = at.fileDate;
-    const st = harmony.feed(at.logp, ctx.currentTime, { on: at.on, gain: at.gain, fade: 0.6 });
+    sign(at, now);
+    lastStep = now;
+    const st = harmony.feed(at.logp, now, { on: at.on, gain: at.gain, fade: 0.6 });
     const where = at.fileDate ? `${at.label}: ${at.fileDate}` : at.label;
-    panel.show({ ...st, on: at.on }, `${where} · ${clock(t)} of ${clock(plan.duration)}`);
+    panel.show({ ...st, on: at.on }, `${where}${paceWords()} · ${clock(t)} of ${clock(plan.duration)}`);
     bar.style.width = `${(t / plan.duration) * 100}%`;
     describe();
   }
 
   function startHarmony() {
-    const key = presetKey(Number.isInteger(arrangement.root) ? arrangement.root : 2, arrangement.preset || "Doriaeolian");
     harmony = createHarmony({
       ctx, key,
       glide: Number.isFinite(arrangement.glide) ? arrangement.glide : DEFAULTS.glide,
@@ -146,8 +216,15 @@ export async function mountAverage(root, { top = null } = {}) {
         artifactHold: false,
       },
     });
+    pulse = createPulse({ ctx });
+    debug.harmony = harmony;
+    debug.pulse = pulse;
     harmony.start();
     t0 = ctx.currentTime;
+    lastStep = t0;
+    nextBeat = null;
+    state.place = null;
+    state.beats = 0;
     fig.hidden = false;
     progress.hidden = false;
     stepHarmony();
@@ -161,10 +238,16 @@ export async function mountAverage(root, { top = null } = {}) {
     ]);
     const kit = await renderKit(ctx.sampleRate);
     if (!state.playing || state.engine !== "chains") return;      // stopped or switched while the kit was rendering
-    const idle = createIdle({ stamp: `average:${data.slug || ""}`, summary: data.summary || {}, bars: 16, bpm: 120 });
+    // the person's tempo, and bars that are calm and aroused as often as their recordings are
+    const paced = tendency.known ? chainsPlan(tendency, 16) : null;
+    const idle = createIdle({
+      stamp: `average:${data.slug || ""}`, summary: data.summary || {}, bars: 16, bpm: 120,
+      tempo: paced ? paced.bpm : null, arousalOf: paced ? (i) => paced.arousal[i % paced.arousal.length] : null,
+    });
     const loop = createLoop({ ctx, kit, pullBar: (i) => idle.pullBar(i % 16), bpm: idle.bpm, muted: ["lead"] });
     await loop.play();
     chains = loop;
+    debug.chains = { bpm: idle.bpm, arousal: paced ? paced.arousal : null };
     chainsTempo = Math.round(idle.bpm);
   }
 
@@ -193,8 +276,13 @@ export async function mountAverage(root, { top = null } = {}) {
     if (timer) clearInterval(timer);
     timer = null;
     if (harmony) { harmony.stop(1.2); harmony = null; }
+    if (pulse) { pulse.stop(0.4); pulse = null; }
     if (chains) { chains.stop(); chains = null; }
     chainsTempo = null;
+    nextBeat = null;
+    state.bpm = null;
+    state.side = null;
+    mark(null);
     fig.hidden = true;
     progress.hidden = true;
     bar.style.width = "0";
@@ -208,12 +296,12 @@ export async function mountAverage(root, { top = null } = {}) {
     describe();
   }
 
-  function switchTo(key) {
-    picker.set(key);                       // the two pickers always agree
-    if (topPicker) topPicker.set(key);
+  function switchTo(key_) {
+    picker.set(key_);                       // the two pickers always agree
+    if (topPicker) topPicker.set(key_);
     const was = state.playing || state.waiting || starting;
     if (state.playing) stop(false);
-    state.engine = key;
+    state.engine = key_;
     describe();
     if (was || !state.stopped) { audible.open(); ctx.resume().catch(() => {}); start(); }
   }

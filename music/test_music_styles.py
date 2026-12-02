@@ -47,6 +47,18 @@ RMS_JS = """async () => {
   return best;
 }"""
 
+# how loud the bell is by itself (its own way out), over two seconds
+BELL_JS = """async () => {
+  const target = window.__average.pulse.output, ctx = target.context;
+  const a = ctx.createAnalyser(); a.fftSize = 2048; target.connect(a);
+  const buf = new Float32Array(a.fftSize); let best = 0;
+  for (let i = 0; i < 20; i++) { await new Promise(r => setTimeout(r, 100)); a.getFloatTimeDomainData(buf);
+    let s = 0; for (const v of buf) s += v * v; best = Math.max(best, Math.sqrt(s / buf.length)); }
+  return best;
+}"""
+SIDE_WORDS = {"calm": "on the calm side", "middle": "in the middle", "aroused": "on the aroused side"}
+paces = {}
+
 with sync_playwright() as p:
     browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required", "--js-flags=--max-old-space-size=256"])
     errors = []
@@ -121,6 +133,38 @@ with sync_playwright() as p:
         check(page.evaluate("document.querySelectorAll('body > script:not([type=module])').length") == 1, "the page itself still carries one script tag")
         time.sleep(2)
         check(page.evaluate("window.__average.state.t") > 1, "the arrangement moves on", page.evaluate("window.__average.state.section"))
+        # the signature: how often the person's recordings are calm or aroused, on the page and in the sound
+        sig = page.evaluate("""() => { const a = window.__average, s = document.getElementById('tendency'), b = document.querySelector('#average b[data-k=pulse]');
+          return { known: a.tendency.known, n: a.tendency.n, counts: a.tendency.counts, dots: document.querySelectorAll('#tendency .tend-dot').length,
+                   page: s ? [s.dataset.calm, s.dataset.middle, s.dataset.aroused].map(Number) : null, pulse: s ? Number(s.dataset.pulse) : null,
+                   chains: s ? Number(s.dataset.chains) : null, home: a.home, bpm: a.state.bpm, strikes: a.pulse ? a.pulse.state.strikes : 0,
+                   printed: b ? Number(b.textContent) : null, round: a.pattern }; }""")
+        counts = sig["counts"]
+        paces[slug] = sig["pulse"]
+        check(sig["known"] and sig["dots"] == sig["n"] and sig["page"] == [counts["calm"], counts["middle"], counts["aroused"]],
+              "a strip shows one dot for each recording, with the calm, middle and aroused counts the music uses", sig["page"])
+        check(sig["home"]["bpm"] == sig["pulse"] == sig["printed"] and sig["bpm"] is not None and abs(sig["bpm"] - sig["pulse"]) < 1,
+              "the average plays at the pace the page prints", "%s beats a minute" % sig["pulse"])
+        check(sig["strikes"] >= 2 and "beats a minute" in (page.text_content("#person-music") or ""), "a bell strikes on the beat, and the top line says the pace", sig["strikes"])
+        check(all(sig["round"].count(k) > 0 for k in counts if counts[k] * 12 >= sig["n"]) and len(sig["round"]) == 12,
+              "the bell's round holds every side the person is on for a twelfth of their recordings or more", sig["round"])
+        bell = page.evaluate(BELL_JS)
+        check(bell > 0.005, "the bell is heard", round(bell, 4))
+        # into the walk, at the recording furthest from the person's own pace: it sounds at its own place and its dot lights up
+        walk = page.evaluate("""() => { const a = window.__average, f = a.tendency.files;
+          const steps = a.plan.steps.filter(s => s.file !== undefined);
+          const far = steps.slice().sort((x, y) => Math.abs(f[y.file].place - a.tendency.home) - Math.abs(f[x.file].place - a.tendency.home))[0];
+          a.seek(far.from + 0.2);
+          return { file: far.file, place: f[far.file].place, side: f[far.file].side, each: far.to - far.from }; }""")
+        time.sleep(min(2.4, walk["each"] - 0.6))
+        now = page.evaluate("""() => { const a = window.__average, d = document.querySelector('#tendency .tend-dot.now');
+          return { bpm: a.state.bpm, side: a.state.side, dot: d ? Number(d.dataset.i) : null, lit: document.querySelectorAll('#tendency .tend-dot.now').length,
+                   line: document.getElementById('person-music').textContent }; }""")
+        want = 48 + 84 * walk["place"]
+        check(now["dot"] == walk["file"] and now["lit"] == 1 and now["side"] == walk["side"], "in the walk, the dot of the recording being played lights up", now["dot"])
+        check(abs(now["bpm"] - want) < abs(sig["pulse"] - want) * 0.5 + 1, "and the pace moves to that recording's own",
+              "%.0f, on the way from %s to %.0f" % (now["bpm"], sig["pulse"], want))
+        check(SIDE_WORDS[walk["side"]] in now["line"], "the top line says which side that recording is on", SIDE_WORDS[walk["side"]])
         page.evaluate("window.__average.plan.duration = 4")
         page.wait_for_function("window.__average.state.rounds >= 1", timeout=15000)
         check(page.evaluate("window.__average.state.playing"), "at the end it goes round again, still playing")
@@ -133,6 +177,9 @@ with sync_playwright() as p:
         page.wait_for_function("window.__average.state.playing && window.__average.state.engine === 'chains'", timeout=15000)
         page.wait_for_function("document.querySelector('#person-music').textContent.includes('Mar(G)off') && document.querySelector('#person-music').textContent.includes('bpm')", timeout=60000)
         check(True, "picking the chains switches the music")
+        tempo = page.evaluate("window.__average.chains && window.__average.chains.bpm")
+        check(tempo == sig["chains"] and ("%d bpm" % sig["chains"]) in (page.text_content("#person-music") or ""), "the chains play at the person's tempo, the one the page prints", tempo)
+        check(not page.evaluate("document.querySelector('#tendency .tend-dot.now')"), "no dot stays lit once Muse Harmony has stopped")
         page.click("#person-music button")
         time.sleep(0.4)
         check(not page.evaluate("window.__average.state.playing") and "stopped" in (page.text_content("#person-music") or ""), "the top button stops it")
@@ -157,6 +204,10 @@ with sync_playwright() as p:
         if SHOTS:
             page.locator("#average").screenshot(path=SHOTS + "/average_%s_phone.png" % slug)
         ctx.close()
+
+    print("the people, side by side")
+    print("  pace of each person's own sections (48 = every recording on the calm side, 132 = every one on the aroused side):", paces)
+    check(all(48 <= v <= 132 for v in paces.values()), "every pace lies between the calm end and the aroused end")
 
     print("a person with no recordings")
     ctx, page = page_at(BASE + "people/michel-herrera-viyella/")

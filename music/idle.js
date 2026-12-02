@@ -142,13 +142,18 @@ function hashText(text) {
  * always answers the same way. The walk extends lazily and the bars are cached
  * as they are generated, so both stay deterministic however long an idle set
  * runs and however the caller orders its requests.
+ *
+ * Two things can be given from outside, for a piece made from more than one
+ * summary (a person's average session, signature.js): `tempo` is played as it
+ * stands, whatever pulse the summary holds, and `arousalOf(i)` gives bar i its
+ * arousal (0 to 1) in place of the walk's. Without them nothing changes.
  */
-export function createIdle({ stamp, summary = {}, bars = 8, bpm = 132 } = {}) {
+export function createIdle({ stamp, summary = {}, bars = 8, bpm = 132, tempo: given = null, arousalOf = null } = {}) {
   const key = String(stamp ?? "untitled");
   const seed = seedFromText(key);
   const facts = readSummary(summary);
   const count = Math.max(1, Math.floor(bars));
-  const tempo = facts.bpm ?? bpm;
+  const tempo = finite(given) && given > 0 ? Math.round(given) : (facts.bpm ?? bpm);
 
   // Bar 0 sits exactly where the summary put the session; the walk moves from
   // there, and keeps walking for as long as an idle set runs. Prefixes are drawn
@@ -180,10 +185,11 @@ export function createIdle({ stamp, summary = {}, bars = 8, bpm = 132 } = {}) {
     const at = Math.max(0, Math.floor(i));
     ensure(at);
     const w = walk[at];
+    const told = typeof arousalOf === "function" ? arousalOf(at) : null;
     return {
       C: w.C,
       alphaShare: w.alphaShare,
-      arousal: w.arousal,
+      arousal: finite(told) ? clamp(told, 0, 1) : w.arousal,
       motion: w.motion,
       asymmetry: w.asymmetry,
     };

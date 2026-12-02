@@ -238,6 +238,25 @@ check((() => { try { encodeWav([mono, mono.subarray(1)], 48000); return false; }
     "the bytes write to disk and read back as a WAV");
 }
 
+// ------------------------------------------------- a tempo and arousal from outside
+{
+  const summary = { gyro_rms: 12, pulse: { bpm_mean: 63 }, clean_epoch_frac: { mean: 0.7 } };
+  const plain = createIdle({ stamp: "average:someone", summary, bars: 8 });
+  const same = createIdle({ stamp: "average:someone", summary, bars: 8, tempo: null, arousalOf: null });
+  check(plain.hash() === same.hash() && plain.bpm === same.bpm, "with no tempo and no arousal given, the piece is the one it always was");
+  const paced = createIdle({ stamp: "average:someone", summary, bars: 8, tempo: 140.4 });
+  check(paced.bpm === 140 && plain.bpm === 126, "a given tempo is played as it stands, over the summary's pulse (63 folds to 126)");
+  const places = [0.1, 0.9, 0.5, 0.95, 0.05, 0.7, 0.2, 0.8];
+  const steered = createIdle({ stamp: "average:someone", summary, bars: 8, arousalOf: (i) => places[i % places.length] });
+  check(places.every((p, i) => steered.controls(i).arousal === p), "a given arousal is the bar's arousal");
+  check(steered.controls(3).C === plain.controls(3).C && steered.controls(3).alphaShare === plain.controls(3).alphaShare,
+    "and the other axes still walk as before");
+  check(createIdle({ stamp: "x", arousalOf: () => 7 }).controls(0).arousal === 1 && createIdle({ stamp: "x", arousalOf: () => NaN }).controls(0).arousal === plain.controls(0).arousal * 0 + createIdle({ stamp: "x" }).controls(0).arousal,
+    "an arousal outside 0 to 1 is held at the edge, and one that is no number leaves the walk's");
+  const again = createIdle({ stamp: "average:someone", summary, bars: 8, arousalOf: (i) => places[i % places.length] });
+  check(again.hash() === steered.hash(), "the same stamp, tempo and arousal give the same score");
+}
+
 // ------------------------------------------------------------------- source
 {
   const source = readFileSync(new URL("./idle.js", import.meta.url), "utf8");

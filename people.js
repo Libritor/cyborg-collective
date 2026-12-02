@@ -116,7 +116,7 @@
   if (document.getElementById("average-music") && window.fetch) {
     var ms = document.createElement("script");
     ms.type = "module";
-    ms.src = "../../music/average.js?v=2";
+    ms.src = "../../music/average.js?v=3";
     document.head.appendChild(ms);
   }
 

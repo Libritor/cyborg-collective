@@ -38,6 +38,38 @@
   "beta": -0.094,
   "gamma": -0.082
  },
+ "tendency": {
+  "measure": "log10((beta + gamma) / (theta + alpha)), from each recording's shares of band power",
+  "thirds": [
+   -0.1982,
+   0.0999
+  ],
+  "axis": [
+   -0.6155,
+   0.5777
+  ],
+  "calm": 16,
+  "middle": 23,
+  "aroused": 11,
+  "lean": -0.1,
+  "home": 0.45,
+  "pulse_bpm": 86,
+  "chains_bpm": 125,
+  "pattern": [
+   "middle",
+   "calm",
+   "aroused",
+   "middle",
+   "calm",
+   "middle",
+   "aroused",
+   "calm",
+   "middle",
+   "aroused",
+   "calm",
+   "middle"
+  ]
+ },
  "files": [
   {
    "date": "2025-10-18",
@@ -48,7 +80,10 @@
     "alpha": 0.27775,
     "beta": 0.1427,
     "gamma": 0.06149
-   }
+   },
+   "balance": -0.3462,
+   "place": 0.1519,
+   "side": "calm"
   },
   {
    "date": "2025-10-18",
@@ -59,7 +94,10 @@
     "alpha": 0.27722,
     "beta": 0.2503,
     "gamma": 0.07678
-   }
+   },
+   "balance": -0.1307,
+   "place": 0.4154,
+   "side": "middle"
   },
   {
    "date": "2026-01-19",
@@ -70,7 +108,10 @@
     "alpha": 0.17927,
     "beta": 0.17948,
     "gamma": 0.09085
-   }
+   },
+   "balance": -0.1,
+   "place": 0.4531,
+   "side": "middle"
   },
   {
    "date": "2026-03-12",
@@ -81,7 +122,10 @@
     "alpha": 0.26724,
     "beta": 0.24273,
     "gamma": 0.15087
-   }
+   },
+   "balance": -0.0227,
+   "place": 0.537,
+   "side": "middle"
   },
   {
    "date": "2026-03-12",
@@ -92,7 +136,10 @@
     "alpha": 0.21027,
     "beta": 0.21919,
     "gamma": 0.17479
-   }
+   },
+   "balance": 0.0321,
+   "place": 0.6,
+   "side": "middle"
   },
   {
    "date": "2026-03-12",
@@ -103,7 +150,10 @@
     "alpha": 0.19895,
     "beta": 0.22799,
     "gamma": 0.10974
-   }
+   },
+   "balance": -0.0431,
+   "place": 0.5136,
+   "side": "middle"
   },
   {
    "date": "2026-03-12",
@@ -114,7 +164,10 @@
     "alpha": 0.15885,
     "beta": 0.23754,
     "gamma": 0.25662
-   }
+   },
+   "balance": 0.0493,
+   "place": 0.616,
+   "side": "middle"
   },
   {
    "date": "2026-03-12",
@@ -125,7 +178,10 @@
     "alpha": 0.23313,
     "beta": 0.20573,
     "gamma": 0.11423
-   }
+   },
+   "balance": -0.1096,
+   "place": 0.442,
+   "side": "middle"
   },
   {
    "date": "2026-03-12",
@@ -136,7 +192,10 @@
     "alpha": 0.21289,
     "beta": 0.25659,
     "gamma": 0.20503
-   }
+   },
+   "balance": 0.1228,
+   "place": 0.7043,
+   "side": "aroused"
   },
   {
    "date": "2026-03-12",
@@ -147,7 +206,10 @@
     "alpha": 0.21289,
     "beta": 0.25659,
     "gamma": 0.20503
-   }
+   },
+   "balance": 0.1228,
+   "place": 0.7043,
+   "side": "aroused"
   },
   {
    "date": "2026-03-12",
@@ -158,7 +220,10 @@
     "alpha": 0.2185,
     "beta": 0.28535,
     "gamma": 0.26434
-   }
+   },
+   "balance": 0.2128,
+   "place": 0.7889,
+   "side": "aroused"
   },
   {
    "date": "2026-03-14",
@@ -169,7 +234,10 @@
     "alpha": 0.2725,
     "beta": 0.18803,
     "gamma": 0.09921
-   }
+   },
+   "balance": -0.1705,
+   "place": 0.3716,
+   "side": "middle"
   },
   {
    "date": "2026-03-14",
@@ -180,7 +248,10 @@
     "alpha": 0.35919,
     "beta": 0.14612,
     "gamma": 0.0976
-   }
+   },
+   "balance": -0.3885,
+   "place": 0.1222,
+   "side": "calm"
   },
   {
    "date": "2026-03-14",
@@ -191,7 +262,10 @@
     "alpha": 0.22776,
     "beta": 0.29748,
     "gamma": 0.17451
-   }
+   },
+   "balance": 0.1126,
+   "place": 0.6889,
+   "side": "aroused"
   },
   {
    "date": "2026-03-14",
@@ -202,7 +276,10 @@
     "alpha": 0.21289,
     "beta": 0.20664,
     "gamma": 0.1188
-   }
+   },
+   "balance": -0.0306,
+   "place": 0.5272,
+   "side": "middle"
   },
   {
    "date": "2026-03-20",
@@ -213,7 +290,10 @@
     "alpha": 0.15455,
     "beta": 0.27314,
     "gamma": 0.21253
-   }
+   },
+   "balance": 0.2119,
+   "place": 0.787,
+   "side": "aroused"
   },
   {
    "date": "2026-03-20",
@@ -224,7 +304,10 @@
     "alpha": 0.14291,
     "beta": 0.38166,
     "gamma": 0.26382
-   }
+   },
+   "balance": 0.4577,
+   "place": 0.9537,
+   "side": "aroused"
   },
   {
    "date": "2026-03-20",
@@ -235,7 +318,10 @@
     "alpha": 0.19126,
     "beta": 0.23126,
     "gamma": 0.17598
-   }
+   },
+   "balance": 0.0876,
+   "place": 0.6451,
+   "side": "middle"
   },
   {
    "date": "2026-04-23",
@@ -246,7 +332,10 @@
     "alpha": 0.10512,
     "beta": 0.21094,
     "gamma": 0.25916
-   }
+   },
+   "balance": 0.3642,
+   "place": 0.9074,
+   "side": "aroused"
   },
   {
    "date": "2026-04-24",
@@ -257,7 +346,10 @@
     "alpha": 0.15161,
     "beta": 0.22811,
     "gamma": 0.21225
-   }
+   },
+   "balance": 0.2176,
+   "place": 0.7914,
+   "side": "aroused"
   },
   {
    "date": "2026-04-27",
@@ -268,7 +360,10 @@
     "alpha": 0.17714,
     "beta": 0.2119,
     "gamma": 0.15155
-   }
+   },
+   "balance": 0.009,
+   "place": 0.5728,
+   "side": "middle"
   },
   {
    "date": "2026-04-27",
@@ -279,7 +374,10 @@
     "alpha": 0.17012,
     "beta": 0.12855,
     "gamma": 0.06665
-   }
+   },
+   "balance": -0.2478,
+   "place": 0.2741,
+   "side": "calm"
   },
   {
    "date": "2026-04-27",
@@ -290,7 +388,10 @@
     "alpha": 0.27639,
     "beta": 0.16962,
     "gamma": 0.09465
-   }
+   },
+   "balance": -0.2404,
+   "place": 0.284,
+   "side": "calm"
   },
   {
    "date": "2026-04-27",
@@ -301,7 +402,10 @@
     "alpha": 0.2146,
     "beta": 0.13023,
     "gamma": 0.07118
-   }
+   },
+   "balance": -0.3953,
+   "place": 0.116,
+   "side": "calm"
   },
   {
    "date": "2026-04-30",
@@ -312,7 +416,10 @@
     "alpha": 0.2485,
     "beta": 0.18375,
     "gamma": 0.11244
-   }
+   },
+   "balance": -0.1467,
+   "place": 0.3963,
+   "side": "middle"
   },
   {
    "date": "2026-04-30",
@@ -323,7 +430,10 @@
     "alpha": 0.2403,
     "beta": 0.17528,
     "gamma": 0.08473
-   }
+   },
+   "balance": -0.305,
+   "place": 0.2,
+   "side": "calm"
   },
   {
    "date": "2026-05-05",
@@ -334,7 +444,10 @@
     "alpha": 0.13384,
     "beta": 0.26389,
     "gamma": 0.2396
-   }
+   },
+   "balance": 0.3089,
+   "place": 0.879,
+   "side": "aroused"
   },
   {
    "date": "2026-05-05",
@@ -345,7 +458,10 @@
     "alpha": 0.14881,
     "beta": 0.1634,
     "gamma": 0.11615
-   }
+   },
+   "balance": 0.0663,
+   "place": 0.6333,
+   "side": "middle"
   },
   {
    "date": "2026-10-29",
@@ -356,7 +472,10 @@
     "alpha": 0.23834,
     "beta": 0.14667,
     "gamma": 0.07672
-   }
+   },
+   "balance": -0.276,
+   "place": 0.2463,
+   "side": "calm"
   },
   {
    "date": "2026-10-29",
@@ -367,7 +486,10 @@
     "alpha": 0.35214,
     "beta": 0.13121,
     "gamma": 0.08492
-   }
+   },
+   "balance": -0.3978,
+   "place": 0.1142,
+   "side": "calm"
   },
   {
    "date": "2026-10-29",
@@ -378,7 +500,10 @@
     "alpha": 0.32902,
     "beta": 0.09263,
     "gamma": 0.05668
-   }
+   },
+   "balance": -0.5444,
+   "place": 0.0401,
+   "side": "calm"
   },
   {
    "date": "2026-10-29",
@@ -389,7 +514,10 @@
     "alpha": 0.32389,
     "beta": 0.24516,
     "gamma": 0.10391
-   }
+   },
+   "balance": -0.1408,
+   "place": 0.4031,
+   "side": "middle"
   },
   {
    "date": "2026-10-29",
@@ -400,7 +528,10 @@
     "alpha": 0.23701,
     "beta": 0.19463,
     "gamma": 0.08022
-   }
+   },
+   "balance": -0.1657,
+   "place": 0.3759,
+   "side": "middle"
   },
   {
    "date": "2026-10-30",
@@ -411,7 +542,10 @@
     "alpha": 0.25284,
     "beta": 0.21132,
     "gamma": 0.0968
-   }
+   },
+   "balance": -0.1255,
+   "place": 0.4253,
+   "side": "middle"
   },
   {
    "date": "2026-10-30",
@@ -422,7 +556,10 @@
     "alpha": 0.23749,
     "beta": 0.22968,
     "gamma": 0.13024
-   }
+   },
+   "balance": -0.0448,
+   "place": 0.5093,
+   "side": "middle"
   },
   {
    "date": "2026-10-30",
@@ -433,7 +570,10 @@
     "alpha": 0.15084,
     "beta": 0.33201,
     "gamma": 0.20146
-   }
+   },
+   "balance": 0.2868,
+   "place": 0.8562,
+   "side": "aroused"
   },
   {
    "date": "2026-10-30",
@@ -444,7 +584,10 @@
     "alpha": 0.24836,
     "beta": 0.13146,
     "gamma": 0.05207
-   }
+   },
+   "balance": -0.3764,
+   "place": 0.129,
+   "side": "calm"
   },
   {
    "date": "2026-10-30",
@@ -455,7 +598,10 @@
     "alpha": 0.23496,
     "beta": 0.11341,
     "gamma": 0.04584
-   }
+   },
+   "balance": -0.4323,
+   "place": 0.0833,
+   "side": "calm"
   },
   {
    "date": "2026-10-30",
@@ -466,7 +612,10 @@
     "alpha": 0.17104,
     "beta": 0.17728,
     "gamma": 0.17853
-   }
+   },
+   "balance": 0.0558,
+   "place": 0.6253,
+   "side": "middle"
   },
   {
    "date": "2026-10-31",
@@ -477,7 +626,10 @@
     "alpha": 0.26691,
     "beta": 0.14252,
     "gamma": 0.06468
-   }
+   },
+   "balance": -0.3341,
+   "place": 0.1648,
+   "side": "calm"
   },
   {
    "date": "2026-11-03",
@@ -488,7 +640,10 @@
     "alpha": 0.2105,
     "beta": 0.17029,
     "gamma": 0.09859
-   }
+   },
+   "balance": -0.1756,
+   "place": 0.3636,
+   "side": "middle"
   },
   {
    "date": "2026-11-03",
@@ -499,7 +654,10 @@
     "alpha": 0.34433,
     "beta": 0.13641,
     "gamma": 0.06259
-   }
+   },
+   "balance": -0.4344,
+   "place": 0.0809,
+   "side": "calm"
   },
   {
    "date": "2026-11-03",
@@ -510,7 +668,10 @@
     "alpha": 0.29375,
     "beta": 0.19636,
     "gamma": 0.10978
-   }
+   },
+   "balance": -0.1846,
+   "place": 0.3512,
+   "side": "middle"
   },
   {
    "date": "2026-11-03",
@@ -521,7 +682,10 @@
     "alpha": 0.28975,
     "beta": 0.15055,
     "gamma": 0.06499
-   }
+   },
+   "balance": -0.3514,
+   "place": 0.1475,
+   "side": "calm"
   },
   {
    "date": "2026-11-04",
@@ -532,7 +696,10 @@
     "alpha": 0.29973,
     "beta": 0.15816,
     "gamma": 0.07949
-   }
+   },
+   "balance": -0.3101,
+   "place": 0.1969,
+   "side": "calm"
   },
   {
    "date": "2026-11-04",
@@ -543,7 +710,10 @@
     "alpha": 0.284,
     "beta": 0.21803,
     "gamma": 0.12482
-   }
+   },
+   "balance": -0.1146,
+   "place": 0.4377,
+   "side": "middle"
   },
   {
    "date": "2026-11-04",
@@ -554,7 +724,10 @@
     "alpha": 0.23112,
     "beta": 0.20246,
     "gamma": 0.13894
-   }
+   },
+   "balance": -0.0579,
+   "place": 0.4895,
+   "side": "middle"
   },
   {
    "date": "2026-11-06",
@@ -565,7 +738,10 @@
     "alpha": 0.20585,
     "beta": 0.17324,
     "gamma": 0.08773
-   }
+   },
+   "balance": -0.1725,
+   "place": 0.3673,
+   "side": "middle"
   },
   {
    "date": "2026-11-13",
@@ -576,7 +752,10 @@
     "alpha": 0.16315,
     "beta": 0.27138,
     "gamma": 0.27326
-   }
+   },
+   "balance": 0.2891,
+   "place": 0.8586,
+   "side": "aroused"
   },
   {
    "date": "2026-11-23",
@@ -587,7 +766,10 @@
     "alpha": 0.25285,
     "beta": 0.10296,
     "gamma": 0.05572
-   }
+   },
+   "balance": -0.4684,
+   "place": 0.0685,
+   "side": "calm"
   }
  ],
  "summary": {
@@ -683,7 +865,7 @@
   "why": [
    "Alexander's average sits close to the record's: a little more theta and alpha, a little less beta and gamma (each by less than a quarter of a recording's usual spread), so the piece opens on the theta and alpha voices and lets the others in after.",
    "The key is D, with Doriaeolian, Muse Harmony's own experimental preset (Dorian going up, Aeolian coming down): a minor colour with room in it, for a balance that leans a little toward the slower bands.",
-   "The middle walks through every recording in the order it was made, three seconds each, each pulled about a third of the way toward the average. At that pace the voices' smoothing blends one recording into the next, so the walk is heard as a drift rather than a list.",
+   "The middle walks through every recording in the order it was made, three seconds each, each pulled about a third of the way toward the average.",
    "Ten seconds of the whole record's average come before the end, then the piece goes home."
   ]
  }

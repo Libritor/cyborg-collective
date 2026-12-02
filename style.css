@@ -495,6 +495,15 @@ nav .music-style { flex-basis: 100%; }
 #average h3 { margin: 0 0 8px; font-size: 16px; display: flex; gap: 8px; align-items: center; }
 #average .average-bars { width: 100%; max-width: 460px; height: auto; display: block; }
 #average .average-tick { stroke: var(--ink); stroke-width: 2; opacity: 0.75; }
+/* calm or aroused: one dot for each recording; the one the music is playing gets a ring */
+#average .tendency { width: 100%; max-width: 460px; height: auto; display: block; margin: 4px 0 2px; }
+#average .average-measured h3 + .tendency { margin-top: 8px; }
+#average .average-measured .status + h3 { margin-top: 18px; }
+#average .tend-dot { stroke: var(--card, transparent); stroke-width: 1; }
+#average .tend-calm { fill: #2a78d6; }
+#average .tend-middle { fill: var(--muted); }
+#average .tend-aroused { fill: #eb6834; }
+#average .tend-dot.now { stroke: var(--ink); stroke-width: 3; }
 #average .average-why { margin: 6px 0 10px; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
 #average .average-why li { margin: 0 0 4px; }
 .average-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 8px; }
