@@ -39,18 +39,8 @@ import { createAudible } from "./audible.js";
 import { createHarmony } from "./harmonysynth.js?v=1";
 import { presetKey, bandPowerSeries, calibrationOf, logShares } from "./harmony.js?v=1";
 import { createHarmonyPanel } from "./harmonypanel.js?v=1";
-
-const ENGINE_KEY = "collective.music.engine";
-export const ENGINES = Object.freeze({ chains: "The Chains of Mar(G)off", harmony: "Muse Harmony" });
-/** The music this visitor chose last time on this browser: the chains unless Muse Harmony was picked. */
-function savedEngine() {
-  try {
-    const v = localStorage.getItem(ENGINE_KEY);
-    return v && Object.prototype.hasOwnProperty.call(ENGINES, v) ? v : "chains";
-  } catch {
-    return "chains";
-  }
-}
+// "Music style": the two musics as two labelled options, one choice for the whole site (stylepicker.js)
+import { createStylePicker, savedStyle } from "./stylepicker.js?v=1";
 
 /** A stable small hash, so the day's piece is the same for every visitor that day. */
 function hash(text) {
@@ -132,7 +122,7 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   const say = (text) => { if (status) status.textContent = text; };
   // waiting: the band has started but the browser is holding the sound back until the visitor touches the page;
   // preview: the wand is sweeping in that silence; stopped: the visitor pressed the button to stop it
-  const state = { playing: false, waiting: false, preview: false, stopped: false, mode: "idle", heads: 0, piece: null, bars: 0, waves: null, shares: null, engine: savedEngine() };
+  const state = { playing: false, waiting: false, preview: false, stopped: false, mode: "idle", heads: 0, piece: null, bars: 0, waves: null, shares: null, engine: savedStyle("chains") };
   window.__player = state;
 
   let kit;
@@ -522,31 +512,20 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     describe();
   }
 
-  // Which music: a choice beside the button, kept on this browser. Changing it while the music plays switches at once.
-  const picker = document.createElement("select");
-  picker.id = "music-engine";
-  picker.className = "nav-btn music-engine";
-  picker.title = "Which music plays";
-  picker.setAttribute("aria-label", "Which music plays");
-  for (const [value, label] of Object.entries(ENGINES)) {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = label;
-    picker.append(option);
-  }
-  picker.value = state.engine;
-  button.insertAdjacentElement("afterend", picker);
-  picker.addEventListener("change", () => {
-    const next = Object.prototype.hasOwnProperty.call(ENGINES, picker.value) ? picker.value : "chains";
+  // Which music: "Music style", two labelled options on a line of their own under the button, one choice for the
+  // whole site, kept on this browser. Picking the other one while the music plays switches at once; picking one
+  // before the sound has started starts it (the click is the gesture the browser waits for).
+  function switchTo(next) {
     if (next === state.engine) return;
     const was = state.playing;
     if (was) stop(false);
     state.engine = next;
-    try { localStorage.setItem(ENGINE_KEY, next); } catch { /* private window: the choice lasts this visit */ }
     stopSilent();
     if (was || !state.stopped) { audible.open(); ctx.resume().catch(() => {}); start(); }
     else describe();
-  });
+  }
+  const picker = createStylePicker({ value: state.engine, onChange: switchTo });
+  (status || button).insertAdjacentElement("afterend", picker.el);
 
   button.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -565,7 +544,7 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   const GESTURES = ["pointerdown", "keydown", "touchend", "click"];
   function onGesture(event) {
     if (state.stopped) return;
-    if (event.target && event.target.closest && event.target.closest("#listen, #music-engine")) return;   // the button and the picker speak for themselves
+    if (event.target && event.target.closest && event.target.closest("#listen, #music-style")) return;   // the button and the picker speak for themselves
     if (state.playing) {
       if (document.hidden) return;
       if (audible.wants()) audible.open();
