@@ -1,0 +1,45 @@
+{
+ "dims": [
+  120,
+  72,
+  79
+ ],
+ "origin": [
+  -0.526786,
+  -0.026786,
+  -0.344906
+ ],
+ "voxel": 0.008928571428571428,
+ "step": 4,
+ "order": "x fastest, then y, then z; int8; value / step = signed distance in voxels",
+ "dinos": [
+  {
+   "id": "trex",
+   "name": "T. rex",
+   "scan": "trex-test",
+   "file": "trex.bin",
+   "volume": 0.0237
+  },
+  {
+   "id": "triceratops",
+   "name": "Triceratops",
+   "scan": "triceratops-test",
+   "file": "triceratops.bin",
+   "volume": 0.04701
+  },
+  {
+   "id": "nessie",
+   "name": "Nessie (a plesiosaur)",
+   "scan": "nessie-test",
+   "file": "nessie.bin",
+   "volume": 0.0185
+  },
+  {
+   "id": "kentrosaurus",
+   "name": "Kentrosaurus",
+   "scan": "kentrosaurus-test",
+   "file": "kentrosaurus.bin",
+   "volume": 0.02932
+  }
+ ]
+}

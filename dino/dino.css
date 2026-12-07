@@ -1,0 +1,57 @@
+/* Dino Print: what this page adds to the home page's look (style.css). */
+.dino-page main { max-width: 1100px; }
+.dino-page .crumbs { margin: 0 0 6px; font-size: 13px; }
+.dino-page button { font: inherit; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
+.dino-page button:hover:not([disabled]) { border-color: var(--accent); }
+.dino-page button[disabled] { opacity: 0.5; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+.card.warn { border-color: var(--ok); max-width: 78ch; }
+.card.warn p { margin: 0 0 10px; }
+.agree { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; }
+.agree.small { font-weight: 400; font-size: 13px; align-items: center; }
+.agree input { margin-top: 4px; }
+.agree.small input { margin-top: 0; }
+
+.chan-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.chan { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 110px; }
+.chan b { display: block; font-size: 13px; }
+.chan span { font-size: 20px; font-variant-numeric: tabular-nums; }
+.chan.good { border-color: var(--good); } .chan.bad { border-color: var(--bad); } .chan.main b::after { content: " (back of head)"; color: var(--muted); font-weight: 400; }
+
+.cal-table { border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+.cal-table th, .cal-table td { padding: 5px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+.cal-table th:first-child, .cal-table td:first-child { text-align: left; }
+.verdict-strong { color: var(--good); font-weight: 600; } .verdict-usable { color: var(--ok); font-weight: 600; } .verdict-weak { color: var(--bad); font-weight: 600; }
+
+.shares { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 10px 0; }
+.share { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.share img { width: 100%; height: 70px; object-fit: contain; filter: grayscale(1); }
+.share .bar { height: 8px; background: var(--soft); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+.share .bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width 0.2s; }
+.share small { color: var(--muted); }
+
+.creature { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }
+@media (max-width: 800px) { .creature { grid-template-columns: minmax(0, 1fr); } }
+.stage3d { position: relative; aspect-ratio: 4 / 3; background: #1c2029; border-radius: 12px; overflow: hidden; }
+.stage3d canvas { display: block; width: 100%; height: 100%; }
+.stage-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9ca3af; margin: 0; }
+.mix-text { font-size: 16px; }
+.by-hand { margin: 14px 0; }
+.by-hand label { display: grid; grid-template-columns: 120px 1fr 40px; gap: 8px; align-items: center; font-size: 14px; margin: 6px 0; }
+.honest { max-width: 85ch; padding-left: 20px; }
+.honest li { margin: 0 0 10px; }
+
+/* The flicker: over the whole screen while it runs. The tiles are black or white; the dinosaur on each is grey,
+   so it shows on both. */
+.flicker { position: fixed; inset: 0; z-index: 50; background: #000; }
+.flicker[hidden] { display: none; }
+.flicker-grid { position: absolute; inset: 4vh 4vw; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12vh 16vw; }
+.ftile { position: relative; background: #000; border-radius: 6px; outline: 0 solid #e8b400; outline-offset: 10px; }
+.ftile.on { background: #fff; }
+.ftile.cued { outline-width: 8px; }
+.ftile img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; filter: brightness(1.6); }
+.ftile .fname { position: absolute; left: 0; right: 0; bottom: -2.2em; text-align: center; color: #bbb; font-size: 18px; }
+.flicker-cross { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #ddd; font-size: 64px; line-height: 1; }
+.flicker-cue { position: absolute; left: 0; right: 0; top: 47%; margin: 0; text-align: center; color: #fff; font-size: 26px; pointer-events: none; text-shadow: 0 0 6px #000, 0 0 12px #000; }
+.flicker-stop { position: absolute; right: 16px; top: 12px; background: #222 !important; color: #fff !important; border-color: #555 !important; }
+.flicker .sim-note { position: absolute; left: 16px; top: 12px; color: #e8b400; font-size: 14px; margin: 0; }

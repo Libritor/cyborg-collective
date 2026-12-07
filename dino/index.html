@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page's own rule, kept by the browser: it loads only its own files and talks to no other site. The EEG is
+     read here and goes nowhere; the headband is reached over Bluetooth, which this rule does not cover. The one
+     inline script it allows is the import map below, by its hash (dino/test_dino.mjs checks that they match). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sHFF4HUJ2uAyDTkMOrI4KpnO+4YoG2+evtpSdKryNL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Dino Print: a creature your brain picks · Cyborg Collective</title>
+<meta name="description" content="Four dinosaurs flicker, each at its own rate. A Muse 2 headband with an electrode over the back of the head reads which ones you look at, and for how long. They are blended into one creature, which you can print.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="dino.css?v=1">
+<script type="importmap">
+{ "imports": { "three": "../scans/vendor/three.module.js", "three/addons/": "../scans/vendor/addons/" } }
+</script>
+<noscript><style>.needs-js { display: none !important; }</style></noscript>
+</head>
+<body class="dino-page">
+<main>
+<header class="top">
+  <p class="crumbs"><a href="../">Cyborg Collective</a></p>
+  <h1>Dino Print: a creature your brain picks</h1>
+  <p class="tag">Four dinosaurs flicker on the screen. Your brain says which ones you look at; they become one creature, and the creature is printed.</p>
+  <p class="about">A picture that flickers at a steady rate makes the part of the brain that sees (at the back of the head) ring at the same rate. Each dinosaur here flickers at its own rate, so an electrode over the back of the head can tell which one you are looking at. You look at the ones you like, for as long as you like each one. The dinosaurs you looked at longest get the most say in the creature. The brain does not read which dinosaur you <em>think of</em>: no headband can do that. It reads where you put your attention, which is real and can be checked, and this page checks it first.</p>
+</header>
+<nav aria-label="Site">
+  <a href="../">Home</a><a href="../#live">Live headbands</a><a href="../people/">People</a><a href="../scans/">Scans in 3-D</a><a href="../face/">No headband</a><a href="../record.html">The record</a>
+</nav>
+
+<noscript><p class="noscript-note">Reading a headband needs JavaScript, which is off in this browser. How the reading works, and what it does not do, are told below without it.</p></noscript>
+
+<section id="safety" class="needs-js">
+  <h2>1. Before you start</h2>
+  <div class="card warn">
+    <p><b>Flickering pictures.</b> This page shows large pictures that flicker 7 to 15 times a second, for about two minutes. In people with photosensitive epilepsy, flicker like this can bring on a seizure. Do not take part if you or your family have had seizures or epilepsy, or if flashing lights have ever made you unwell. Stop at once (Esc, or the Stop button) if you feel dizzy, sick, or your vision changes.</p>
+    <p><b>Your EEG.</b> The headband's signal is read in this browser and goes nowhere. Nothing is sent to any server. At the end you can download your record (the choice, and only if you tick the box, the raw EEG).</p>
+    <label class="agree"><input type="checkbox" id="agree"> I have read this. I have no history of seizures or of trouble with flashing lights, and I agree to take part.</label>
+  </div>
+</section>
+
+<section id="band" class="needs-js">
+  <h2>2. The headband</h2>
+  <p class="sub">A Muse 2, with the extra electrode plugged into its micro-USB port. Put the band on as usual. Hold the extra electrode on the back of the head, on the middle line, 2 to 3 cm above the bump at the base of the skull (the place called Oz), under a cap or a sweatband. Part the hair under it; a drop of salt water helps.</p>
+  <div class="row">
+    <button id="connect" type="button" disabled>Connect the Muse 2</button>
+    <button id="simulate" type="button" disabled>Try it without a headband (made-up EEG)</button>
+    <span class="status" id="band-status">Tick the box above first.</span>
+  </div>
+  <div class="channels" id="channels" hidden>
+    <p class="sub">Signal now (the spread of the last 2 seconds; good is 3 to 40 uV):</p>
+    <div class="chan-row" id="chan-row"></div>
+    <p class="status" id="aux-note"></p>
+  </div>
+</section>
+
+<section id="calibrate" class="needs-js">
+  <h2>3. Calibrate: about 75 seconds</h2>
+  <p class="sub">First the page learns how your brain answers each flicker. It asks you to look at each dinosaur in turn, twice, for 7 seconds; a frame shows which. Sit about 60 cm from the screen, keep still, and blink as little as is comfortable. It starts with 6 seconds of looking at the cross in the middle.</p>
+  <div class="row">
+    <button id="calibrate-go" type="button" disabled>Start calibrating</button>
+    <span class="status" id="screen-status"></span>
+  </div>
+  <div id="cal-result" hidden>
+    <h3>How well your brain was read</h3>
+    <p id="cal-verdict"></p>
+    <div class="table-scroll"><table class="cal-table" id="cal-table"></table></div>
+    <p class="status">A window is 4 seconds of EEG, looked at every quarter of a second. "Read" means the page was sure enough to name a dinosaur; "right" means it named the one the frame asked for. By chance, a named dinosaur would be right one time in four.</p>
+  </div>
+</section>
+
+<section id="choose" class="needs-js">
+  <h2>4. Choose: 40 seconds</h2>
+  <p class="sub">Now there is no frame. Look at each dinosaur you want in your creature for at least 6 seconds at a time; look longer at the ones you want more of. Looking away from the screen counts for nothing.</p>
+  <div class="row">
+    <button id="choose-go" type="button" disabled>Start choosing</button>
+  </div>
+  <div id="choice" hidden>
+    <div class="shares" id="shares"></div>
+    <p id="choice-verdict"></p>
+  </div>
+</section>
+
+<section id="creature" class="needs-js">
+  <h2>5. Your creature</h2>
+  <p class="sub" id="creature-sub">After choosing, it appears here. Drag to turn it.</p>
+  <div class="creature">
+    <div class="stage3d" id="stage3d"><p class="stage-note" id="stage-note">No creature yet.</p></div>
+    <div class="creature-side">
+      <p id="mix-text" class="mix-text"></p>
+      <div class="row">
+        <button id="stl" type="button" disabled>Download the print file (STL, 120 mm)</button>
+      </div>
+      <div class="row">
+        <button id="record" type="button" disabled>Download your record (JSON)</button>
+        <label class="agree small"><input type="checkbox" id="keep-raw"> with the raw EEG</label>
+      </div>
+      <details class="by-hand">
+        <summary>Mix by hand instead</summary>
+        <p class="status">These sliders are not from the brain. A creature made with them says so in its record and its file name.</p>
+        <div id="sliders"></div>
+        <button id="hand-go" type="button">Make this mix</button>
+      </details>
+      <p class="status">To print: open the STL in Bambu Studio, or slice it for the lab's H2C with <code>python scans/tools/slice_h2c.py &lt;file&gt;.stl</code>. About 1.5 hours and 30 g of PLA.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <h2>How it works, and what it does not do</h2>
+  <ul class="honest">
+    <li><b>What is read.</b> Each dinosaur flickers between black and white at its own rate: on a 60 Hz screen 6.7, 8.6, 12 and 15 times a second (a whole number of screen frames each; 10 Hz is left out because the brain's own alpha rhythm sits there). Looking at one makes the visual cortex follow its rate, which shows on an electrode over the back of the head as extra power at that rate and at twice it (a steady-state visual evoked potential, SSVEP).</li>
+    <li><b>How.</b> Every quarter second the page takes the last 4 seconds of the back-of-head electrode (and, with less weight, the two behind the ears), and measures the power at each dinosaur's rate and its double against the power just beside them. Each dinosaur's measure is compared with the same measure from your calibration while you looked at something else. A window names a dinosaur only if that one stands clearly above what it usually is and above the others.</li>
+    <li><b>The check.</b> Calibration asks for each dinosaur twice and counts how often the page named the one asked for. It shows that before you choose. If the reading is weak, the page says so, and the choice is not treated as yours.</li>
+    <li><b>Against made-up EEG.</b> The method was tried on made-up EEG with a known answer (<code>node dino/test_dino.mjs</code>): noise like a real band's, an alpha rhythm, mains hum and blinks, with a flicker response of known size. With no flicker response at all it gave a choice in 0 of 20 sessions. With a response of 2 uV it named the right dinosaur in about three windows of four and was right every time it named one; at 1 uV, in about one window in five. The mix followed the time spent on each dinosaur to within about 11 points in a hundred at 2 uV, and 5 at 3 uV. A real response on a dry electrode can be smaller or larger: calibration measures yours.</li>
+    <li><b>The creature.</b> The dinosaurs are the four test scans on the <a href="../scans/">scans page</a>, each turned into a solid. The one you looked at longest is whole; each other one is shrunk by how much less you looked at it and merged in, so its largest parts (a frill, a neck, spikes) stand out. Only the largest piece is kept and a thin base is added, so it prints in one piece. It is a blend of the scans, not a drawing by an AI and not a picture of your thoughts.</li>
+    <li><b>Not tested yet.</b> The page has not yet been tried with a real Muse 2 and its extra electrode. Not known: how large the flicker response is on that electrode for most people, and whether every screen keeps the flicker steady (the page counts dropped frames and says if it did not).</li>
+  </ul>
+</section>
+</main>
+
+<div class="flicker" id="flicker" hidden>
+  <div class="flicker-grid" id="flicker-grid"></div>
+  <div class="flicker-cross" id="cross" aria-hidden="true">+</div>
+  <p class="flicker-cue" id="cue" aria-live="assertive"></p>
+  <button class="flicker-stop" id="stop" type="button">Stop (Esc)</button>
+</div>
+
+<script type="module" src="dino.js?v=1"></script>
+</body>
+</html>
