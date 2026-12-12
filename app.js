@@ -175,8 +175,7 @@
     if (gateways.delete(pseudonym)) scheduleBags();
     clearTimeout(p.retryTimer);
     p.el.remove(); people.delete(pseudonym);
-    if (p.silent) showCameraCount();
-    if (people.size === 0) empty.hidden = false;
+    showEmpty(); showCameraCount();
   }
   // the horseshoe: the app's contact indicator, same colours (good / ok / poor)
   const hsiColor = v => (v === 1 ? "#16a34a" : v === 2 ? "#d97706" : v == null ? "#9ca3af" : "#dc2626");
@@ -483,38 +482,44 @@
     let p = people.get(msg.pseudonym);
     if (!p) {
       p = { pseudonym: msg.pseudonym, kind: "camera", tier: "camera", device: msg.device, name: msg.name,
-            since: msg.since, players: new Map(), cams: new Map(), silent: new Map(), answers: null };
-      p.el = cameraCard(p); grid.appendChild(p.el); people.set(msg.pseudonym, p); empty.hidden = true;
+            since: msg.since, players: new Map(), cams: new Map(), seen: new Set(), quiet: new Set(), answers: null };
+      p.el = cameraCard(p); p.el.classList.add("waiting");               // not on the page until a picture arrives
+      grid.appendChild(p.el); people.set(msg.pseudonym, p); showEmpty();
     }
     return p;
   }
   // A card says a camera is on because its computer told the relay so; the relay passes that on and never sees the
   // picture. Whether a picture reaches THIS browser is another matter: the address a gateway gave can stop existing
-  // (a quick tunnel's does when it restarts) while the gateway goes on announcing it. So the address is asked first,
-  // and a player that is asking is watched. No answer, or no picture within SILENT_MS: the player is taken away,
-  // the card says so in words, the camera is not counted as live, and the address is asked again every RETRY_MS.
+  // (a quick tunnel's does when it restarts) while the gateway goes on announcing it, and a camera can be on with
+  // nothing coming from it. A camera that is not being used should not put a black box on the page. So a camera's
+  // card is on the page only while a picture is arriving from one of its cameras: the address is asked first, the
+  // player asks for the picture while the card is still out of sight, and the card comes into sight with the first
+  // picture. No answer, or no picture within SILENT_MS, and there is no card; the address is asked again every
+  // RETRY_MS. Only cameras whose picture arrives here are counted as live.
   const SILENT_MS = 10000, RETRY_MS = 60000;
   let relayCameras = 0;
+  function showEmpty() {                                                    // "nobody is sharing": when no card is in sight
+    empty.hidden = [...people.values()].some(q => !q.el.classList.contains("waiting"));
+  }
   function showCameraCount() {
-    let quietOnes = 0;
-    for (const p of people.values()) if (p.silent) quietOnes += p.silent.size;
-    if ($("cams")) $("cams").textContent = Math.max(0, relayCameras - quietOnes);
+    let unseen = 0;                                                         // on, the relay says, with no picture arriving here
+    for (const p of people.values()) if (p.kind === "camera") for (const [id, c] of p.cams) if (c.online && !p.seen.has(id)) unseen += 1;
+    if ($("cams")) $("cams").textContent = Math.max(0, relayCameras - unseen);
   }
-  function setSilent(p, id, how) {
-    const was = p.silent.has(id);
-    if (how) p.silent.set(id, how); else p.silent.delete(id);
-    if (was !== !!how) showCameraCount();
+  function showCard(p) {                                                    // in sight with a picture, or with a headset's splats
+    p.el.classList.toggle("waiting", !(p.seen.size || p.splat));
+    for (const blk of p.el.querySelectorAll(".cam")) blk.classList.toggle("waiting", !p.seen.has(blk.dataset.id));
+    if (p.cams.size) p.el.querySelector(".camnote").hidden = !p.seen.size;
+    p.el.dataset.picture = p.seen.size ? "arriving" : (p.answers === null || p.players.size ? "asking" : "none");
+    showEmpty(); showCameraCount();
   }
-  function quiet(p, id, how) {
-    const blk = p.el.querySelector(`.cam[data-id="${id}"]`);
-    if (!blk) return;
-    stopPlayer(p, id);
-    let host = p.base; try { host = new URL(p.base).host; } catch {}
-    const note = document.createElement("div"); note.className = "cam-off cam-silent";
-    note.textContent = `No picture is arriving: ${host}, the address this camera's computer gave the relay, ${how}. The relay only passes on what that computer says, so its card stays. This page asks again every minute.`;
-    const view = blk.querySelector(".cam-view"); view.innerHTML = ""; view.appendChild(note);
-    setSilent(p, id, how);
+  function retryLater(p) {
     if (!p.retryTimer) p.retryTimer = setTimeout(() => { p.retryTimer = 0; askGateway(p); }, RETRY_MS);
+  }
+  function noPicture(p, id) {
+    stopPlayer(p, id);
+    p.seen.delete(id); p.quiet.add(id);
+    showCard(p); retryLater(p);
   }
   // any answer at all from the address means the computer is there (the reply itself cannot be read across sites,
   // and need not be); a failure means the address is dead
@@ -525,21 +530,36 @@
     if (people.get(p.pseudonym) !== p || p.base !== base) return;         // the card went, or moved, meanwhile
     p.answers = ok;
     for (const id of p.cams.keys()) {
-      if (!p.players.has(id)) showCamera(p, id, p.el.querySelector(`.cam[data-id="${id}"] .cam-q`)?.value, true);
+      if (!ok) noPicture(p, id);
+      else if (!p.players.has(id)) showCamera(p, id, p.el.querySelector(`.cam[data-id="${id}"] .cam-q`)?.value, true);
     }
+    showCard(p);
     scheduleBags();
   }
   function watchPlayer(p, id, pl) {
     const tick = () => {
       if (p.players.get(id) !== pl) return;                                // replaced, or the card is gone
-      const el = pl.el, v = el.video;
-      // scrolled out of view or the tab hidden: the player is not asking, so silence means nothing
-      const resting = document.hidden || (el.wsState === WebSocket.CLOSED && el.pcState === WebSocket.CLOSED);
-      const arriving = !!v && v.readyState >= 2;
+      const el = pl.el, v = el.video, shown = p.seen.has(id);
+      // a picture is arriving when the player holds a frame of it and the stream has moved on since the last look
+      // (a camera that stops leaves its last frame in the player: that is not a picture arriving)
+      const at = v ? Math.max(v.currentTime || 0, v.buffered && v.buffered.length ? v.buffered.end(v.buffered.length - 1) : 0) : 0;
+      const arriving = !!v && v.readyState >= 2 && at > pl.at;
+      pl.at = at;
+      // not asking, so silence means nothing: the tab hidden, the card scrolled out of view, or the visitor's own pause
+      const resting = document.hidden || (el.wsState === WebSocket.CLOSED && el.pcState === WebSocket.CLOSED) || (shown && !!v && v.paused);
       if (resting || arriving) pl.heard = Date.now();
-      if (arriving) setSilent(p, id, null);
+      if (arriving && !shown) {
+        p.seen.add(id); p.quiet.delete(id);
+        showCard(p);
+        if (!pl.rest && "IntersectionObserver" in window) {               // in sight now: from here on it rests when scrolled away, as the player would by itself
+          pl.rest = new IntersectionObserver(es => es.forEach(e => {
+            if (!e.isIntersecting) el.disconnectedCallback(); else if (el.isConnected) el.connectedCallback();
+          }), { threshold: 0.1 });
+          pl.rest.observe(el);
+        }
+      }
       if (Date.now() - pl.heard < SILENT_MS) { setTimeout(tick, 1000); return; }
-      quiet(p, id, "answered but sent no picture");
+      noPicture(p, id);
     };
     setTimeout(tick, 1000);
   }
@@ -582,14 +602,15 @@
       p.cams.set(c.id, c);
       showCamera(p, c.id, want, false);
     }
-    for (const blk of [...wrap.querySelectorAll(".cam")]) if (!seen.has(blk.dataset.id)) { stopPlayer(p, blk.dataset.id); setSilent(p, blk.dataset.id, null); p.cams.delete(blk.dataset.id); blk.remove(); }
+    for (const blk of [...wrap.querySelectorAll(".cam")]) if (!seen.has(blk.dataset.id)) { stopPlayer(p, blk.dataset.id); p.seen.delete(blk.dataset.id); p.quiet.delete(blk.dataset.id); p.cams.delete(blk.dataset.id); blk.remove(); }
     gateways.set(p.pseudonym, m.base);
     if (moved) askGateway(p);
+    showCard(p);
     scheduleBags();
   }
   function stopPlayer(p, id) {
     const pl = p.players.get(id);
-    if (pl) { pl.el.remove(); p.players.delete(id); }
+    if (pl) { if (pl.rest) pl.rest.disconnect(); pl.el.remove(); p.players.delete(id); }
   }
   // (re)open a camera's stream only when its address changes: the card is
   // refreshed every few seconds and the picture must not restart with it
@@ -597,23 +618,21 @@
     const c = p.cams.get(id), blk = p.el.querySelector(`.cam[data-id="${id}"]`), view = blk.querySelector(".cam-view");
     const st = c.streams && c.streams[quality];
     if (!c.online || !st) {
-      stopPlayer(p, id); setSilent(p, id, null);
+      stopPlayer(p, id); p.seen.delete(id); p.quiet.delete(id);
       view.innerHTML = `<div class="cam-off">${c.online ? "no stream offered" : "camera off"}</div>`; return;
     }
-    if (p.answers === false) { if (force || !p.silent.has(id)) quiet(p, id, "does not answer"); return; }
-    if (p.answers === null) {                                              // the address is being asked: no player yet
-      stopPlayer(p, id); view.innerHTML = `<div class="cam-off">asking this camera's computer for its picture</div>`; return;
-    }
+    if (p.answers !== true) { stopPlayer(p, id); view.innerHTML = ""; return; }   // the address is being asked, or did not answer: no player
     const url = `${p.base.replace(/^http/, "ws")}/api/ws?src=${encodeURIComponent(st.src)}`;
     const cur = p.players.get(id);
     if (cur && cur.url === url && !force) return;
-    if (!cur && p.silent.has(id) && !force) return;                        // quiet, and the next asking is already set
+    if (!cur && p.quiet.has(id) && !force) return;                         // no picture last time, and the next asking is already set
     stopPlayer(p, id); view.innerHTML = "";
     const el = document.createElement("camera-stream");
-    el.mode = "mse,hls,mp4"; el.media = "video"; el.visibilityThreshold = 0.1;
+    el.mode = "mse,hls,mp4"; el.media = "video";
+    el.visibilityThreshold = 0;                                            // it asks while its card is still out of sight; watchPlayer rests it once in sight
     el.src = url;
     view.appendChild(el);
-    const pl = { el, url, heard: Date.now() };
+    const pl = { el, url, heard: Date.now(), at: 0 };
     p.players.set(id, pl);
     watchPlayer(p, id, pl);
   }
@@ -630,6 +649,7 @@
         <p class="status splat-note">What the headset's depth sensing sees, as coloured blobs laid down from depth and the camera's colour: one for each 2 cm of surface, filling in as the wearer looks around. They are not a trained Gaussian-splat scene. Drag to turn it; click it, then scroll, to zoom. These blobs do pass through the relay, which keeps none of them. <a href="scans/live.html">See it large, each one drawn as a Gaussian</a>.</p>`;
       p.el.querySelector(".camnote").before(blk);
       p.splat = window.SplatView.create(blk.querySelector(".splat-view"));
+      showCard(p);                                                           // a headset's splats bring the card into sight by themselves
       window.__splat = p.splat;
       if (!p.cams.size) {
         // a gateway that sends splats and no pictures: the card is the headset's, and the note about pictures does not apply
@@ -754,7 +774,7 @@
     // when the relay reports a different one, the page has changed: reload
     if (window.ASSET_V && a.asset_v && a.asset_v !== window.ASSET_V) { location.reload(); return; }
     $("n").textContent = a.n;
-    relayCameras = a.cameras ?? 0; showCameraCount();   // less the cameras this browser gets no picture from
+    relayCameras = a.cameras ?? 0; showCameraCount();   // less the cameras no picture arrives from here
     if ($("scanners")) $("scanners").textContent = a.scanners ?? 0;
     // a relay that counts scanners has a scan box: ask it once for what phones have sent
     if (!scanBoxKnown && a.scanners != null) { scanBoxKnown = true; loadPhoneScans(); }

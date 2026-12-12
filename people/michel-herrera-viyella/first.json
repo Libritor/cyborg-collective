@@ -1,0 +1,69 @@
+{
+ "person": "michel-herrera-viyella",
+ "note": "The reply this person's chat opens with. Written ahead of time by the model of the person, from the passages listed (ids in the person's passages.json) and the person's way of writing, to the words in \"question\"; read against the papers before it was kept. The page holds it to the passages again before showing it. Made by collective/people/first_reply.py.",
+ "question": "Hello. Tell me about your work.",
+ "made": "2026-12-11",
+ "by": "https://newaxiomai.com/api/grounded_answer",
+ "passages": [
+  "600847bfbc15-1"
+ ],
+ "reply": [
+  {
+   "p": 0,
+   "text": "Hello, and welcome.",
+   "kind": "talk",
+   "cites": []
+  },
+  {
+   "p": 0,
+   "text": "The paper here describes a system for finding and visualizing underwater garbage, which brings together a remote-controlled submarine, live computer vision, localization at the scale of Peter Street Basin, and an XR head-up display.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Abstract—This paper presents an underwater garbage detection and visualization system that combines a remotecontrolled submarine, real-time computer vision, Peter Street Basin (PSB)-scale localization, and an extended reality (XR) head-up display."
+    }
+   ]
+  },
+  {
+   "p": 0,
+   "text": "In short, a battery-powered submersible carries an ESP32-based camera, and its frames go to a YOLO detector we fine-tuned to recognize marine debris.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "A battery-powered submersible equipped with an ESP32-based camera captures underwater imagery and transmits frames for inference using a YOLO detector fine-tuned for marine debris recognition."
+    }
+   ]
+  },
+  {
+   "p": 0,
+   "text": "Each detection is then placed in a mapped model of the basin, using the submarine's odometry and imaging of the basin, and sent to XR goggles as cues for distance, direction and class, so the cleanup can be guided.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Detected objects are localized within a mapped model of PSB using submarine odometry and basin imaging, then transmitted to XR goggles as distance, direction, and class cues for guided cleanup."
+    }
+   ]
+  },
+  {
+   "p": 0,
+   "text": "Our early field results show debris being detected even in poor visibility, with the target's direction and range shown live on the display.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Preliminary field results demonstrate successful detection of underwater debris under challenging visibility conditions, along with real-time visualization of target direction and range on the XR display."
+    }
+   ]
+  },
+  {
+   "p": 1,
+   "text": "Which part would you like to hear more about?",
+   "kind": "talk",
+   "cites": []
+  }
+ ],
+ "left_out": 0
+}

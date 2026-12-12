@@ -190,9 +190,9 @@ canvas.optics-chart { width: 100%; height: 90px; display: block; border-radius: 
 camera-stream { display: block; width: 100%; height: 100%; }
 camera-stream video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .cam-off { display: flex; align-items: center; justify-content: center; height: 100%; color: #9ca3af; font-size: 13px; }
-/* a camera whose computer sends this browser no picture: said in words where the picture would be */
-.cam-silent { box-sizing: border-box; padding: 18px 22px; text-align: center; line-height: 1.55; color: #d1d5db; }
-.cam-view:has(.cam-silent) { aspect-ratio: auto; }                 /* words need less room than a picture */
+/* a camera's card (and each camera on it) before its first picture arrives, and whenever none does: laid out (its
+   player is asking for the picture) but out of sight and taking no room, so a camera that is not used shows nothing */
+.card.camera.waiting, .card.camera .cam.waiting { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); visibility: hidden; }
 .cam-rec { margin-top: 4px; font-size: 12px; }
 .camnote { margin: 10px 0 0; }
 /* a headset's splats: what its depth sensing sees, drawn in 3-D (splat-view.js) */
@@ -444,6 +444,8 @@ ul.reading.listed { list-style: circle; }
 .quote-box .reply .prose sup a { text-decoration: none; padding: 0 2px; font-weight: 600; }
 .quote-box .citations { margin: 4px 0 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12.5px; overflow-wrap: anywhere; }
 .quote-box .citations-h { margin: 0 0 4px; font-weight: 600; color: var(--muted); }
+.quote-box details.citations > summary { cursor: pointer; }          /* the opening's citations on the home page: folded under their heading */
+.quote-box details.citations[open] > summary { margin-bottom: 6px; }
 .quote-box .citations ol { margin: 0; padding-left: 20px; }
 .quote-box .citations li { margin: 0 0 7px; }
 .quote-box .citations li:target { background: var(--soft); border-radius: 6px; }

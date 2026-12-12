@@ -238,6 +238,9 @@ def file_checks():
     talks = own["conversations"]["items"]
     mine = own["projects"]
     lost = [x for x in [t["img"] for t in talks] + [m["slug"] + ".jpg" for m in mine] if not os.path.exists(os.path.join(ROOT, "projects", "img", x))]
+    ucl = [t for t in talks if t["who"] == "UCL"]
+    check(len(ucl) == 1 and ucl[0]["said"] == "On a call with Suhan and Kio of UCL.",
+          "projects: the UCL picture says only that the call took place, and nothing of what was said on it", [t["said"] for t in ucl])
     check(len(talks) >= 3 and not lost and all('src="img/%s"' % t["img"] in ptext and html.escape(t["who"]) in ptext and t["alt"] and t["said"] for t in talks),
           "projects: every conversation has its picture in the repository, a name, words, and a description of the picture (%d)" % len(talks), lost[:3])
     check(all('<div class="project-card own" id="p-%s">' % m["slug"] in ptext and not m["link"] for m in mine) and ptext.count('class="project-card own"') == len(mine),
@@ -608,8 +611,9 @@ def browser_checks(url, serve):
         check(r["own"] == len(own["projects"]) and "cyborg psychology" in pg.inner_text("header").lower(),
               "projects/: the thread is named at the top, and the site's own project stands among the cards (%d)" % r["own"], r["own"])
         tk = r["talks"]
-        check(len(tk) == len(own["conversations"]["items"]) and all(t["words"] > 30 and not t["beside"] for t in tk) and len({t["top"] for t in tk}) == 1,
-              "projects/, a wide screen: the conversations stand in one row, each picture over its words (%d)" % len(tk), tk)
+        check(len(tk) == len(own["conversations"]["items"]) and all(t["words"] > 30 and not t["beside"] for t in tk)
+              and [t["top"] == tk[0]["top"] for t in tk] == [i < 3 for i in range(len(tk))] and len({t["top"] for t in tk}) == -(-len(tk) // 3),
+              "projects/, a wide screen: the conversations stand three across, each picture over its words (%d)" % len(tk), tk)
         pg.locator('header .tag.thread a[href="#p-sixense"]').click()
         seen = "() => { const r = document.getElementById('p-sixense').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }"
         try:

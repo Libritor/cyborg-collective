@@ -28,16 +28,15 @@
 .project-card:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
 .projects-page header.top .tag.thread { margin-top: 10px; }
 
-/* Conversations: a picture from the call and a line on what it was about. Five across on a wide screen, three on a
-   narrower one; on a phone each is a small picture with its words beside it, so the row stays short. */
-.talks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 12px 0 0; }
+/* Conversations: a picture from the call and a line on what it was about. Three across (two rows of three); on a
+   phone each is a small picture with its words beside it, so the list stays short. */
+.talks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 12px 0 0; }
 .talk { margin: 0; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 .talk img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: contain; background: #0b0e14; }
 .talk figcaption { display: block; padding: 8px 11px 11px; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .talk figcaption b { display: block; font-size: 15px; line-height: 1.25; color: var(--ink); }
 .talk .talk-where { display: block; margin-top: 2px; font-size: 12.5px; color: var(--accent); }
 .talk .talk-said { display: block; margin-top: 6px; }
-@media (max-width: 1200px) { .talks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
   .talks { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .talk { display: grid; grid-template-columns: 42% minmax(0, 1fr); align-items: start; }

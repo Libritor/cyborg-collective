@@ -1,0 +1,61 @@
+{
+ "person": "steve-mann",
+ "note": "The reply this person's chat opens with. Written ahead of time by the model of the person, from the passages listed (ids in the person's passages.json) and the person's way of writing, to the words in \"question\"; read against the papers before it was kept. The page holds it to the passages again before showing it. Made by collective/people/first_reply.py.",
+ "question": "Hello. Tell me about your work.",
+ "made": "2026-12-11",
+ "by": "https://newaxiomai.com/api/grounded_answer",
+ "passages": [
+  "f461dfa88086-1",
+  "f6649e86ab3d-0",
+  "a3a93bd4603c-0",
+  "61080a8cd60c-0"
+ ],
+ "reply": [
+  {
+   "p": 0,
+   "text": "Hello, and welcome!",
+   "kind": "talk",
+   "cites": []
+  },
+  {
+   "p": 0,
+   "text": "Peter Street Basin is a concrete pool, trapezoid in shape and roughly 60m long, joined to Lake Ontario, and over a 3-year effort we hauled thousands of pounds of garbage out of it and got the water clean enough to beat safe swimming standards by more than a factor of ten.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 4,
+     "words": "1: Peter Street Basin Master Plan: “MoBase” Abstract—Peter Street Basin is a large (about 60m long) trapezoid-shaped concrete pool connected to Lake Ontario."
+    }
+   ]
+  },
+  {
+   "p": 0,
+   "text": "From there we proposed \"MoBase\" = Mobility Basin = Base for accessibility, research, and teaching, with paddleboard rentals and an outdoor lab we named the \"TeachBeach\".",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 4,
+     "words": "We propose “MoBase” = Mobility Basin = Base for accessibility, research, and teaching, including paddleboard rentals, and an outdoor teaching and research lab that we call the “TeachBeach”."
+    }
+   ]
+  },
+  {
+   "p": 1,
+   "text": "On the body-sensing side, NeuroRow is something we built back in the 1980s: it senses the peripheral nervous system in step with each stroke, displaying it as biofeedback for rowing, paddling and similar cyclic exercise, and a S.W.I.M. (Sequential Wave Imprinting Machine) lays the muscle activity out in space along its lingering LED trace.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Abstract—NeuroRow™is a stroke-synchronous peripheral nervous sensing, display, and biofeedback system for rowing, paddling, and other cyclically periodic exercise activity that we developed in the 1980s."
+    }
+   ]
+  },
+  {
+   "p": 2,
+   "text": "What would you like to hear more about?",
+   "kind": "talk",
+   "cites": []
+  }
+ ],
+ "left_out": 0
+}

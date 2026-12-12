@@ -28,7 +28,8 @@ Run these before a push; all of them should pass:
     npm test                              the band's logic and the camera page's measuring, in node
     python test_survives.py               the layers and the rules above
     python music/test_home_page.py        the home page in a browser (serve the folder on 8771 first; the file says how)
-    python test_cameras.py                a camera card whose computer sends no picture: it says so and is not counted as live
+    python test_cameras.py                a camera's card is on the page only while its picture arrives, and only then counted as live
+    python test_ask.py                    the People section and each person's chat: the opening reply, a message, what is sent
     python space/test_space_page.py       the rooms page (needs Chrome, for the films)
     python head/test_head_page.py         the head page
     python scans/test_scans_page.py       the scans: the list and each scan in the viewer (needs Chrome)
@@ -40,6 +41,7 @@ Give any of the three Python tests `http://6ense.com/` (or `.../space/`) to chec
 Where things come from:
 
 - `index.html`, `app.js`, `style.css`, `splat-view.js`, `video-rtc.js`, `mood.*`, `projects.json` and `data/` are published from the MuseLog repository (`collective/site/`) by its `deploy.py`, which also writes `record.html` from the data it has just copied. Change them there, or change both.
+- `people/` is written by the MuseLog repository's `collective/site/build_people.py`: a page for each person, the passages of their open papers that the chat quotes and writes from (`passages.json`), and the reply the chat opens with (`first.json`). That reply is written ahead of time by the person's model (`collective/people/first_reply.py` there asks for it through the published page, a person reads it against the papers, and it is kept in that repository); the page holds it to the passages again before showing it, shows it as the model's with the day it was written, and sends nothing to show it. `quotes.js` is the chat, here and there.
 - `music/`, `space/` and `head/` live only here. `space/runs/<walk>/` is written by `maps_to_web.py` from a reconstruction's depth maps.
 - The scans pages wear the home page's look: each loads `style.css` and then `scans/scans.css`, which adds only what those pages have (the dark panel with the chain, a scan's card, the 3-D stage) and repeats the home page's colours for the one place the viewer runs without the site (the laptop that makes the scans). `test_survives.py` fails if those repeated colours stop matching `style.css`; `scans/test_scans_page.py` compares each page's colours and type with the home page's in a browser, in light and in dark. The home page opens them from its "Scans in 3-D" section (`scans/cover.jpg` is the first scan's picture, rewritten at each publish).
 - `scans/live.html` is live Gaussian splatting: while a headset scans with its live view on, each depth reading the relay passes on is drawn as one Gaussian the moment it arrives (placed, not trained); when nobody is scanning it shows the most recent finished scan and says so. `scans/how.html` tells how a scan is made and links the tools themselves, which are published as plain files in `scans/tools/`. `python scans/test_live_page.py` checks the live page with a made-up room (add `--through wss://<relay>` to send it through a relay).

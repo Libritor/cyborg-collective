@@ -14,6 +14,12 @@
 //   * no sentence may give an address or a telephone number.
 // What does not pass is left out and counted. Both sides are held to the same cases (judge_cases.json).
 //
+// The chat does not start empty: it opens with a reply by the same model, a hello and what the person's papers are
+// about, in the person's way of writing. That reply was written ahead of time (collective/people/first_reply.py),
+// read, and is kept with the page (people/<slug>/first.json: the words it was written to, the passages it was given,
+// what came back, the day). Showing it sends nothing to anyone. It is held to the passages again here, by the same
+// rules as any reply, and shown as the model's, with the day it was written; what no longer holds is not shown.
+//
 // "Are you an AI?" is answered here and never by a model. If the endpoint is down, or has answered as much as it may
 // that day, the sentences of the papers that bear on the question are shown instead, word for word (answer()), and
 // the page says why. A box without data-model (the person's model is off) always does that, and sends nothing.
@@ -313,7 +319,9 @@
     hooks = hooks || {};
     var name = box.dataset.name || "this person", short = box.dataset.short || name, url = box.dataset.passages, id = "chat" + (++boxes);
     var model = /^https:\/\//.test(box.dataset.model || "") ? box.dataset.model : "";       // where the person's model answers, if it is on
-    var loading = null, turns = [], quiet = null;
+    var firstAt = model ? (box.dataset.first || "") : "";       // the reply the chat opens with, kept beside the passages
+    var loading = null, turns = [], quiet = null, opening = null;
+    if (!firstAt) box.dataset.opened = "0";
     function load() {
       if (!loading) {
         loading = fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
@@ -362,7 +370,7 @@
       sends.appendChild(from);
       box.appendChild(sends);
       // whose way of writing it is, said as soon as the file is here
-      var tell = function () { load().then(function (ix) { if (ix.voice.from) from.textContent = " " + ix.voice.from; }).catch(function () {}); };
+      var tell = function () { load().then(function (ix) { if (ix.voice.from) from.textContent = " " + ix.voice.from; }).catch(function () {}); open(); };
       if ("IntersectionObserver" in window) {
         var near = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { near.disconnect(); tell(); } }, { rootMargin: "300px" });
         near.observe(box);
@@ -422,9 +430,9 @@
       }
     }
     // the reply as paragraphs, small numbers where a sentence rests on something, and what the numbers stand for under it
-    function write(art, g, passages, dropped) {
+    function write(art, g, passages, dropped, first) {
       body(art);
-      var list = sources(g.reply, passages), n = turns.length + 1, reply = el("div", "reply"), para = null, at = null;
+      var list = sources(g.reply, passages), n = turns.length + 1, reply = el("div", "reply"), para = null, at = null, cites = null;
       reply.appendChild(el("p", "who", "a model of " + name));
       g.reply.forEach(function (x) {
         if (para === null || x.p !== at) { para = el("p", "prose"); at = x.p; reply.appendChild(para); }
@@ -435,14 +443,18 @@
           var sup = el("sup"), a = el("a", null, String(k));
           a.href = "#" + id + "-" + n + "-" + k;
           a.setAttribute("aria-label", "Citation " + k);
+          a.addEventListener("click", function () { if (cites && "open" in cites) cites.open = true; });       // a folded list opens to show what the number leads to
           sup.appendChild(a);
           para.appendChild(sup);
         });
       });
       art.appendChild(reply);
       if (list.length) {
-        var cites = el("div", "citations"), ol = el("ol");
-        cites.appendChild(el("p", "citations-h", "Citations"));
+        // on the home page the opening's citations are folded away under their heading (three people's chats stand
+        // side by side there); everywhere else they are open under the reply
+        var folded = !!first && box.hasAttribute("data-auto"), ol = el("ol");
+        cites = el(folded ? "details" : "div", "citations");
+        cites.appendChild(el(folded ? "summary" : "p", "citations-h", folded ? "Citations (" + list.length + ")" : "Citations"));
         list.forEach(function (c, i) {
           var li = el("li"), by = byLine(c.source);
           li.id = id + "-" + n + "-" + (i + 1);
@@ -454,10 +466,36 @@
         cites.appendChild(ol);
         art.appendChild(cites);
       }
-      art.appendChild(el("p", "status made", (list.length ? "Written by a model after " + short + "’s papers, not by " + short + ". Each number points to the passage its sentence rests on; a sentence without one states nothing."
+      art.appendChild(el("p", "status made", (first ? "This opening was written ahead of time" + day(first.made) + ", to the words “" + tidy(first.question, 200) + "”, and is kept with the page: showing it sends nothing. " : "")
+        + (list.length ? "Written by a model after " + short + "’s papers, not by " + short + ". Each number points to the passage its sentence rests on; a sentence without one states nothing."
                                                          : "Written by a model, not by " + short + ". It states nothing, so there is nothing to cite.")
         + (dropped > 0 ? " " + dropped + " sentence" + (dropped === 1 ? "" : "s") + " did not pass the checks and " + (dropped === 1 ? "was" : "were") + " left out." : "")));
       return g.reply.map(function (x) { return x.text; }).join(" ");
+    }
+
+    function day(iso) {                 // "2026-12-11" as " on 11 December 2026"; anything else as nothing
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || "")), months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      return m && months[m[2] - 1] ? " on " + Number(m[3]) + " " + months[m[2] - 1] + " " + m[1] : "";
+    }
+    // The reply the chat opens with (see the top of this file). Fetched with the passages when the box comes near;
+    // if the visitor has written by then, the chat is theirs and it is not shown.
+    function open() {
+      if (!firstAt || opening) return;
+      opening = Promise.all([load(), fetch(firstAt, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })]).then(function (got) {
+        var ix = got[0], f = got[1], passages = [];
+        if (!f || !Array.isArray(f.reply) || !Array.isArray(f.passages) || answers.children.length) return false;
+        f.passages.forEach(function (pid) { ix.docs.forEach(function (d) { if (d.p.id === pid && passages.indexOf(d.p) < 0) passages.push(d.p); }); });
+        if (passages.length !== f.passages.length) return false;          // a passage it rests on is gone: its numbers would point elsewhere
+        var question = tidy(f.question, 400), g = judge(f.reply, { name: name, short: short, question: question, passages: passages });
+        if (g.tier !== "answered") return false;
+        var art = el("article", "answer first");
+        art.dataset.state = "first";
+        answers.hidden = false;
+        answers.appendChild(art);
+        var said = write(art, g, passages, g.left_out + (Number(f.left_out) || 0), { made: f.made, question: question });
+        turns.push({ q: question, a: said });                              // it is a turn of the chat: "tell me more about the first" has something to go on
+        return true;
+      }).catch(function () { return false; }).then(function (shown) { box.dataset.opened = shown ? "1" : "0"; });
     }
 
     function send(art, ix, question, plain) {

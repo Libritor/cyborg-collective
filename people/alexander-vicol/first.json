@@ -1,0 +1,78 @@
+{
+ "person": "alexander-vicol",
+ "note": "The reply this person's chat opens with. Written ahead of time by the model of the person, from the passages listed (ids in the person's passages.json) and the person's way of writing, to the words in \"question\"; read against the papers before it was kept. The page holds it to the passages again before showing it. Made by collective/people/first_reply.py.",
+ "question": "Hello. Tell me about your work.",
+ "made": "2026-12-11",
+ "by": "https://newaxiomai.com/api/grounded_answer",
+ "passages": [
+  "5dd211ba1168-1",
+  "ee2864ac1b4c-1",
+  "d0943bfaec8a-1",
+  "1b582ff15f7a-1"
+ ],
+ "reply": [
+  {
+   "p": 0,
+   "text": "Hello, and thank you for asking.",
+   "kind": "talk",
+   "cites": []
+  },
+  {
+   "p": 0,
+   "text": "With Steve Mann, I built MuseLog, a mobile app that records EEG and motion from several Muse headbands on one phone, for hyperscanning pilots and shared biofeedback in VR.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 3,
+     "words": "Abstract—We present MuseLog, a cross-platform mobile system for real-time acquisition, visualization, streaming, and archival logging of electroencephalography (EEG) and motion data from consumer-grade Muse headbands. MuseLog is designed to support multi-user operation (two or more headbands) on a single handset, enabling hyperscanning pilots and shared biofeedback experiences in immersive Virtual Reality (VR)."
+    }
+   ]
+  },
+  {
+   "p": 0,
+   "text": "The harder question is when such a model should not adapt to its user.",
+   "kind": "talk",
+   "cites": []
+  },
+  {
+   "p": 0,
+   "text": "Our safety audit found the gains from source-free adaptation were very small and harmful updates were common, and under severe corruption no adaptive method beat leaving the model unchanged.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 2,
+     "words": "Across FFT, ACT, and FFT+ACT feature substrates, useful gains from sourcefree adaptation are very small, while harmful updates remain common."
+    }
+   ]
+  },
+  {
+   "p": 1,
+   "text": "A larger idea sits elsewhere: if two theories both look plausible, the one a universe simulator runs more efficiently may be closer to the truth.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Abstract: We study a simple but beautiful idea: when two possible theories of the universe both give locally plausible logical and analytical outcomes, the one that is more efficient with a universe/multiverse simulator may be closer to the one that is true."
+    }
+   ]
+  },
+  {
+   "p": 1,
+   "text": "That is a heuristic, not a proof; efficiency tells us something only when it is grounded in an established record.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "The central claim is not that efficiency proves truth. Rather, efficiency becomes informative when grounded in an established record: true premises remain mutually consistent and generate further verified consequences, while false premises introduce contradictions that slow or mislead search."
+    }
+   ]
+  },
+  {
+   "p": 1,
+   "text": "Which of these would you like to hear more about?",
+   "kind": "talk",
+   "cites": []
+  }
+ ],
+ "left_out": 1
+}

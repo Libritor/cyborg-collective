@@ -14,12 +14,18 @@ answers only pages on its allowed origins, so only with the published site's URL
 
   * the home page has the People section above the record, with a card for each person in people/index.json: the
     picture, the name as a link to the person's page, and a chat;
+  * each chat OPENS with a reply by the person's model that was written ahead of time and is kept with the page
+    (people/<slug>/first.json): it is shown as the model's, with the day it was written and the words it was written
+    to, every sentence of it is in that file and its citations are words of the person's passages, and showing it
+    sends nothing to anyone. On the home page its citations are folded under their heading and open at a click on
+    a number; on the person's page they are open;
   * a message is answered with a reply in paragraphs, small numbers in it, and UNDER it the citations those numbers
     lead to: each with the paper, year and page, a link, and words that are in that person's passages. The things
     that must not be shown are not on the page, and it says how many were left out;
   * what is sent is the message, the person's name, notes and samples of how the person writes, the last turns of
     this chat, and passages of that person's papers: nothing else, no cookie, no e-mail address, to one address only;
-  * a second message is sent with the first and its reply; another person's chat is not sent with either;
+  * a message is sent with the turns before it (the opening is one), and a second with the first and its reply;
+    another person's chat is not sent with either;
   * the picture that answers turns into dots while it does, and is the photograph again afterwards;
   * "Are you an AI?" is answered by the page, without any model: it is a model, not the person;
   * when the day's replies are spent, or the endpoint cannot be reached, or nothing it wrote holds, the papers' own
@@ -148,6 +154,30 @@ def say(pg, box, message):
             notes: Array.from(a.querySelectorAll(':scope > p.status')).map(p => p.textContent).join(' ') }; }""")
 
 
+def opening_of(pg, box):
+    """The reply the chat opened with, as the page shows it, or None when it opened with nothing."""
+    box.scroll_into_view_if_needed()
+    pg.wait_for_function("(b) => b.dataset.opened", arg=box.element_handle(), timeout=30000)
+    if box.get_attribute("data-opened") != "1":
+        return None
+    return box.locator(".answer.first").evaluate("""(a) => { const c = a.querySelector('.citations'); return {
+        leads: a === a.parentElement.firstElementChild, asked: !!a.querySelector('.asked'), who: (a.querySelector('.reply .who') || {}).textContent || '',
+        sentences: Array.from(a.querySelectorAll('.reply .prose span')).map(s => s.textContent),
+        refs: Array.from(a.querySelectorAll('.reply sup a')).map(x => x.getAttribute('href').slice(1)),
+        citations: Array.from(a.querySelectorAll('.citations li')).map(li => ({id: li.id, link: (li.querySelector('a') || {}).href || '', words: Array.from(li.querySelectorAll('blockquote')).map(b => b.textContent)})),
+        folded: !!c && c.tagName === 'DETAILS' && !c.open, open: !!c && (c.tagName !== 'DETAILS' || c.open),
+        note: (a.querySelector(':scope > p.made') || {}).textContent || '' }; }""")
+
+
+def quiet_relay(pg):
+    """Nobody is sharing while this test runs: the relay is stood in for, so that what the page asks for does not
+    depend on who happens to be live (a camera's card makes the page ask that camera's computer)."""
+    def relay(ws):
+        ws.send(json.dumps({"t": "snapshot", "people": []}))
+        ws.send(json.dumps({"t": "aggregate", "n": 0, "usable_n": 0, "cameras": 0, "scanners": 0, "rel_alpha_mean": None, "arousal_mean": None}))
+    pg.route_web_socket(re.compile(r"^wss://[^/]*onrender\.com/"), relay)
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     shots = sys.argv[sys.argv.index("--shots") + 1] if "--shots" in sys.argv else None
@@ -162,13 +192,37 @@ def main():
     if shots:
         os.makedirs(shots, exist_ok=True)
     people = json.loads(get(url + "people/index.json"))["people"]
-    files, passages = {}, {}
+    files, passages, firsts = {}, {}, {}
     for person in people:
         try:
             files[person["slug"]] = json.loads(get(url + "people/%s/passages.json" % person["slug"]))
             passages[person["slug"]] = [fold(p["text"]).lower() for p in files[person["slug"]]["passages"]]
         except Exception:  # noqa: BLE001  (a person with no open paper has no passages and no chat)
             pass
+        try:
+            firsts[person["slug"]] = json.loads(get(url + "people/%s/first.json" % person["slug"]))
+        except Exception:  # noqa: BLE001  (no opening reply is kept for this person: the chat starts empty)
+            pass
+    MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+    def check_opening(slug, name, where, o, folded):
+        """The chat's opening against the file it comes from. Returns it as a turn of the chat ({q, a}), or None."""
+        f = firsts.get(slug)
+        if not f:
+            check(o is None, "%s: no opening reply is kept, and the chat starts empty" % where)
+            return None
+        y, m, d = f["made"].split("-")
+        kept = [fold(x["text"]) for x in f["reply"]]
+        check(o is not None and o["leads"] and not o["asked"] and o["who"] == "a model of " + name, "%s: the chat opens with a reply, headed as the model's, with no message above it" % where, o and (o["leads"], o["asked"], o["who"]))
+        if o is None:
+            return None
+        check([fold(t) for t in o["sentences"]] == kept and len(kept) >= 3, "%s: every sentence of the opening is in first.json, in its order (%d)" % (where, len(kept)), o["sentences"][:2])
+        check(o["citations"] and o["refs"] and set(o["refs"]) == {c["id"] for c in o["citations"]} and all(c["link"].startswith("https://") and c["words"] and all(inside(slug, bare(w)) for w in c["words"]) for c in o["citations"]),
+              "%s: its numbers lead to citations, each with a link and words that are in the person's passages (%d)" % (where, len(o["citations"])), o["citations"][:1])
+        check("written ahead of time on %d %s %s" % (int(d), MONTHS[int(m) - 1], y) in o["note"] and f["question"] in o["note"] and "sends nothing" in o["note"] and "not by " in o["note"],
+              "%s: it says it was written ahead of time, on which day and to which words, by a model and not by the person" % where, o["note"])
+        check(o["folded"] if folded else o["open"], "%s: its citations are %s" % (where, "folded under their heading" if folded else "open under it"), (o["folded"], o["open"]))
+        return {"q": f["question"], "a": " ".join(o["sentences"])}
     inside = lambda slug, text: any(fold(text).lower() in p for p in passages[slug])
     bare = lambda quoted: re.sub(r'^["“]|["”]$', "", quoted.strip())
     first_try = lambda box: [t for t in (box.get_attribute("data-try") or "").split("|") if t]
@@ -193,6 +247,7 @@ def main():
         ctx.add_init_script(HEAR)
         ctx.route(ENDPOINT, stand.handle)
         pg = ctx.new_page()
+        quiet_relay(pg)
         errors, sent = [], []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.goto(url, wait_until="load")
@@ -232,6 +287,14 @@ def main():
             told = box.locator(".sends").inner_text()
             check(("a model of " + name) in box.locator(".model-label").first.inner_text() and "not " in told and "keep none of it" in told and files[slug]["voice"]["from"] in told,
                   "%s: it says it is a model, where a message goes, and whose way of writing it has" % slug, told)
+            # what the chat opens with: written ahead of time, and nothing is sent to show it
+            n0 = len(stand.posts)
+            opened = check_opening(slug, name, slug, opening_of(pg, box), folded=True)
+            check(len(stand.posts) == n0, "%s: the opening was shown without anything being sent" % slug, len(stand.posts) - n0)
+            if opened:
+                box.locator(".answer.first .reply sup a").first.click()
+                check(box.locator(".answer.first details.citations").evaluate("d => d.open"), "%s: a click on one of its numbers opens the citations" % slug)
+            before = [opened] if opened else []
             # a message
             stand.mode, n0 = "reply", len(stand.posts)
             frame = pg.locator(card + " .pc-pic iframe").element_handle().content_frame()
@@ -247,7 +310,8 @@ def main():
             check(speaking is True, "%s: while it answers, the picture turns into dots, and they move" % slug, speaking)
             body = stand.posts[n0]["body"] if len(stand.posts) > n0 else {}
             check(len(stand.posts) == n0 + 1 and set(body) == {"format", "name", "short", "question", "voice", "earlier", "passages"} and body["format"] == "reply"
-                  and body["name"] == name and body["question"] == tries[0] and body["earlier"] == [], "%s: one request, holding the message and what it is to be answered from, and nothing else" % slug, sorted(body))
+                  and body["name"] == name and body["question"] == tries[0] and body["earlier"] == before,
+                  "%s: one request, holding the message, the opening before it, and what it is to be answered from, and nothing else" % slug, (sorted(body), body.get("earlier")))
             check(set(body["voice"]) == {"notes", "samples"} and body["voice"]["notes"] == files[slug]["voice"]["notes"] and len(body["voice"]["samples"]) >= 3
                   and all(inside(slug, x) for x in body["voice"]["samples"]), "%s: with notes on how the person writes, and samples that are in the person's passages" % slug)
             check(1 <= len(body["passages"]) <= 6 and all(set(x) == {"title", "year", "loc", "by", "text"} and inside(slug, x["text"]) for x in body["passages"]),
@@ -257,10 +321,11 @@ def main():
             # a second one, in the same chat
             a = say(pg, box, "Why?")
             body = stand.posts[-1]["body"]
-            check(body["question"] == "Why?" and body["earlier"] == [{"q": tries[0], "a": " ".join(HELD)}] and a["state"] == "answered",
-                  "%s: the next message is sent with the one before and the reply as it was shown, and nothing of another chat" % slug, body.get("earlier"))
-            check(box.locator(".answer").count() == 2 and box.locator(".answer").first.locator(".asked").inner_text() == tries[0] and len({c for c in box.locator(".citations li").evaluate_all("l => l.map(x => x.id)")}) == 4,
-                  "%s: the chat keeps its order, and every citation has an address of its own" % slug)
+            check(body["question"] == "Why?" and body["earlier"] == before + [{"q": tries[0], "a": " ".join(HELD)}] and a["state"] == "answered",
+                  "%s: the next message is sent with the turns before it and the reply as it was shown, and nothing of another chat" % slug, body.get("earlier"))
+            ids = box.locator(".citations li").evaluate_all("l => l.map(x => x.id)")
+            check(box.locator(".answer").count() == 2 + len(before) and box.locator(".answer .asked").first.inner_text() == tries[0] and len(set(ids)) == len(ids) == 4 + box.locator(".answer.first .citations li").count(),
+                  "%s: the chat keeps its order, and every citation has an address of its own" % slug, ids)
             # what it is
             n1 = len(stand.posts)
             a = say(pg, box, "Are you an AI?")
@@ -296,9 +361,11 @@ def main():
         ctx = b.new_context(viewport={"width": 390, "height": 800})
         ctx.route(ENDPOINT, stand.handle)
         pg = ctx.new_page()
+        quiet_relay(pg)
         pg.goto(url, wait_until="load")
         pg.wait_for_selector("#people .quote-box form.ask", timeout=30000)
         box = pg.locator("#people .quote-box").first
+        opening_of(pg, box)
         say(pg, box, first_try(box)[0])
         wide = pg.evaluate("() => Math.max(...Array.from(document.getElementById('people').querySelectorAll('*')).map(e => e.getBoundingClientRect().right)) - document.documentElement.clientWidth")
         check(wide <= 1, "on a phone the People section fits the screen's width, with a reply in it", wide)
@@ -318,6 +385,9 @@ def main():
             if slug in passages:
                 pg.wait_for_selector("#model .quote-box form.ask", timeout=30000)
                 box = pg.locator("#model .quote-box")
+                n0 = len(stand.posts)
+                check_opening(slug, person["name"], "people/%s/" % slug, opening_of(pg, box), folded=False)
+                check(len(stand.posts) == n0, "people/%s/: the opening was shown without anything being sent" % slug)
                 a = say(pg, box, first_try(box)[0])
                 check_reply(slug, "people/%s/" % slug, a)
                 text = pg.inner_text("#model")
