@@ -25,7 +25,8 @@ answers only pages on its allowed origins, so only with the published site's URL
   * what is sent is the message, the person's name, notes and samples of how the person writes, the last turns of
     this chat, and passages of that person's papers: nothing else, no cookie, no e-mail address, to one address only;
   * a message is sent with the turns before it (the opening is one), and a second with the first and its reply;
-    another person's chat is not sent with either;
+    another person's chat is not sent with either. A message that names no subject and only points back ("Why?",
+    "the first one") is sent with the passages the reply before it was written from;
   * the picture that answers turns into dots while it does, and is the photograph again afterwards;
   * "Are you an AI?" is answered by the page, without any model: it is a model, not the person;
   * when the day's replies are spent, or the endpoint cannot be reached, or nothing it wrote holds, the papers' own
@@ -319,8 +320,10 @@ def main():
             heads = {k.lower(): v for k, v in stand.posts[n0]["headers"].items()}
             check("cookie" not in heads and not heads.get("referer") and not re.search(r"[\w.+-]+@[\w-]+\.\w", json.dumps(body)), "%s: no cookie, no referrer and no e-mail address goes with it" % slug)
             # a second one, in the same chat
+            written_from = [x["text"] for x in body["passages"]]
             a = say(pg, box, "Why?")
             body = stand.posts[-1]["body"]
+            check([x["text"] for x in body["passages"]] == written_from, "%s: a message that only points back (\"Why?\") is sent with the passages the reply before it was written from" % slug)
             check(body["question"] == "Why?" and body["earlier"] == before + [{"q": tries[0], "a": " ".join(HELD)}] and a["state"] == "answered",
                   "%s: the next message is sent with the turns before it and the reply as it was shown, and nothing of another chat" % slug, body.get("earlier"))
             ids = box.locator(".citations li").evaluate_all("l => l.map(x => x.id)")

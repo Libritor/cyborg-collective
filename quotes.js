@@ -139,6 +139,17 @@
   // The passages a reply may draw on: the ones that carry the visitor's words best. Where there is little to go on
   // ("Why?", "Tell me more"), what the visitor wrote before counts too; where there is nothing ("Hello"), the
   // opening passages of the person's own papers, so that there is something to talk about.
+  // A message that names no subject of its own and only points at what was just said: "Why?", "Tell me more", "the
+  // first one". In a chat it is answered from the passages the reply before it was written from (the box keeps them).
+  function pointing(ix, question) {
+    if (HELLO.test(question)) return false;
+    var own = terms(ix.name || "");
+    return !once(terms(question || "")).some(function (w) { return own.indexOf(w) < 0 && ix.df[w] && !POINTS[w]; });
+  }
+  // words that point at something said before and name no subject themselves ("the first one", "that part", "go on")
+  var POINTS = {};
+  terms("first second third one ones last latter former part bit thing things hear heard like want go ahead on sure yes ok okay interested interesting sounds both either each all").concat(
+    ["one", "on", "both", "each", "all", "last", "go", "like", "want", "yes", "ok", "okay", "sure"]).forEach(function (w) { POINTS[w] = 1; });
   function gather(ix, question, before) {
     var own = terms(ix.name || ""), fresh = function (t) { return once(terms(t || "")).filter(function (w) { return own.indexOf(w) < 0 && ix.df[w]; }); };
     var words = HELLO.test(question) ? [] : fresh(question), out = [];       // ("hi" is also HI, humanistic intelligence)
@@ -304,7 +315,7 @@
     return list;
   }
 
-  var api = { fold: fold, terms: terms, sentences: sentences, readable: readable, build: build, answer: answer, gather: gather, judge: judge, sources: sources, asksSelf: asksSelf };
+  var api = { fold: fold, terms: terms, sentences: sentences, readable: readable, build: build, answer: answer, gather: gather, pointing: pointing, judge: judge, sources: sources, asksSelf: asksSelf };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.PersonQuotes = api;
   if (typeof document === "undefined") return;       // node, loading this file as a module: the search is all it needs
@@ -320,7 +331,7 @@
     var name = box.dataset.name || "this person", short = box.dataset.short || name, url = box.dataset.passages, id = "chat" + (++boxes);
     var model = /^https:\/\//.test(box.dataset.model || "") ? box.dataset.model : "";       // where the person's model answers, if it is on
     var firstAt = model ? (box.dataset.first || "") : "";       // the reply the chat opens with, kept beside the passages
-    var loading = null, turns = [], quiet = null, opening = null;
+    var loading = null, turns = [], quiet = null, opening = null, lastFrom = null;       // lastFrom: the passages the last reply shown was written from
     if (!firstAt) box.dataset.opened = "0";
     function load() {
       if (!loading) {
@@ -494,12 +505,16 @@
         answers.appendChild(art);
         var said = write(art, g, passages, g.left_out + (Number(f.left_out) || 0), { made: f.made, question: question });
         turns.push({ q: question, a: said });                              // it is a turn of the chat: "tell me more about the first" has something to go on
+        lastFrom = passages;
         return true;
       }).catch(function () { return false; }).then(function (shown) { box.dataset.opened = shown ? "1" : "0"; });
     }
 
     function send(art, ix, question, plain) {
-      var passages = gather(ix, question, turns.length ? turns[turns.length - 1].q : "").map(function (x) { return { id: x.id, title: x.title, year: x.year, by: x.by, loc: x.loc, url: x.url, text: x.text }; });
+      // a message that only points at what was just said ("the first one", "why?") is answered from the passages that
+      // reply was written from (the chat's opening asks what the visitor would like to hear more about)
+      var found = lastFrom && turns.length && pointing(ix, question) ? lastFrom : gather(ix, question, turns.length ? turns[turns.length - 1].q : "");
+      var passages = found.map(function (x) { return { id: x.id, title: x.title, year: x.year, by: x.by, loc: x.loc, url: x.url, text: x.text }; });
       var fall = function (state, why) { quote(art, plain, why + (plain.tier === "quoted" ? " This is what the papers themselves say:" : "")); settle(art, state); return 0; };
       if (!passages.length) return Promise.resolve(fall("unreachable", "There is nothing here for the model to write from."));
       var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
@@ -519,6 +534,7 @@
           if (!g.reply.length) return fall("dropped", "What the model wrote is not borne out by " + short + "’s papers here, so none of it is shown.");
           var said = write(art, g, passages, g.left_out + (Number(j.left_out) || 0));
           turns.push({ q: question, a: said });
+          lastFrom = passages;
           settle(art, g.tier);
           return said.split(/\s+/).length;
         });
