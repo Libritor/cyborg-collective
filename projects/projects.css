@@ -1,0 +1,22 @@
+/* The Projects page: the card grid of mersivity.com's Publications page (a square picture, a short title, the venue,
+   one line), in this site's own colours. Five cards across on a wide screen, down to two on a phone. */
+.projects-page main > header.top { padding-top: 22px; }
+.projects-page header.top .tag { max-width: 90ch; }
+.projects-page nav.project-groups { padding: 12px 0 0; gap: 6px 18px; }
+.projects-page nav.project-groups small, .projects-page section > h2 small { font-weight: 400; color: var(--muted); }
+
+.project-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 12px 0 0; }
+@media (max-width: 1200px) { .project-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+
+.project-card { position: relative; display: block; overflow: hidden; background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 12px; text-decoration: none; }
+.project-card:hover, .project-card:focus-visible { border-color: var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14); }
+.project-card img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; background: #0b0e14; }
+.project-card .card-body { display: block; padding: 9px 11px 11px; }
+.project-card .card-title { display: block; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.project-card .card-venue { display: block; margin-top: 2px; font-size: 12.5px; color: var(--accent); }
+.project-card .card-blurb { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.project-card .card-badge { position: absolute; top: 8px; left: 8px; padding: 3px 7px; border-radius: 4px;
+  background: #c0392b; color: #fff; font-size: 11.5px; font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }

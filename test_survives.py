@@ -19,6 +19,7 @@ Without a URL the repository is served on a free local port. Give http://6ense.c
 """
 import functools
 import glob
+import html
 import importlib.util
 import json
 import os
@@ -217,6 +218,20 @@ def file_checks():
         leaks = [n for n in others if re.search(r"\b%s\b" % re.escape(n), text)]
         check(not leaks, "people/%s: a name somebody else typed is not on the page" % p["slug"], leaks)
         check("bpm" not in text or "not steady" in text or "steady" in text, "people/%s: a pulse is printed with its rule beside it" % p["slug"])
+
+    # projects: cards copied from the Publications page of mersivity.com, kept to one person's papers. The page is
+    # plain HTML with no script, every card's picture is in the repository, every card's paper names the person,
+    # and the page is the one the list gives
+    pj = json.loads(read("projects/cards.json"))
+    cards = [c for g in pj["groups"] for c in g["cards"]]
+    ptext = read("projects/index.html")
+    gone = [c["slug"] for c in cards if not os.path.exists(os.path.join(ROOT, "projects", "img", c["slug"] + ".jpg"))]
+    check(len(cards) >= 10 and not gone and "<script" not in ptext.lower(),
+          "projects: a page with no script, and every card's picture is in the repository (%d cards)" % len(cards), gone[:3])
+    check(all(pj["author"].split()[-1] in c["people"] for c in cards), "projects: every card's paper names %s among its authors" % pj["author"])
+    check(ptext.count('class="project-card"') == len(cards) and all('href="%s"' % c["link"] in ptext and html.escape(c["title"]) in ptext for c in cards),
+          "projects: the page is the one projects/cards.json gives (else run projects/build_projects.py)")
+    check('href="projects/"' in read("index.html").split("</nav>")[0], "home: the menu links to the projects")
 
 
 # ------------------------------------------------------------------ the pages in a browser, layers taken away
@@ -492,7 +507,7 @@ def browser_checks(url, serve):
         pg.context.close()
 
         print("7. a phone: nothing slides sideways")
-        for path in ("", "record.html", "space/", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
+        for path in ("", "record.html", "space/", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/", "projects/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
             pg, _ = page(width=390, height=844)
             pg.goto(url + path, wait_until="load")
             if path == "":
@@ -546,6 +561,37 @@ def browser_checks(url, serve):
         want = sum(1 for q in pidx for i in q["share_ids"] if i in logged)
         check(set(links) <= {"people/%s/" % q["slug"] for q in pidx} and len(links) == want, "home: a name in the share log links to a person's page only for the shares the list gives them", (len(links), want))
         check(pg.locator('nav a[href="#people"]').count() == 1 and pg.locator("#people a.door.person").count() == len(pidx), "home: the menu and the People section name each of them")
+        pg.context.close()
+
+        print("9. projects: the cards stand with scripts off, five across on a wide screen and two on a phone")
+        pj = json.loads(read("projects/cards.json"))
+        want = sum(len(g["cards"]) for g in pj["groups"])
+        look = """async () => { for (const i of document.images) i.loading = 'eager';
+          await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+          const tops = [...document.querySelector('.project-grid').children].map(c => Math.round(c.getBoundingClientRect().top));
+          return { cards: document.querySelectorAll('a.project-card').length, groups: document.querySelectorAll('main > section > h2').length,
+            broken: [...document.images].filter(i => !i.naturalWidth).map(i => i.getAttribute('src')),
+            across: tops.filter(t => t === tops[0]).length,
+            away: [...document.querySelectorAll('a.project-card')].filter(a => !a.href.startsWith('https://www.mersivity.com/research/')).length,
+            untitled: [...document.querySelectorAll('a.project-card')].filter(a => !a.querySelector('.card-title').textContent.trim() || !a.querySelector('.card-venue').textContent.trim() || !a.querySelector('img').alt).length }; }"""
+        pg, errors = page(js=False, width=1440)
+        pg.goto(url + "projects/", wait_until="load")
+        r = pg.evaluate(look)
+        check(r["cards"] == want and r["groups"] == len(pj["groups"]) and pg.inner_text("h1").strip() == "Projects" and not errors,
+              "projects/, scripts off: every card is on the page under its group's heading (%d cards, %d groups)" % (want, len(pj["groups"])), r)
+        check(not r["broken"] and not r["untitled"] and not r["away"], "projects/: every card has its picture, a title, a venue, and opens its paper's page on mersivity.com", r)
+        check(r["across"] == 5, "projects/, a wide screen: five cards across", r["across"])
+        check(pg.locator('.crumbs a[href="../"]').count() == 1 and pg.locator('header a[href="../people/alexander-vicol/"]').count() == 1, "projects/: the page leads back to the home page and to its author's page")
+        pg.context.close()
+        pg, _ = page(width=390, height=844)
+        pg.goto(url + "projects/", wait_until="load")
+        r = pg.evaluate(look)
+        check(r["across"] == 2 and not r["broken"], "projects/, a phone: two cards across, every picture there", r)
+        pg.context.close()
+        pg, _ = page(js=False)
+        pg.goto(url, wait_until="load")
+        link = pg.locator('nav a[href="projects/"]')
+        check(link.count() == 1 and link.is_visible() and link.inner_text().strip() == "Projects", "home, scripts off: the menu opens the projects")
         pg.context.close()
         b.close()
 

@@ -1,0 +1,651 @@
+{
+ "source": "https://www.mersivity.com/projects.htm",
+ "fetched": "2026-12-11",
+ "author": "Alexander Vicol",
+ "groups": [
+  {
+   "id": "ieee2026",
+   "title": "Published at IEEE conferences in 2026",
+   "cards": [
+    {
+     "slug": "cocaine-buzzkill",
+     "title": "Cocaine Buzzkill",
+     "venue": "IEEE GEM 2026",
+     "blurb": "An outdoor XR snowball game with cold exposure and wearable EEG.",
+     "alt": "Passthrough XR view at a snowy beach: virtual red crack-pipe enemies, a snowball in flight, and the game HUD",
+     "badge": "★ Featured",
+     "full_title": "Cocaine Buzzkill: An XR Game to Take Aim Against the Drug Epidemic",
+     "people_label": "Authors",
+     "people": "Steve Mann, Alexander Vicol, Aydin Hosseingholizadeh, Khalil Chaghouri, Jeremy Liu, Ethan Yang, Mustafa Can Gursesli",
+     "link": "https://www.mersivity.com/research/cocaine-buzzkill.htm"
+    },
+    {
+     "slug": "watermann",
+     "title": "Watermann",
+     "venue": "IEEE GEM 2026",
+     "blurb": "Slap the water to a sea shanty: a WaterHCI game with brain sensing.",
+     "alt": "Long-exposure night photograph of a person at a pool edge, hand motions drawing light trails on the water",
+     "badge": "★ Featured",
+     "full_title": "Watermann (Soon may the Watermann come): To touch and be touched by water",
+     "people_label": "Authors",
+     "people": "Steve Mann, Alexander Vicol, Xiaoming Chen, Jianzi Zhang, Yubin Zhang, Michel Alejandro Herrera Viyella, Kaiyi Yuan, Rhyzome Adkisson",
+     "link": "https://www.mersivity.com/research/watermann.htm"
+    },
+    {
+     "slug": "state-of-float",
+     "title": "State-of-Float",
+     "venue": "IEEE ICCE 2026",
+     "blurb": "EEG while floating inside a water-walking ball on Lake Ontario.",
+     "alt": "Participant lying inside a transparent water-walking ball floating on Peter Street Basin, wearing a VR headset, with a tether held from the dock",
+     "badge": "★ Featured",
+     "full_title": "State-of-Float: From Balling to Future Space Travel",
+     "people_label": "Authors",
+     "people": "Steve Mann, Alexander Vicol, Nagham Sabbour, Gesi Wodu, Kinkini Monaragala, Xiaoming Chen, Patryk Aniolowski",
+     "link": "https://www.mersivity.com/research/state-of-float.htm"
+    },
+    {
+     "slug": "mind-over-music",
+     "title": "Mind over Music",
+     "venue": "Prepared for IEEE ICASSP 2027",
+     "blurb": "The hydraulophone is played by touching water; here your brain state plays along, from a paddleboard on Lake Ontario.",
+     "alt": "Player kneeling on a paddleboard on calm water, wearing a Muse headband, hands on a hydraulophone mounted on the board",
+     "badge": "★ Featured",
+     "full_title": "Playing Water with the Mind: A State-of-Float Hydraulophone Driven by EEG and Motion",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Rhyzome Adkisson, Steve Mann and Mersivity members (full author list to follow)",
+     "link": "https://www.mersivity.com/research/mind-over-music.htm"
+    },
+    {
+     "slug": "brain-data-visualization",
+     "title": "Brain Data Visualization in VR/XR",
+     "venue": "IEEE ICCE 2026",
+     "blurb": "See your EEG bands as 3-D spirals in VR, in the spirit of the SWIM.",
+     "alt": "Five coloured 3-D spirals on black, one per EEG band from delta to low gamma, growing wider with frequency",
+     "badge": "",
+     "full_title": "Brain Data Visualization in VR/XR",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Stefan Masic, Steve Mann",
+     "link": "https://www.mersivity.com/research/brain-data-visualization.htm"
+    },
+    {
+     "slug": "boardmusic",
+     "title": "Boardmusic",
+     "venue": "IEEE GEM 2026",
+     "blurb": "Hydraulophone improvisation on a paddleboard carried across Lake Ontario, Canada Day night at HTO Beach.",
+     "alt": "Night performance at HTO Beach: a performer on a paddleboard on the water with a hydraulophone and lasers, a crowd on the beach ledge, the CN Tower behind",
+     "badge": "",
+     "full_title": "Boardmusic: Attention, Assemblage, and Improvisation on Water",
+     "people_label": "Authors",
+     "people": "Rhyzome Adkisson, Alexander Vicol, Jianzi Zhang, Daniel Bros, Yubin Zhang, Xiaoming Chen, Steve Mann",
+     "link": "https://www.mersivity.com/research/boardmusic.htm"
+    },
+    {
+     "slug": "swiminalization",
+     "title": "Swiminalization and (K)No(t)-Swimming",
+     "venue": "IEEE GEM 2026",
+     "blurb": "A fleet of cybernetic vessels in the space between boating and swimming.",
+     "alt": "Peter Street Basin with a paddleboarder, two people in a kayak, a bodyboarder and a person inside a transparent Mersivity Ball, spectators on the seawall",
+     "badge": "",
+     "full_title": "“Swiminalization” and (K)No(t)-Swimming: A Humorous Interactive Game for Liminalizing and Decriminalizing Swimming",
+     "people_label": "Authors",
+     "people": "Steve Mann, Alexander Vicol, Xiaoming Chen, Jianzi Zhang, Yubin Zhang, Michel Alejandro Herrera Viyella, Mo Khan, Rhyzome Adkisson",
+     "link": "https://www.mersivity.com/research/swiminalization.htm"
+    },
+    {
+     "slug": "submersivity",
+     "title": "Submersivity",
+     "venue": "IEEE ICMA 2026",
+     "blurb": "An RC submarine, a garbage detector and XR swim goggles for cleaning up Peter Street Basin.",
+     "alt": "Overview figure of the underwater cleanup pipeline: design the RC submarine, acquire underwater frames, detect garbage, localize and map the basin, display locations on XR goggles",
+     "badge": "",
+     "full_title": "Submersivity: XR-Guided Garbage Detection with an RC Submarine for Peter Street Basin Cleanup",
+     "people_label": "Authors",
+     "people": "Chris McGale, Michel A. Herrera Viyella, Chan Park, Daniel Bros, Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/submersivity.htm"
+    },
+    {
+     "slug": "telekolympographic-swim",
+     "title": "Telekolympographic Swim Control",
+     "venue": "IEEE ICMA 2026",
+     "blurb": "Swim strokes on dry land steer a virtual boat in a 3-D Peter Street Basin, or a real RC racing boat.",
+     "alt": "The Ship of Kolympi: a person swimming in an inflatable pool mounted on a paddleboard, on open water",
+     "badge": "",
+     "full_title": "Telekolympographic Swim Gesture Recognition for Teleoperation of Remote or Virtual Boat",
+     "people_label": "Authors",
+     "people": "Ibrahim Hassan, Varun Seshadri, Li-An Yang, Yuxuan Zhang, Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/telekolympographic-swim.htm"
+    },
+    {
+     "slug": "state-of-flight",
+     "title": "State-of-Flight",
+     "venue": "IEEE CBMS 2026",
+     "blurb": "Wearable EEG and motion sensing in the aircraft cabin, compared with floating on water.",
+     "alt": "Passenger in an aircraft cabin at night wearing a Meta Quest headset over a Muse EEG headband",
+     "badge": "",
+     "full_title": "State-of-Flight: Wearable EEG and Motion Context During Flying or Floating",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Steve Mann, Chris McGale, Gianella Bejar-Alvarez, Michel Herrera Viyella, Darya Zanjanpour, Chan Park, Xiaoming Chen, Xueqi Yang, Bingxuan Yang",
+     "link": "https://www.mersivity.com/research/state-of-flight.htm"
+    },
+    {
+     "slug": "cold-plunge-mini-golf",
+     "title": "Cold Plunge Mini-Golf",
+     "venue": "IEEE CBMS 2026",
+     "blurb": "Does a cold plunge sharpen your putting? Mini-golf, cognitive tests and EEG before and after cold water.",
+     "alt": "Participant in swim shorts wearing a Muse headband, putting on an indoor mini-golf mat after a cold plunge",
+     "badge": "",
+     "full_title": "Motor–Cognitive Performance After Cold Exposure Therapy: Wearable EEG Mini-Golf Study",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Gianella Bejar-Alvarez, Sarah Hassaballa, Shiyuan Luo, Nancy Wong, Steve Mann",
+     "link": "https://www.mersivity.com/research/cold-plunge-mini-golf.htm"
+    },
+    {
+     "slug": "snow-chirplets",
+     "title": "Chirplets in the Snow",
+     "venue": "IEEE CBMS 2026",
+     "blurb": "Chirplet time-frequency analysis of wearable EEG recorded while moving through snow and cold.",
+     "alt": "Four people in swim shorts lying in deep snow making snow angels",
+     "badge": "",
+     "full_title": "Chirplet Analysis of Brain State During Snow and Cold Exposure",
+     "people_label": "Authors",
+     "people": "Ali Sher, Alexander Vicol, Xiaoming Chen, Nareen Kouyoumdjian, Steve Mann",
+     "link": "https://www.mersivity.com/research/snow-chirplets.htm"
+    },
+    {
+     "slug": "hbot-state-of-study",
+     "title": "State-of-Study in HBOT",
+     "venue": "IEEE CBMS 2026",
+     "blurb": "Wearable EEG and fNIRS inside a hyperbaric oxygen chamber.",
+     "alt": "Interior pressure gauge of an OxyNova hyperbaric chamber under pink light, reading about 1.3 to 1.4 atmospheres",
+     "badge": "",
+     "full_title": "State-of-Study in Hyperbaric Oxygen Therapy: Wearable EEG and fNIRS During an HBOT Session",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Gianella Bejar-Alvarez, Steve Mann",
+     "link": "https://www.mersivity.com/research/hbot-state-of-study.htm"
+    },
+    {
+     "slug": "hbot-state-of-sleep",
+     "title": "State-of-Sleep in HBOT",
+     "venue": "IEEE CBMS 2026",
+     "blurb": "Sleep EEG before, during and after hyperbaric oxygen therapy.",
+     "alt": "Inside a soft-shell hyperbaric chamber lit pink, looking toward the end cap with its round porthole",
+     "badge": "",
+     "full_title": "State-of-Sleep: Wearable EEG Sleep Study Before, During, and After Hyperbaric Oxygen Therapy",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Gianella Bejar-Alvarez, Steve Mann",
+     "link": "https://www.mersivity.com/research/hbot-state-of-sleep.htm"
+    },
+    {
+     "slug": "eeg-word-keyboard",
+     "title": "EEG Word Keyboard",
+     "venue": "IEEE CBMS 2026",
+     "blurb": "A brain-computer-interface keyboard: steer with eye movements, select with a blink, on a $300 Muse.",
+     "alt": "The word keyboard interface: a blue bar with icons for who, what, where, when, why and how, with why highlighted",
+     "badge": "",
+     "full_title": "A Consumer EEG–Driven Word Keyboard for Assistive Communication",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Xueqi Yang, Bingxuan Yang, Steve Mann",
+     "link": "https://www.mersivity.com/research/eeg-word-keyboard.htm"
+    },
+    {
+     "slug": "colour-sense-xr",
+     "title": "ColourSenseXR",
+     "venue": "IEEE ICCE 2026",
+     "blurb": "Hear with your eyes: sound becomes colour overlays in passthrough XR, by pitch or by emotion.",
+     "alt": "Passthrough headset view of a room with a violin, tinted deep orange by the sound-to-colour overlay",
+     "badge": "",
+     "full_title": "ColourSenseXR: Helping the Hearing-Impaired Perceive Sound Through Colour",
+     "people_label": "Authors",
+     "people": "Yawen Xiao, Wanhe Li, Richard Zeng, Alexander Vicol, Xiaoming Chen, Mo Yang, Steve Mann",
+     "link": "https://www.mersivity.com/research/colour-sense-xr.htm"
+    },
+    {
+     "slug": "elevator-xr",
+     "title": "ELEVATE: XR for Elevators",
+     "venue": "IEEE ICCE 2026",
+     "blurb": "XR floor indicators plus computer vision tell mobility-aid users which elevator will open.",
+     "alt": "Person wearing a VR headset pushing a loaded cart between two elevator doors on an upper floor of the Myhal Centre",
+     "badge": "",
+     "full_title": "Wearable Technology to Mitigate Bad Elevator Design",
+     "people_label": "Authors",
+     "people": "Stefan Masic, Nagham Sabbour, Alexander Vicol, Iman Cheema, Eraj Zaidi, Nathes Mehanathan, Steve Mann",
+     "link": "https://www.mersivity.com/research/elevator-xr.htm"
+    },
+    {
+     "slug": "diashoe",
+     "title": "DiaShoe",
+     "venue": "IEEE ICCE 2026",
+     "blurb": "A smart shoe with plantar pressure, in-shoe climate and gait sensing for diabetic foot health.",
+     "alt": "Prototype smart shoe: an Arduino Mega and breadboard strapped to the shin with wires running down to force sensors taped under the sock",
+     "badge": "",
+     "full_title": "DiaShoe: A Smart Shoe for Diabetic Health Monitoring with Gait and Nanoclimate Sensing",
+     "people_label": "Authors",
+     "people": "Xiaoming Chen, Mo Yang, Alexander Vicol, Yawen Xiao, Richard Zeng, Wanhe Li, Steve Mann",
+     "link": "https://www.mersivity.com/research/diashoe.htm"
+    },
+    {
+     "slug": "xraudinary",
+     "title": "XRaudinary",
+     "venue": "IEEE CBMS 2026",
+     "blurb": "Live captions that appear where the sound comes from, using a low-cost microphone array and an XR headset.",
+     "alt": "Breadboard with an ESP32 microcontroller and several small MEMS microphone boards wired together",
+     "badge": "",
+     "full_title": "XRaudinary: Spatially Anchored Live XR-Captions via Low-Cost Microphone Arrays and Vision Fusion",
+     "people_label": "Authors",
+     "people": "Andy Gong, Matthew Tamura, Efe Tascioglu, Andrew Wu, Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/xraudinary.htm"
+    },
+    {
+     "slug": "metaveillance-vehicle",
+     "title": "Metaveillance Vehicle",
+     "venue": "IEEE ICMA 2026",
+     "blurb": "A remote-controlled vehicle that senses sensors: bug-sweeping for hidden ultrasonic devices.",
+     "alt": "Four students at a symposium table presenting a small remote-controlled vehicle, with a poster and an oscilloscope",
+     "badge": "",
+     "full_title": "Metaveillance Vehicle for Sensing Ultrasonic Sensors: A Proof-of-Concept for Secure Medical Deployment in Conflict Zones",
+     "people_label": "Authors",
+     "people": "Vishweswar Eswaran, Piotr Miroslaw Nowak, Lily Kim, Ciel Li, Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/metaveillance-vehicle.htm"
+    }
+   ]
+  },
+  {
+   "id": "symposium",
+   "title": "From the Mersivity Symposium Proceedings",
+   "cards": [
+    {
+     "slug": "mindmesh",
+     "title": "MindMesh",
+     "venue": "Mersivity 2026 Proceedings",
+     "blurb": "A mesh cap printed to fit one skull exactly, with conductive filament for the circuits: Mann's 40-year-old idea on a modern printer.",
+     "alt": "An orange branching mesh cap being 3-D printed on the bed of a printer",
+     "badge": "★ Featured",
+     "full_title": "MindMesh: 3-D Printed Circuits for Head-Mounted Neural Interfaces",
+     "people_label": "Authors",
+     "people": "Steve Mann, Alexander Vicol, Khalil Chaghouri, Aydin Hosseingholizadeh",
+     "link": "https://www.mersivity.com/research/mindmesh.htm"
+    },
+    {
+     "slug": "neurow",
+     "title": "Neurow",
+     "venue": "Mersivity 2026 Proceedings",
+     "blurb": "See your muscles work: a rowing machine and a paddle that draw your EMG in light as you pull, plus a dataset of 1,347 strokes.",
+     "alt": "Long-exposure photograph of a person pulling a rowing handle, a bright green arc of spikes tracing the muscle signal through the air",
+     "badge": "★ Featured",
+     "full_title": "Neurow: Neural Rowing with Chirplet Transform and S.W.I.M.-Based Neurofeedback",
+     "people_label": "Authors",
+     "people": "Steve Mann, Alexander Vicol, Kyle Simmons, Michel Herrera Viyella, Chris McGale, Chan Park, Aidin Hosseingholizadeh, Ming-Chang Tsai, Michel Kliot",
+     "link": "https://www.mersivity.com/research/neurow.htm"
+    },
+    {
+     "slug": "basin-master-plan",
+     "title": "Peter Street Basin Master Plan",
+     "venue": "Mersivity Dec. 2025 Proceedings",
+     "blurb": "Three years of cleaning a garbage-filled basin until it met swimming standards, and a plan to make it a base for accessibility, research and teaching.",
+     "alt": "Four transparent water-walking balls glowing on the dark water of Peter Street Basin at night, apartment towers and the CN Tower behind",
+     "badge": "",
+     "full_title": "Peter Street Basin Master Plan",
+     "people_label": "Authors",
+     "people": "Steve Mann, Alexander Vicol, Daniel Bros, Nagham Sabbour, Patryk Aniolowski, Shawn Cooper (Friends of Peter Street Basin)",
+     "link": "https://www.mersivity.com/research/basin-master-plan.htm"
+    },
+    {
+     "slug": "muse-flow",
+     "title": "Muse Flow",
+     "venue": "Mersivity Dec. 2025 Proceedings",
+     "blurb": "Music that fades in when your brain says you are stressed and fades out when you are calm, from a web page and a Muse headband.",
+     "alt": "Four students presenting on a stage beside a transparent ball, a slide showing a relaxation index behind them",
+     "badge": "",
+     "full_title": "Muse Flow: A Web-Based Humanistic Intelligence System for Audio Mediated Reality",
+     "people_label": "Authors",
+     "people": "Hao-Chih Huang, Yiwei Cao, Jinghan Song, Huiying Yu, Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/muse-flow.htm"
+    },
+    {
+     "slug": "social-xr",
+     "title": "Social XR",
+     "venue": "Mersivity Dec. 2025 Proceedings",
+     "blurb": "Two headbands, one VR scene: a conservative, interpretable activation score shared between people, no emotion recognition claimed.",
+     "alt": "A lab with two large screens showing EEG frequency bands and scatter plots, people working at tables behind",
+     "badge": "",
+     "full_title": "Social XR: EEG-Driven Visualization in VR Using Multi-Headband EEG and Unsupervised ML",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Shubham Panchal, Steve Mann",
+     "link": "https://www.mersivity.com/research/social-xr.htm"
+    },
+    {
+     "slug": "muselog",
+     "title": "MuseLog",
+     "venue": "Mersivity Dec. 2025 Proceedings",
+     "blurb": "The club's phone app: several Muse headbands on one phone, streamed to VR over OSC and logged for later.",
+     "alt": "Three phone screens from the paper: two Muse headbands found and connected, then the live session view for each person with the electrode-contact ring, battery and the raw EEG graph of all four channels",
+     "badge": "",
+     "full_title": "MuseLog: Real-Time Multi-User EEG Acquisition and OSC Streaming for Immersive VR Biofeedback and Hyperscanning",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/muselog.htm"
+    },
+    {
+     "slug": "xr-cooking",
+     "title": "XR Cooking",
+     "venue": "Mersivity 2026 Proceedings",
+     "blurb": "A thermal camera, a colour camera and a vision model tell you when the pan and the pancake are at the right temperature.",
+     "alt": "The CookingXR interface: a camera view with a pan outlined and labelled, a pan temperature of 184.8 and a prompt to add batter",
+     "badge": "",
+     "full_title": "XR Cooking: An Exploration of Physical AI and eXtended Reality in the Kitchen",
+     "people_label": "Authors",
+     "people": "Mario Figallo, Jonas Martins, Alexander Vicol, Nishant Kumar, Steve Mann",
+     "link": "https://www.mersivity.com/research/xr-cooking.htm"
+    },
+    {
+     "slug": "tremblecv",
+     "title": "TrembleCV",
+     "venue": "Mersivity 2026 Proceedings",
+     "blurb": "Smart glasses track your hands; a head-worn motion sensor helps them keep tracking when the camera loses them.",
+     "alt": "Figure 1 of the paper: the dual-stream skeleton and head-IMU forecaster, per-activity error bars with and without the IMU, and the head-acceleration spectrum",
+     "badge": "",
+     "full_title": "TrembleCV: Sensing Hand Tremors by Way of Computer Vision on Smart Eyeglasses",
+     "people_label": "Authors",
+     "people": "Mo Yang, Xiaoming Chen, Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/tremblecv.htm"
+    },
+    {
+     "slug": "asymmetric-chirplet",
+     "title": "Asymmetric Chirplets",
+     "venue": "Mersivity 2026 Proceedings",
+     "blurb": "Thirty years of chirplet transforms kept the same atom. A language-model-guided search found a better one for EEG.",
+     "alt": "Figure 1 of the paper: a symmetric Gaussian chirplet atom beside the discovered asymmetric one, which has a sharp onset and a slow decay",
+     "badge": "",
+     "full_title": "Asymmetric-Gaussian Chirplet Transform for EEG, by LLM-Guided Search for Chirplets",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/asymmetric-chirplet.htm"
+    },
+    {
+     "slug": "gw-chirplet",
+     "title": "Chirplets for Gravitational Waves",
+     "venue": "Mersivity Dec. 2025 Proceedings",
+     "blurb": "The chirplet transform, invented for marine sonar, applied to the chirp of two black holes merging.",
+     "alt": "A time-frequency map of a Gaussian-windowed chirp from the paper: a bright diagonal streak rising in frequency over time on a black background",
+     "badge": "",
+     "full_title": "Chirplet-Based Analysis of Gravitational-Waves: From Classical Chirplets to Best Chirplet Chains",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Syed Ali Sher, Xiaoming Chen, Steve Mann",
+     "link": "https://www.mersivity.com/research/gw-chirplet.htm"
+    },
+    {
+     "slug": "safety-ai",
+     "title": "When EEG Should Not Adapt",
+     "venue": "Mersivity 2026 Proceedings",
+     "blurb": "Self-adapting EEG models sound safe. An audit of eight methods on consumer headbands shows when adapting makes things worse.",
+     "alt": "Figure 2 of the paper: rolling macro-F1 of two adapters over a Muse EEG stream, with a shaded corrupted segment in which both fall to zero and a row of dots marking the windows the gate froze",
+     "badge": "",
+     "full_title": "When Consumer EEG Should Not Adapt: A Safety Audit of Source-Free Test-Time Adaptation",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Angelo Wei, Khalil Chaghouri, Jeremy Liu, Ethan Yang, Steve Mann",
+     "link": "https://www.mersivity.com/research/safety-ai.htm"
+    },
+    {
+     "slug": "trust-hri",
+     "title": "EEG and Trust in Robots",
+     "venue": "Mersivity Dec. 2025 Proceedings",
+     "blurb": "Can one EEG signal stand in for how much you trust a robot? A framework that joins workload, reaction time and brain state.",
+     "alt": "The simulation panel, annotated: a drone's planned, automatic and manual paths from a start point through red-circle obstacles to an end point, with a column of green, red and yellow bars recording the runs",
+     "badge": "",
+     "full_title": "Exploring EEG as a Unified Modality for Trust Assessment in Human-Robot Interaction: A Framework for Integrated Trust Representation",
+     "people_label": "Authors",
+     "people": "Darya Zanjanpour, Alexander Vicol, Amin Khorram, Eya Ibrahim, Yaroslav Tkachenko",
+     "link": "https://www.mersivity.com/research/trust-hri.htm"
+    },
+    {
+     "slug": "proof-by-simulation",
+     "title": "Proof by Simulation",
+     "venue": "Mersivity 2026 Proceedings",
+     "blurb": "When two theories both look plausible, is the one that simulates more efficiently closer to true? Tested, with caution.",
+     "alt": "Two blue blob spheres from the paper: one beside a small grey planet and barely dented, the other beside a dark neutron star and dented toward it",
+     "badge": "",
+     "full_title": "Efficiency as a Heuristic for Physical Interpretation: Proof by Simulation, Falsification, and an Expanding Computational Horizon",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/proof-by-simulation.htm"
+    }
+   ]
+  },
+  {
+   "id": "icce2027",
+   "title": "Accepted at IEEE ICCE 2027",
+   "cards": [
+    {
+     "slug": "sixense",
+     "title": "6ense",
+     "venue": "Accepted at IEEE ICCE 2027",
+     "blurb": "Share your brain live, on your own terms: 6ense.com is a sixth sense you own, with cameras, friends and a night mode.",
+     "alt": "The 6ense.com live page: a card with one person's raw EEG traces, band powers and head motion, beside live camera cards showing a 3-D printer chamber, a view from a VR headset, and a workshop",
+     "badge": "★ Featured",
+     "full_title": "6ense: A Wearer-Owned Sixth Sense on Consumer Wearables",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/sixense.htm"
+    },
+    {
+     "slug": "eye-as-a-camera",
+     "title": "Eye as a Camera",
+     "venue": "Accepted at IEEE ICCE 2027",
+     "blurb": "Your eye as a camera: pictures, colours and eye strain read from the brain with a Muse headband and a Quest.",
+     "alt": "Four source pictures (a 2019 portrait, Lincoln, Tesla and a cartoon officer) above four coarse versions of them reconstructed from EEG",
+     "badge": "★ Featured",
+     "full_title": "Eye as a Camera in XR: Reading Images, Colours and Eye Strain from a Consumer EEG Headband and a Consumer VR Headset",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Minu Adefriskey, Michel Herrera Viyella, Khalil Chaghouri, Ali Sher, Steve Mann",
+     "link": "https://www.mersivity.com/research/eye-as-a-camera.htm"
+    },
+    {
+     "slug": "abc-vehicraft",
+     "title": "ABC Vehicraft",
+     "venue": "Accepted at IEEE ICCE 2027",
+     "blurb": "A craft that is at once aerial, boat and car, ridden in Toronto's harbour with a brain-sensing headband on.",
+     "alt": "A transparent water-walking ball with a cluster of gold helium balloons tied to it, floating on the harbour at sunset with a person inside",
+     "badge": "★ Featured",
+     "full_title": "ABC Vehicraft: The Aerial Boat Car, and What a Consumer EEG Headband Records While Riding It",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/abc-vehicraft.htm"
+    },
+    {
+     "slug": "mind-over-motor",
+     "title": "Mind over Motor",
+     "venue": "Accepted at IEEE ICCE 2027",
+     "blurb": "A small car that drives when you concentrate, stops when you relax, and turns when you tilt your head.",
+     "alt": "Three photos of the small two-wheeled car: bare with its NUCLEO board and wiring, with a laser-cut lattice hood, and with a solid plywood hood",
+     "badge": "★ Featured",
+     "full_title": "Mind over Motor: Driving a Small Car from Arousal and Head Tilt with a Consumer EEG Headband",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Jianzi Zhang, Huitian Song, Yubin Zhang, Rui Zhang, Steve Mann",
+     "link": "https://www.mersivity.com/research/mind-over-motor.htm"
+    },
+    {
+     "slug": "triple-spring-swim",
+     "title": "Triple Spring SWIM",
+     "venue": "Accepted at IEEE ICCE 2027",
+     "blurb": "Three springs, three LEDs, one panorama sweep: physics you can photograph, in the SWIM tradition.",
+     "alt": "Three horizontal blue light trails of different wavelengths above a glowing floor in a dark room, a person crouching at the left",
+     "badge": "★ Featured",
+     "full_title": "Triple Spring SWIM: Making Spring-Mass Oscillations Visible with Light Trails and a Consumer Camera",
+     "people_label": "Authors",
+     "people": "Eshaa Chenthuran, Dominik Danda, Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/triple-spring-swim.htm"
+    },
+    {
+     "slug": "eye-exam",
+     "title": "Literacy-Free Eye Exam",
+     "venue": "Accepted at IEEE ICCE 2027",
+     "blurb": "An eye exam where you only look at a dot: twelve tests read from the brain, for under 600 dollars of consumer hardware.",
+     "alt": "A white 3-D printed plate with raised letters in rows of decreasing size and raised acuity numbers down the side, like a letter chart you can feel",
+     "badge": "★ Featured",
+     "full_title": "A Literacy-Free, Report-Free Eye Exam on a Consumer EEG Headband and VR Headset: Toward Objective Vision Screening by Community Health Workers",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/eye-exam.htm"
+    },
+    {
+     "slug": "ear-as-an-xphone",
+     "title": "Ear as an XPhone",
+     "venue": "Accepted at IEEE ICCE 2027",
+     "blurb": "The ear as a microphone, a hydrophone and a geophone: what the headband hears of sound in air, water and solid.",
+     "alt": "A hydraulophone's control box and cables on a dock at the water's edge, a hand resting on it",
+     "badge": "",
+     "full_title": "Ear as an XPhone: What a Consumer EEG Headband Records of Sound Through Air, Water and Solid",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/ear-as-an-xphone.htm"
+    },
+    {
+     "slug": "buzzkill-cold-plunge",
+     "title": "Buzzkill After the Cold Plunge",
+     "venue": "Accepted at IEEE ICCE 2027",
+     "blurb": "The snowball game played straight after a plunge in the lake, with the headband, the check-ins and the safety monitor that make it a field instrument.",
+     "alt": "Two people mid-air jumping off a concrete pier into Lake Ontario on a sunny day",
+     "badge": "",
+     "full_title": "A Brain-Sensing XR Game After the Cold Plunge: Cocaine Buzzkill as a Field Instrument for Arousal and Craving Research",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/buzzkill-cold-plunge.htm"
+    },
+    {
+     "slug": "state-of-strobe",
+     "title": "State of Strobe",
+     "venue": "Accepted at IEEE ICCE 2027",
+     "blurb": "Does minutes of flicker in a headset make you sleepy or just tire your eyes? Twenty-three sessions say which.",
+     "alt": "A person wearing a white Meta Quest 3S headset over a Muse headband, seen from the front",
+     "badge": "",
+     "full_title": "State of Strobe: What a Consumer EEG Headband Sees of Drowsiness, Eye Strain and Fatigue Under Flicker in a VR Headset",
+     "people_label": "Authors",
+     "people": "Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/state-of-strobe.htm"
+    },
+    {
+     "slug": "opentactile",
+     "title": "OpenTactile Glove",
+     "venue": "Accepted at IEEE ICCE 2027",
+     "blurb": "A tactile sensing glove you can build yourself: pressure pads, bend sensors, an STM32 and a live force map.",
+     "alt": "A yellow work glove with a small microcontroller board and blue wires sewn to its back",
+     "badge": "",
+     "full_title": "OpenTactile: Low-Cost Open-Source Wearable Tactile Sensing Glove with STM32 Edge Telemetry and Real-Time Multi-Region Force Visualization",
+     "people_label": "Authors",
+     "people": "Jason Thai, Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/opentactile.htm"
+    }
+   ]
+  },
+  {
+   "id": "current",
+   "title": "Current projects",
+   "cards": [
+    {
+     "slug": "mind-to-matter",
+     "title": "Mind to Matter",
+     "venue": "In progress, 2026",
+     "blurb": "Hold what your brain saw: eye-camera readings turned into lithophanes, tactile plaques and a painted brain.",
+     "alt": "Concept sheet: the chart the eye saw, the image the brain gave back, a render of the lithophane print, and the print held up to a lamp",
+     "badge": "★ Featured",
+     "full_title": "Mind to Matter: 3-D Printing What the Brain Saw",
+     "people_label": "Team",
+     "people": "Alexander Vicol, Steve Mann",
+     "link": "https://www.mersivity.com/research/mind-to-matter.htm"
+    }
+   ]
+  }
+ ],
+ "left_out": [
+  {
+   "slug": "ship-of-kolympi",
+   "title": "The Ship of Kolympi",
+   "group": "symposium",
+   "people": "Steve Mann"
+  },
+  {
+   "slug": "sousveillance",
+   "title": "Sousveillant Eyewear",
+   "group": "symposium",
+   "people": "Somin Mindy Lee, Aydin Hosseingholizadeh, Despina Tzanetakis, Nishant Kumar, Steve Mann"
+  },
+  {
+   "slug": "ability-basin-lab",
+   "title": "Ability Basin Lab",
+   "group": "symposium",
+   "people": "Steve Mann, Walter Kehm"
+  },
+  {
+   "slug": "quaternion-swim",
+   "title": "Quaternion Balance Board",
+   "group": "symposium",
+   "people": "Anne Chow, Matthew Maciesowicz, Danilo Zelenovic"
+  },
+  {
+   "slug": "cold-water-exposure",
+   "title": "Cold Water and the Brain",
+   "group": "symposium",
+   "people": "Despina Eleni Tzanetakis, Christina Mann, Ahmet Sencer Aksu, Somin Mindy Lee"
+  },
+  {
+   "slug": "hr-vr-meditation",
+   "title": "Heart-Rate VR Meditation",
+   "group": "symposium",
+   "people": "Bokai Shang, Qiao Song, Yunchuan Zhou"
+  },
+  {
+   "slug": "digital-waters",
+   "title": "Digital Waters",
+   "group": "symposium",
+   "people": "Jason Spitkoski, Steve Mann (Digital Waters)"
+  },
+  {
+   "slug": "smart-snow-goggle",
+   "title": "Smart Snow Goggle",
+   "group": "symposium",
+   "people": "Sean Zhao, Frank Han, Alan Fan, Tony Weng; supervisor Steve Mann"
+  },
+  {
+   "slug": "neuromatic",
+   "title": "Neuromatic",
+   "group": "symposium",
+   "people": "Harrison Ossias, Eric Fan, Jessy Ma"
+  },
+  {
+   "slug": "spinal-drift",
+   "title": "Spinal Drift",
+   "group": "symposium",
+   "people": "Jonathon Wang, Chahit Uppal, Nicholas Wood"
+  },
+  {
+   "slug": "musecroc-mobile",
+   "title": "MuseCroc Mobile",
+   "group": "symposium",
+   "people": "Mitchell Seitz, Nishant Kumar, Homey Poon, Rocklen Jeong, Aydin Hosseingholizadeh, Steve Mann"
+  },
+  {
+   "slug": "ayinography",
+   "title": "Ayinography on a Phone",
+   "group": "symposium",
+   "people": "Mitchell Seitz, Despina Tzanetakis, Somin Mindy Lee, Kinkini Monaragala, Steve Mann"
+  },
+  {
+   "slug": "act-sleep-staging",
+   "title": "Chirplets for Sleep Staging",
+   "group": "symposium",
+   "people": "João Pedro Bicalho Andrade, Steve Mann"
+  },
+  {
+   "slug": "state-of-study-caffeine",
+   "title": "Caffeine: Helps or Hurts?",
+   "group": "symposium",
+   "people": "Camila Feijoo, Isabelle Tung, Bethel Yared"
+  },
+  {
+   "slug": "underwater-van-gogh",
+   "title": "Underwater Van Gogh",
+   "group": "current",
+   "people": ""
+  }
+ ]
+}
