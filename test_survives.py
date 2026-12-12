@@ -232,6 +232,20 @@ def file_checks():
     check(ptext.count('class="project-card"') == len(cards) and all('href="%s"' % c["link"] in ptext and html.escape(c["title"]) in ptext for c in cards),
           "projects: the page is the one projects/cards.json gives (else run projects/build_projects.py)")
     check('href="projects/"' in read("index.html").split("</nav>")[0], "home: the menu links to the projects")
+    # what the site adds itself (projects/own.json): a paragraph whose links land on cards of the page, the
+    # conversations (a picture and words each), and projects with no page yet, drawn as cards that open nothing
+    own = json.loads(read("projects/own.json"))
+    talks = own["conversations"]["items"]
+    mine = own["projects"]
+    lost = [x for x in [t["img"] for t in talks] + [m["slug"] + ".jpg" for m in mine] if not os.path.exists(os.path.join(ROOT, "projects", "img", x))]
+    check(len(talks) >= 3 and not lost and all('src="img/%s"' % t["img"] in ptext and html.escape(t["who"]) in ptext and t["alt"] and t["said"] for t in talks),
+          "projects: every conversation has its picture in the repository, a name, words, and a description of the picture (%d)" % len(talks), lost[:3])
+    check(all('<div class="project-card own" id="p-%s">' % m["slug"] in ptext and not m["link"] for m in mine) and ptext.count('class="project-card own"') == len(mine),
+          "projects: a project with no page yet is a card that opens nothing (%d)" % len(mine))
+    aims = re.findall(r'<p class="tag thread">.*?</p>', ptext, re.S)
+    hrefs = [h for a in aims for h in re.findall(r'href="#(p-[a-z0-9-]+)"', a)]
+    check(len(aims) == len(own["thread"]) and len(hrefs) >= 6 and all('id="%s"' % h in ptext for h in hrefs),
+          "projects: every link in the paragraph on the thread lands on a card of the page (%d links)" % len(hrefs), [h for h in hrefs if 'id="%s"' % h not in ptext])
 
 
 # ------------------------------------------------------------------ the pages in a browser, layers taken away
@@ -430,6 +444,12 @@ def browser_checks(url, serve):
         pg.evaluate("() => scrollTo(0, 0)")
         pg.wait_for_timeout(3500)                                           # the turn it was given dies away
         d0 = pg.evaluate(where)["drawn"]
+        for _ in range(12):                                                 # sooner on a computer that draws fast, later on one that does not
+            pg.wait_for_timeout(1500)
+            d1 = pg.evaluate(where)["drawn"]
+            if d1 == d0:
+                break
+            d0 = d1
         pg.wait_for_timeout(1500)
         check(pg.evaluate(where)["drawn"] == d0, "left alone it is not drawn again: it costs nothing while nothing moves")
         check(not errors, "the turning head: no script error", errors[:2])
@@ -565,7 +585,9 @@ def browser_checks(url, serve):
 
         print("9. projects: the cards stand with scripts off, five across on a wide screen and two on a phone")
         pj = json.loads(read("projects/cards.json"))
+        own = json.loads(read("projects/own.json"))
         want = sum(len(g["cards"]) for g in pj["groups"])
+        sections = len(pj["groups"]) + 1                                    # the groups, and the conversations before them
         look = """async () => { for (const i of document.images) i.loading = 'eager';
           await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
           const tops = [...document.querySelector('.project-grid').children].map(c => Math.round(c.getBoundingClientRect().top));
@@ -573,12 +595,28 @@ def browser_checks(url, serve):
             broken: [...document.images].filter(i => !i.naturalWidth).map(i => i.getAttribute('src')),
             across: tops.filter(t => t === tops[0]).length,
             away: [...document.querySelectorAll('a.project-card')].filter(a => !a.href.startsWith('https://www.mersivity.com/research/')).length,
-            untitled: [...document.querySelectorAll('a.project-card')].filter(a => !a.querySelector('.card-title').textContent.trim() || !a.querySelector('.card-venue').textContent.trim() || !a.querySelector('img').alt).length }; }"""
+            untitled: [...document.querySelectorAll('.project-card')].filter(a => !a.querySelector('.card-title').textContent.trim() || !a.querySelector('.card-venue').textContent.trim() || !a.querySelector('img').alt).length,
+            own: document.querySelectorAll('div.project-card.own').length,
+            talks: [...document.querySelectorAll('.talks .talk')].map(f => { const i = f.querySelector('img').getBoundingClientRect(), c = f.querySelector('figcaption').getBoundingClientRect();
+              return { top: Math.round(f.getBoundingClientRect().top), beside: c.left >= i.right - 1, words: f.querySelector('figcaption').innerText.trim().length }; }),
+            sideways: document.documentElement.scrollWidth - innerWidth }; }"""
         pg, errors = page(js=False, width=1440)
         pg.goto(url + "projects/", wait_until="load")
         r = pg.evaluate(look)
-        check(r["cards"] == want and r["groups"] == len(pj["groups"]) and pg.inner_text("h1").strip() == "Projects" and not errors,
+        check(r["cards"] == want and r["groups"] == sections and pg.inner_text("h1").strip() == "Projects" and not errors,
               "projects/, scripts off: every card is on the page under its group's heading (%d cards, %d groups)" % (want, len(pj["groups"])), r)
+        check(r["own"] == len(own["projects"]) and "cyborg psychology" in pg.inner_text("header").lower(),
+              "projects/: the thread is named at the top, and the site's own project stands among the cards (%d)" % r["own"], r["own"])
+        tk = r["talks"]
+        check(len(tk) == len(own["conversations"]["items"]) and all(t["words"] > 30 and not t["beside"] for t in tk) and len({t["top"] for t in tk}) == 1,
+              "projects/, a wide screen: the conversations stand in one row, each picture over its words (%d)" % len(tk), tk)
+        pg.locator('header .tag.thread a[href="#p-sixense"]').click()
+        seen = "() => { const r = document.getElementById('p-sixense').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }"
+        try:
+            pg.wait_for_function(seen, timeout=8000)                        # the page scrolls there smoothly
+        except Exception:
+            pass
+        check(pg.evaluate(seen) and pg.url.endswith("#p-sixense"), "projects/: a link in the paragraph on the thread brings its card into view")
         check(not r["broken"] and not r["untitled"] and not r["away"], "projects/: every card has its picture, a title, a venue, and opens its paper's page on mersivity.com", r)
         check(r["across"] == 5, "projects/, a wide screen: five cards across", r["across"])
         check(pg.locator('.crumbs a[href="../"]').count() == 1 and pg.locator('header a[href="../people/alexander-vicol/"]').count() == 1, "projects/: the page leads back to the home page and to its author's page")
@@ -587,6 +625,7 @@ def browser_checks(url, serve):
         pg.goto(url + "projects/", wait_until="load")
         r = pg.evaluate(look)
         check(r["across"] == 2 and not r["broken"], "projects/, a phone: two cards across, every picture there", r)
+        check(all(t["beside"] for t in r["talks"]) and r["sideways"] <= 0, "projects/, a phone: each conversation is a small picture with its words beside it, nothing sideways", r["talks"])
         pg.context.close()
         pg, _ = page(js=False)
         pg.goto(url, wait_until="load")
@@ -606,6 +645,7 @@ def main():
         spec = importlib.util.spec_from_file_location("space_page", os.path.join(ROOT, "space", "test_space_page.py"))
         sp = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(sp)                      # its little server answers byte ranges, which films need
+        sp.Handler.extensions_map = dict(sp.Handler.extensions_map, **{".md": "text/markdown"})   # as GitHub Pages answers it; Python before 3.10 has no type for .md
         server = sp.Server(("127.0.0.1", 0), functools.partial(sp.Handler, directory=ROOT))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         url = "http://127.0.0.1:%d/" % server.server_address[1]

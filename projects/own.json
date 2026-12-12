@@ -1,0 +1,59 @@
+{
+ "about": "What this page adds to the cards read from mersivity.com (cards.json): the thread through the work, the conversations, and projects the Mersivity page does not list yet. Written by hand; build_projects.py lays it out. In 'thread', [words](slug) links to that card on this page.",
+ "thread": [
+  "The thread is cyborg psychology: what happens to a person, in brain and body, when the sensing and the computing are worn. It is measured on the wearer, mostly outside the lab: wearable EEG while [floating on Lake Ontario](state-of-float), in [an aircraft cabin](state-of-flight), [moving through snow](snow-chirplets), [inside a hyperbaric chamber](hbot-state-of-study) and [straight after a cold plunge](buzzkill-cold-plunge); [music](mind-over-music), [a game](watermann) and [a small car](mind-over-motor) that the wearer's brain state plays into; and aids that put [captions where the sound comes from](xraudinary) or [read an eye exam from the brain](eye-exam).",
+  "The other half is whom the worn technology answers to: [sharing a brain signal on the wearer's own terms](sixense), [a score shared between two people with no emotion recognition claimed](social-xr), [when a model on a headband should not adapt](safety-ai), and [whether one signal can stand in for trust in a robot](trust-hri)."
+ ],
+ "conversations": {
+  "id": "conversations",
+  "title": "Conversations",
+  "lead": "Calls and a visit, late 2026. The pictures are from the calls themselves.",
+  "items": [
+   {
+    "img": "talk-picard.jpg", "width": 1000, "height": 545,
+    "who": "Rosalind Picard", "where": "MIT Media Lab", "when": "20 November 2026",
+    "said": "An interview on cyborg rights (the person extended, as against rights for machines), privacy as something negotiated, and how on-body affective sensing began.",
+    "alt": "Rosalind Picard on a video call, smiling, in front of shelves of books",
+    "from": "a frame, nine minutes in, of the recording of the call of 20 Nov 2026"
+   },
+   {
+    "img": "talk-kliot.jpg", "width": 1000, "height": 406,
+    "who": "Michel Kliot", "where": "neurosurgeon", "when": "25 November 2026",
+    "said": "With Steve Mann: flow states, vagus nerve stimulation, AI with a person in the loop, and nerve interfaces.",
+    "alt": "A video call in three windows: Alexander Vicol in a headband, Steve Mann in a brain-shaped cap and an eyeglass, and Michel Kliot",
+    "from": "the figure made for the interview notes, from a screenshot of the call of 25 Nov 2026"
+   },
+   {
+    "img": "talk-htic.jpg", "width": 1000, "height": 539,
+    "who": "HTIC", "where": "MIT", "when": "",
+    "said": "On a call with the HTIC club at MIT.",
+    "alt": "A video call with six people, each in their own window, smiling at the camera",
+    "from": "mersivity.com/collaborations.htm, where it is published (figs/collaborations/htic_mit.jpg)"
+   },
+   {
+    "img": "talk-mit-rap.jpg", "width": 1000, "height": 464,
+    "who": "MIT Rap club", "where": "MIT", "when": "",
+    "said": "On a call with the MIT Rap club.",
+    "alt": "A video call with six people, each in their own window, one of them speaking",
+    "from": "mersivity.com/collaborations.htm, where it is published (figs/collaborations/mit_rap.jpg)"
+   },
+   {
+    "img": "talk-addy.jpg", "width": 1000, "height": 500,
+    "who": "Addy Cha", "where": "MIT Rap club", "when": "10 December 2026",
+    "said": "In the lab in Toronto with Steve Mann and Alexander Vicol, the day after the Mersivity Symposium.",
+    "alt": "Three people close to the camera in front of shelves of old oscilloscopes: Steve Mann in a printed mesh cap, Addy Cha giving a thumbs-up, and Alexander Vicol",
+    "from": "a phone photograph of 10 Dec 2026, cropped to the three faces"
+   }
+  ]
+ },
+ "projects": [
+  {
+   "slug": "whonote", "group": "current",
+   "title": "WhoNote", "venue": "In progress, 2026",
+   "blurb": "The latest photo from Ray-Ban Meta glasses or an iPhone, and an AI's reply to it.",
+   "alt": "The name WhoNote on a plain tile with a drawn pair of glasses: the project has no picture here yet",
+   "link": "",
+   "note": "Listed by this site: the Mersivity page does not list it yet. The words are what the project's own camera card says of it."
+  }
+ ]
+}

@@ -190,6 +190,9 @@ canvas.optics-chart { width: 100%; height: 90px; display: block; border-radius: 
 camera-stream { display: block; width: 100%; height: 100%; }
 camera-stream video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .cam-off { display: flex; align-items: center; justify-content: center; height: 100%; color: #9ca3af; font-size: 13px; }
+/* a camera whose computer sends this browser no picture: said in words where the picture would be */
+.cam-silent { box-sizing: border-box; padding: 18px 22px; text-align: center; line-height: 1.55; color: #d1d5db; }
+.cam-view:has(.cam-silent) { aspect-ratio: auto; }                 /* words need less room than a picture */
 .cam-rec { margin-top: 4px; font-size: 12px; }
 .camnote { margin: 10px 0 0; }
 /* a headset's splats: what its depth sensing sees, drawn in 3-D (splat-view.js) */

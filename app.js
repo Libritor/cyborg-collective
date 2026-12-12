@@ -173,7 +173,9 @@
     if (p.players) for (const id of [...p.players.keys()]) stopPlayer(p, id);
     if (p.splat) p.splat.destroy();
     if (gateways.delete(pseudonym)) scheduleBags();
+    clearTimeout(p.retryTimer);
     p.el.remove(); people.delete(pseudonym);
+    if (p.silent) showCameraCount();
     if (people.size === 0) empty.hidden = false;
   }
   // the horseshoe: the app's contact indicator, same colours (good / ok / poor)
@@ -481,13 +483,70 @@
     let p = people.get(msg.pseudonym);
     if (!p) {
       p = { pseudonym: msg.pseudonym, kind: "camera", tier: "camera", device: msg.device, name: msg.name,
-            since: msg.since, players: new Map(), cams: new Map() };
+            since: msg.since, players: new Map(), cams: new Map(), silent: new Map(), answers: null };
       p.el = cameraCard(p); grid.appendChild(p.el); people.set(msg.pseudonym, p); empty.hidden = true;
     }
     return p;
   }
+  // A card says a camera is on because its computer told the relay so; the relay passes that on and never sees the
+  // picture. Whether a picture reaches THIS browser is another matter: the address a gateway gave can stop existing
+  // (a quick tunnel's does when it restarts) while the gateway goes on announcing it. So the address is asked first,
+  // and a player that is asking is watched. No answer, or no picture within SILENT_MS: the player is taken away,
+  // the card says so in words, the camera is not counted as live, and the address is asked again every RETRY_MS.
+  const SILENT_MS = 10000, RETRY_MS = 60000;
+  let relayCameras = 0;
+  function showCameraCount() {
+    let quietOnes = 0;
+    for (const p of people.values()) if (p.silent) quietOnes += p.silent.size;
+    if ($("cams")) $("cams").textContent = Math.max(0, relayCameras - quietOnes);
+  }
+  function setSilent(p, id, how) {
+    const was = p.silent.has(id);
+    if (how) p.silent.set(id, how); else p.silent.delete(id);
+    if (was !== !!how) showCameraCount();
+  }
+  function quiet(p, id, how) {
+    const blk = p.el.querySelector(`.cam[data-id="${id}"]`);
+    if (!blk) return;
+    stopPlayer(p, id);
+    let host = p.base; try { host = new URL(p.base).host; } catch {}
+    const note = document.createElement("div"); note.className = "cam-off cam-silent";
+    note.textContent = `No picture is arriving: ${host}, the address this camera's computer gave the relay, ${how}. The relay only passes on what that computer says, so its card stays. This page asks again every minute.`;
+    const view = blk.querySelector(".cam-view"); view.innerHTML = ""; view.appendChild(note);
+    setSilent(p, id, how);
+    if (!p.retryTimer) p.retryTimer = setTimeout(() => { p.retryTimer = 0; askGateway(p); }, RETRY_MS);
+  }
+  // any answer at all from the address means the computer is there (the reply itself cannot be read across sites,
+  // and need not be); a failure means the address is dead
+  async function askGateway(p) {
+    const base = p.base;
+    let ok = true;
+    try { await fetch(`${base}/`, { mode: "no-cors", cache: "no-store" }); } catch { ok = false; }
+    if (people.get(p.pseudonym) !== p || p.base !== base) return;         // the card went, or moved, meanwhile
+    p.answers = ok;
+    for (const id of p.cams.keys()) {
+      if (!p.players.has(id)) showCamera(p, id, p.el.querySelector(`.cam[data-id="${id}"] .cam-q`)?.value, true);
+    }
+    scheduleBags();
+  }
+  function watchPlayer(p, id, pl) {
+    const tick = () => {
+      if (p.players.get(id) !== pl) return;                                // replaced, or the card is gone
+      const el = pl.el, v = el.video;
+      // scrolled out of view or the tab hidden: the player is not asking, so silence means nothing
+      const resting = document.hidden || (el.wsState === WebSocket.CLOSED && el.pcState === WebSocket.CLOSED);
+      const arriving = !!v && v.readyState >= 2;
+      if (resting || arriving) pl.heard = Date.now();
+      if (arriving) setSilent(p, id, null);
+      if (Date.now() - pl.heard < SILENT_MS) { setTimeout(tick, 1000); return; }
+      quiet(p, id, "answered but sent no picture");
+    };
+    setTimeout(tick, 1000);
+  }
   function setCamera(p, m) {
+    const moved = p.base !== m.base;
     p.base = m.base;
+    if (moved) { p.answers = null; clearTimeout(p.retryTimer); p.retryTimer = 0; }
     if (m.owner) p.name = m.owner;
     p.el.querySelector(".name").textContent = "Cameras";
     p.el.querySelector(".badge.tier").textContent = "cameras";
@@ -523,8 +582,9 @@
       p.cams.set(c.id, c);
       showCamera(p, c.id, want, false);
     }
-    for (const blk of [...wrap.querySelectorAll(".cam")]) if (!seen.has(blk.dataset.id)) { stopPlayer(p, blk.dataset.id); blk.remove(); }
+    for (const blk of [...wrap.querySelectorAll(".cam")]) if (!seen.has(blk.dataset.id)) { stopPlayer(p, blk.dataset.id); setSilent(p, blk.dataset.id, null); p.cams.delete(blk.dataset.id); blk.remove(); }
     gateways.set(p.pseudonym, m.base);
+    if (moved) askGateway(p);
     scheduleBags();
   }
   function stopPlayer(p, id) {
@@ -537,17 +597,25 @@
     const c = p.cams.get(id), blk = p.el.querySelector(`.cam[data-id="${id}"]`), view = blk.querySelector(".cam-view");
     const st = c.streams && c.streams[quality];
     if (!c.online || !st) {
-      stopPlayer(p, id); view.innerHTML = `<div class="cam-off">${c.online ? "no stream offered" : "camera off"}</div>`; return;
+      stopPlayer(p, id); setSilent(p, id, null);
+      view.innerHTML = `<div class="cam-off">${c.online ? "no stream offered" : "camera off"}</div>`; return;
+    }
+    if (p.answers === false) { if (force || !p.silent.has(id)) quiet(p, id, "does not answer"); return; }
+    if (p.answers === null) {                                              // the address is being asked: no player yet
+      stopPlayer(p, id); view.innerHTML = `<div class="cam-off">asking this camera's computer for its picture</div>`; return;
     }
     const url = `${p.base.replace(/^http/, "ws")}/api/ws?src=${encodeURIComponent(st.src)}`;
     const cur = p.players.get(id);
     if (cur && cur.url === url && !force) return;
+    if (!cur && p.silent.has(id) && !force) return;                        // quiet, and the next asking is already set
     stopPlayer(p, id); view.innerHTML = "";
     const el = document.createElement("camera-stream");
     el.mode = "mse,hls,mp4"; el.media = "video"; el.visibilityThreshold = 0.1;
     el.src = url;
     view.appendChild(el);
-    p.players.set(id, { el, url });
+    const pl = { el, url, heard: Date.now() };
+    p.players.set(id, pl);
+    watchPlayer(p, id, pl);
   }
 
   // A headset's gateway can also send what the headset's depth sensing sees, as splats: coloured blobs laid down
@@ -686,7 +754,7 @@
     // when the relay reports a different one, the page has changed: reload
     if (window.ASSET_V && a.asset_v && a.asset_v !== window.ASSET_V) { location.reload(); return; }
     $("n").textContent = a.n;
-    if ($("cams")) $("cams").textContent = a.cameras ?? 0;
+    relayCameras = a.cameras ?? 0; showCameraCount();   // less the cameras this browser gets no picture from
     if ($("scanners")) $("scanners").textContent = a.scanners ?? 0;
     // a relay that counts scanners has a scan box: ask it once for what phones have sent
     if (!scanBoxKnown && a.scanners != null) { scanBoxKnown = true; loadPhoneScans(); }
@@ -922,6 +990,7 @@
     const all = [];
     let reachable = 0;
     for (const [who, base] of gateways) {
+      if (people.get(who)?.answers === false) continue;                    // a dead address is asked by askGateway, once a minute
       try {
         const r = await fetch(`${base}/bags`, { cache: "no-store" });
         if (!r.ok) continue;

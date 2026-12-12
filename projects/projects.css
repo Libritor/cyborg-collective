@@ -20,3 +20,26 @@
 .project-card .card-blurb { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .project-card .card-badge { position: absolute; top: 8px; left: 8px; padding: 3px 7px; border-radius: 4px;
   background: #c0392b; color: #fff; font-size: 11.5px; font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+
+/* a card that opens nothing yet (a project with no page of its own): the same card, without the lift of a link */
+.project-card.own:hover { border-color: var(--line); box-shadow: none; }
+/* a card reached from the paragraph on the thread shows which one it is, and clears the top of the window */
+.project-card { scroll-margin-top: 14px; }
+.project-card:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+.projects-page header.top .tag.thread { margin-top: 10px; }
+
+/* Conversations: a picture from the call and a line on what it was about. Five across on a wide screen, three on a
+   narrower one; on a phone each is a small picture with its words beside it, so the row stays short. */
+.talks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin: 12px 0 0; }
+.talk { margin: 0; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.talk img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: contain; background: #0b0e14; }
+.talk figcaption { display: block; padding: 8px 11px 11px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.talk figcaption b { display: block; font-size: 15px; line-height: 1.25; color: var(--ink); }
+.talk .talk-where { display: block; margin-top: 2px; font-size: 12.5px; color: var(--accent); }
+.talk .talk-said { display: block; margin-top: 6px; }
+@media (max-width: 1200px) { .talks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .talks { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .talk { display: grid; grid-template-columns: 42% minmax(0, 1fr); align-items: start; }
+  .talk img { height: 100%; aspect-ratio: auto; min-height: 84px; object-fit: cover; }
+}

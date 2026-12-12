@@ -267,6 +267,10 @@ def new_page(browser, hold=True, **kw):
         # app.js first asks its own host for a relay; a static host has none and answers 404 (now and then 503) for these four
         if any(url.split("?")[0].rstrip("/").endswith(path) for path in ("/stats", "/record", "/checkins", "/shares")):
             return
+        # the live relay may be announcing a camera whose computer has gone: its address no longer exists, the page
+        # asks it once a minute and says so on the camera's card (test_cameras.py). That is not a script error.
+        if "ERR_NAME_NOT_RESOLVED" in m.text and url.startswith("http") and not url.startswith(URL) and "onrender.com" not in url:
+            return
         errors.append(f"{m.text} {url}")
 
     page.on("console", on_console)
