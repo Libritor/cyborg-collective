@@ -124,7 +124,7 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   const say = (text) => { if (status) status.textContent = text; };
   // waiting: the band has started but the browser is holding the sound back until the visitor touches the page;
   // preview: the wand is sweeping in that silence; stopped: the visitor pressed the button to stop it
-  const state = { playing: false, waiting: false, preview: false, stopped: false, mode: "idle", heads: 0, piece: null, bars: 0, waves: null, shares: null, engine: savedStyle("chains"), heart: null, tempo: null };
+  const state = { playing: false, waiting: false, preview: false, stopped: false, mode: "idle", heads: 0, piece: null, bars: 0, waves: null, shares: null, engine: savedStyle("harmony"), heart: null, tempo: null };
   window.__player = state;
 
   let kit;

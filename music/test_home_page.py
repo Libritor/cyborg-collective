@@ -11,7 +11,10 @@ where every dot belongs on the panel's axes (seconds across, microvolts up), and
 reads the same recording half a second late and shows that the wrong stretch does not fit. Live sharers are
 imitated by handing frames to the page's own relay object; nothing is sent to any server.
 
-The band plays by default on every visit, so arrival is checked both ways: where the browser holds the sound back
+Since 14 December 2026 a browser that has never chosen a music style hears Muse Harmony (music/test_music_styles.py
+checks that arrival). This file is about the band, so every browser here arrives having chosen the chains (CHOSE_CHAINS).
+
+The band plays on every visit of such a browser, so arrival is checked both ways: where the browser holds the sound back
 until the visitor touches the page (the wand and the chains must run in silence, the page must ask for the tap, and
 the sound must join on the first tap or key press, anywhere), and where it lets a page sound at once (the band must
 be playing on arrival, untouched, also for a visitor who stopped it last time). The test browser itself
@@ -249,9 +252,14 @@ PICTURE = """() => {
 }"""
 
 
+# a visitor who chose the band on an earlier visit (a later choice made on the page is kept)
+CHOSE_CHAINS = """(() => { try { if (!localStorage.getItem('collective.music.engine')) localStorage.setItem('collective.music.engine', 'chains'); } catch (e) {} })();"""
+
+
 def new_page(browser, hold=True, **kw):
     init = kw.pop("init", None)
     ctx = browser.new_context(viewport={"width": kw.pop("width", 1280), "height": kw.pop("height", 800)}, **kw)
+    ctx.add_init_script(CHOSE_CHAINS)
     if hold:
         ctx.add_init_script(HOLD_SOUND)
     if init:

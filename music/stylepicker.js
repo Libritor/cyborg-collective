@@ -1,6 +1,7 @@
 // "Music style": the choice between the site's two musics, as two large labelled options rather than a menu, so a
 // visitor sees at once that there is a choice and what each one is. One choice for the whole site, kept on the
-// visitor's browser: the home page and every person's page read and write the same key.
+// visitor's browser: the home page and every person's page read and write the same key. Until a visitor chooses,
+// every page plays Muse Harmony.
 
 export const STYLES = Object.freeze([
   { key: "chains", name: "The Chains of Mar(G)off", line: "a goth band whose chords walk a Markov chain, steered by the headband" },
@@ -10,7 +11,7 @@ const STORE = "collective.music.engine";
 const known = (key) => STYLES.some((s) => s.key === key);
 
 /** The style this browser chose last, or `fallback` when it never chose. */
-export function savedStyle(fallback = "chains") {
+export function savedStyle(fallback = "harmony") {
   try {
     const v = localStorage.getItem(STORE);
     return known(v) ? v : fallback;
@@ -32,7 +33,7 @@ export function styleName(key) {
  * The picker: a radio group of two buttons, each with the style's name and one line about it. onChange(key) is
  * called when the visitor picks the other one (clicking, or the arrow keys as in any radio group).
  */
-export function createStylePicker({ value = "chains", onChange = null, id = "music-style", label = "Music style", compact = false } = {}) {
+export function createStylePicker({ value = "harmony", onChange = null, id = "music-style", label = "Music style", compact = false } = {}) {
   const box = document.createElement("div");
   box.className = compact ? "music-style compact" : "music-style";       // compact: the names only, on one line
   box.id = id;
@@ -57,7 +58,7 @@ export function createStylePicker({ value = "chains", onChange = null, id = "mus
     box.append(b);
     return b;
   });
-  let current = known(value) ? value : "chains";
+  let current = known(value) ? value : "harmony";
   function set(key) {
     if (!known(key)) return;
     current = key;
