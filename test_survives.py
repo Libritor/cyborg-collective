@@ -707,7 +707,9 @@ def menu_checks(url):
             pg.goto(address(q), wait_until="load", timeout=90000)
             pg.wait_for_timeout(300)
             r = pg.evaluate(MENU_LOOK)
-            ok = bool(r) and r["shown"] and r["top"] == 0 and r["bottom"] <= 130 and r["labels"] == want and r["seen"] == len(want) and r["brand"] and r["by"] == 1 and r["spill"] <= 0
+            # the three full-window pages carry a one-line strip (the name and the pages): "Built by" is left to the other pages
+            by = 0 if q.get("fixed") else 1
+            ok = bool(r) and r["shown"] and r["top"] == 0 and r["bottom"] <= 130 and r["labels"] == want and r["seen"] == len(want) and r["brand"] and r["by"] == by and r["spill"] <= 0
             check(ok, "%s: the menu is at the top, every page in it in sight, with whose site it is" % q["path"], r and {k: r[k] for k in ("top", "bottom", "seen", "links", "by", "spill")})
             check(bool(r) and r["here"] == [label[q["here"]]], "%s: the menu marks where the visitor is (%s)" % (q["path"], label[q["here"]]), r and r["here"])
             if q.get("fixed"):

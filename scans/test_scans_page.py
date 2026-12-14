@@ -137,7 +137,8 @@ def browser_checks(url, listed, shots):
         check(pg.context.request.get(url + "scans/cover.jpg").status == 200, "the picture the home page shows for the scans answers")
         for path in ("scans/", "scans/how.html"):
             pg.goto(url + path, wait_until="load")
-            links = pg.evaluate("() => [...document.querySelectorAll('nav a')].map(a => a.getAttribute('href'))")
+            # the scans pages' own row of links; the site's menu above it (#site-menu) is checked by test_survives.py
+            links = pg.evaluate("() => [...document.querySelectorAll('nav a')].filter(a => !a.closest('#site-menu')).map(a => a.getAttribute('href'))")
             check(links[:4] == ["../", "./", "live.html", "how.html"], "%s: its menu leads home, to the scans, to the live page and to how a scan is made" % path, links)
         pg.context.close()
 
