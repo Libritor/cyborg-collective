@@ -20,10 +20,10 @@ body { margin: 0; background: var(--bg); color: var(--ink);
 a { color: var(--accent); }
 /* the top of the page: words, menu and note on the left; the band's panels (brain waves, then the chains) on the right */
 .masthead { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto 1fr;
-  column-gap: 28px; padding: 28px 24px 8px; }
-.masthead > header.top, .masthead > nav, .masthead > .listen-note { grid-column: 1; }
+  column-gap: 28px; padding: 16px 24px 8px; }      /* 16 at the top, not 28: the site's menu stands right above */
+.masthead > header.top, .masthead > nav, .masthead > .band-bar, .masthead > .listen-note { grid-column: 1; }
 .masthead > .band-col { grid-column: 2; grid-row: 1 / 5; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-.masthead > nav { padding: 8px 0 0; }
+.masthead > nav, .masthead > .band-bar { padding: 4px 0 0; }
 .masthead > .listen-note { margin: 12px 0 0; }
 header.top { max-width: none; margin: 0; padding: 0 0 8px; }
 @media (max-width: 900px) {
@@ -32,10 +32,10 @@ header.top { max-width: none; margin: 0; padding: 0 0 8px; }
   .masthead > .band-col { display: contents; }
   .masthead > header.top { order: 1; }
   .masthead .swim-panel { order: 2; }
-  .masthead > nav { order: 3; }
+  .masthead > nav, .masthead > .band-bar { order: 3; }
   .masthead .chains-panel { order: 4; margin-top: 14px; }
   .masthead > .listen-note { order: 5; }
-  .masthead > header.top, .masthead > nav, .masthead > .listen-note, .masthead .swim-panel, .masthead .chains-panel { grid-column: 1; grid-row: auto; }
+  .masthead > header.top, .masthead > nav, .masthead > .band-bar, .masthead > .listen-note, .masthead .swim-panel, .masthead .chains-panel { grid-column: 1; grid-row: auto; }
 }
 header.top h1 { margin: 0; font-size: 30px; letter-spacing: -0.01em; }
 header.top .tag { color: var(--muted); font-size: 16px; margin: 4px 0 0; }
@@ -44,6 +44,9 @@ nav { max-width: none; margin: 0; padding: 8px 24px 0; display: flex; gap: 14px;
       font-size: 14px; }
 nav a { text-decoration: none; color: var(--muted); border-bottom: 1px solid transparent; }
 nav a:hover { color: var(--ink); border-color: var(--ink); }
+/* the band's row on the front page: its button and the line that says what is playing. The links to the
+   pages are in the site's menu (menu.css), at the top of every page */
+.band-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 14px; }
 main { max-width: none; margin: 0; padding: 8px 24px 40px; }
 section { margin: 28px 0; }
 section > h2 { font-size: 21px; margin: 0 0 4px; }
@@ -281,7 +284,7 @@ table.bags a { white-space: nowrap; }
 .listen-note.floating { position: fixed; left: 16px; bottom: 16px; margin: 0; max-width: min(460px, calc(100vw - 32px)); z-index: 20;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22); }
 /* pinned on a small screen it keeps to the foot of the window and scrolls inside itself, so it does not sit over the head above it */
-@media (max-width: 600px) { .listen-note.floating { max-height: 30vh; overflow-y: auto; } }
+@media (max-width: 600px) { .listen-note.floating { max-height: 22vh; overflow-y: auto; } }      /* 22, not 30: the menu at the top set the head lower, and the note must leave its middle free */
 .listen-note p { margin: 0; }
 .listen-note p + p { margin-top: 4px; }
 .listen-note .foot { color: var(--muted); }
@@ -458,7 +461,7 @@ ul.reading.listed { list-style: circle; }
 /* "Music style" (music/stylepicker.js): the site's two musics as two labelled options, on the home page under the
    listen button and on each person's page in the average session's section */
 .music-style { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 4px 0 2px; }
-nav .music-style { flex-basis: 100%; }
+nav .music-style, .band-bar .music-style { flex-basis: 100%; }
 .masthead .band-col > .music-style { margin: 0; }
 @media (max-width: 900px) { .masthead .band-col > .music-style { order: 4; grid-column: 1; margin-top: 18px; } }
 .music-style .ms-label { flex-basis: 100%; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }

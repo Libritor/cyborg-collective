@@ -639,11 +639,145 @@ def browser_checks(url, serve):
         b.close()
 
 
+# ------------------------------------------------------------------ the menu at the top of every page
+def site_menu():
+    spec = importlib.util.spec_from_file_location("site_menu", os.path.join(ROOT, "site_menu.py"))
+    sm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sm)
+    return sm
+
+
+def menu_file_checks():
+    print("the menu, files")
+    sm = site_menu()
+    menu = sm.load()
+    bad = sm.problems(menu)
+    check(not bad, "every page carries the current menu, every page is listed in menu.json, and the menu points only at what is there", bad[:4])
+    hrefs = [leaf["href"] for leaf in sm.leaves(menu)] + [menu["by"]["href"]]
+    check(not any("//" in h or h.startswith("/") for h in hrefs), "the menu's links are all inside the site and relative", hrefs)
+    plain = [p["path"] for p, _ in sm.pages(menu) if not p.get("fixed")]
+    block = re.compile(r"<!-- site-menu:.*?<!-- /site-menu -->", re.S)
+    with_script = [p for p in plain if "<script" in (block.search(read(p)) or [""])[0]]
+    check(not with_script, "the menu brings no script to a page, except the three that fill the window with a 3-D view", with_script)
+
+
+MENU_LOOK = """() => {
+  const m = document.getElementById('site-menu');
+  if (!m) return null;
+  const seen = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && r.bottom <= innerHeight && r.top >= 0 && r.left >= 0 && r.right <= innerWidth + 1; };
+  const links = [...m.querySelectorAll('nav a')];
+  const r = m.getBoundingClientRect();
+  const view = document.getElementById('view'), side = document.getElementById('side');
+  return { top: Math.round(r.top), bottom: Math.round(r.bottom), right: Math.round(r.right), wide: innerWidth,
+    shown: getComputedStyle(m).display !== 'none', pinned: getComputedStyle(m).position,
+    links: links.length, seen: links.filter(seen).length, labels: links.map(a => a.textContent.trim()),
+    here: links.filter(a => a.getAttribute('aria-current')).map(a => a.textContent.trim()),
+    brand: seen(m.querySelector('.sm-brand')), by: [...m.querySelectorAll('.sm-by a, .sm-by2 a')].filter(seen).length,
+    open: seen(m.querySelector('.sm-open')), spill: m.scrollWidth - m.clientWidth,
+    viewTop: view ? Math.round(view.getBoundingClientRect().top) : null, sideTop: side && getComputedStyle(side).display !== 'none' ? Math.round(side.getBoundingClientRect().top) : null,
+    hrefs: links.map(a => a.href).concat([...m.querySelectorAll('.sm-brand, .sm-by a')].map(a => a.href)) };
+}"""
+
+
+def menu_checks(url):
+    from playwright.sync_api import sync_playwright
+    print("the menu, in a browser")
+    sm = site_menu()
+    menu = sm.load()
+    label = {leaf["key"]: leaf["label"] for leaf in sm.leaves(menu)}
+    want = [leaf["label"] for leaf in sm.leaves(menu)]
+
+    def address(p):
+        rel = p["path"]
+        rel = rel[:-len("index.html")] if rel.endswith("index.html") else rel
+        return url + rel + ("?who=steve-mann" if p["path"].startswith("avatar/") else "")
+
+    listed = [p for p, _ in sm.pages(menu)]
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"])
+
+        def ctx(width, height, js=True):
+            c = b.new_context(viewport={"width": width, "height": height}, java_script_enabled=js)
+            return c, c.new_page()
+
+        # a desk: on every page the whole menu is in the first screen, the same list, with the page's own place marked
+        c, pg = ctx(1280, 800)
+        for q in listed:
+            pg.goto(address(q), wait_until="load", timeout=90000)
+            pg.wait_for_timeout(300)
+            r = pg.evaluate(MENU_LOOK)
+            ok = bool(r) and r["shown"] and r["top"] == 0 and r["bottom"] <= 130 and r["labels"] == want and r["seen"] == len(want) and r["brand"] and r["by"] == 1 and r["spill"] <= 0
+            check(ok, "%s: the menu is at the top, every page in it in sight, with whose site it is" % q["path"], r and {k: r[k] for k in ("top", "bottom", "seen", "links", "by", "spill")})
+            check(bool(r) and r["here"] == [label[q["here"]]], "%s: the menu marks where the visitor is (%s)" % (q["path"], label[q["here"]]), r and r["here"])
+            if q.get("fixed"):
+                check(bool(r) and r["pinned"] == "fixed" and r["viewTop"] == r["bottom"] and r["sideTop"] == r["bottom"] + 8,
+                      "%s: the 3-D view and its panels begin under the menu, which stays in place" % q["path"], r and {k: r[k] for k in ("pinned", "bottom", "viewTop", "sideTop")})
+        # the links answer, from the top of the site, one folder down and two folders down
+        for rel in ("", "projects/", "people/steve-mann/"):
+            pg.goto(url + rel, wait_until="domcontentloaded", timeout=90000)
+            r = pg.evaluate(MENU_LOOK)
+            dead = []
+            for h in sorted(set(x.split("#")[0] for x in r["hrefs"])):
+                try:
+                    if pg.request.get(h, timeout=60000).status != 200:
+                        dead.append(h)
+                except Exception as e:
+                    dead.append(h + " " + str(e)[:60])
+            check(not dead, "from /%s every link in the menu opens a page" % rel, dead)
+        pg.goto(url + "projects/", wait_until="load")
+        pg.keyboard.press("Tab")
+        check(pg.evaluate("() => document.activeElement.classList.contains('sm-skip') && document.activeElement.getBoundingClientRect().top >= 0"),
+              "the first press of Tab offers a way past the menu")
+        c.close()
+
+        # scripts off: the menu is plain HTML
+        c, pg = ctx(1280, 800, js=False)
+        for q in listed:
+            pg.goto(address(q), wait_until="load", timeout=90000)
+            r = pg.evaluate(MENU_LOOK)
+            check(bool(r) and r["top"] == 0 and r["seen"] == len(want) and r["here"] == [label[q["here"]]], "%s, scripts off: the menu is there whole" % q["path"], r and {k: r[k] for k in ("top", "seen", "here")})
+        c.close()
+
+        # a phone: a line of the pages under the name as the page opens, to slide sideways; "Menu" opens the whole list.
+        # With or without scripts, and without pushing the page's own top out of the first screen.
+        for js in (True, False):
+            c, pg = ctx(390, 844, js=js)
+            how = "" if js else ", scripts off"
+            for rel in ("", "projects/", "head/", "record.html"):
+                pg.goto(url + rel, wait_until="load", timeout=90000)
+                r = pg.evaluate(MENU_LOOK)
+                if rel == "head/":      # a page that fills the window keeps its height: the name and "Menu" only, on one line, until Menu is touched
+                    strip = bool(r) and r["seen"] == 0 and r["open"] and r["brand"] and r["bottom"] <= 50 and r["right"] <= r["wide"] and r["spill"] <= 0
+                else:
+                    strip = bool(r) and 3 <= r["seen"] < len(want) and r["open"] and r["brand"] and r["bottom"] <= 90 and r["right"] <= r["wide"] and r["spill"] <= 0
+                pg.click("#site-menu .sm-open")
+                pg.wait_for_timeout(200)
+                r2 = pg.evaluate(MENU_LOOK)
+                check(strip and r2["seen"] == len(want) and r2["by"] == 1 and r2["spill"] <= 0,
+                      ("/%s, a phone%s: the name and Menu on one line, no taller than 50 px; Menu shows every page" if rel == "head/" else
+                       "/%s, a phone%s: a line of the pages under the name, no taller than 90 px; Menu shows every page") % (rel, how),
+                      {"before": r and {k: r[k] for k in ("seen", "open", "bottom", "spill")}, "after": r2 and {k: r2[k] for k in ("seen", "by", "spill")}})
+                if rel == "head/" and js:
+                    check(r["viewTop"] == r["bottom"] and r2["viewTop"] == r2["bottom"], "head/, a phone: the head begins under the menu, closed or open", {"closed": (r["bottom"], r["viewTop"]), "open": (r2["bottom"], r2["viewTop"])})
+            c.close()
+
+        # a page shown inside another, or drawn as a still picture, carries no menu
+        c, pg = ctx(480, 480)
+        for rel in ("head/?embed=1", "head/?still=1", "avatar/?who=steve-mann&embed=1"):
+            pg.goto(url + rel, wait_until="load", timeout=90000)
+            r = pg.evaluate(MENU_LOOK)
+            check(bool(r) and not r["shown"] and r["viewTop"] == 0, "%s: no menu, and the picture fills its frame as before" % rel, r and {k: r[k] for k in ("shown", "viewTop")})
+        c.close()
+        b.close()
+
+
 def main():
     url = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else None
     if url and not url.endswith("/"):
         url += "/"
     file_checks()
+    menu_file_checks()
     server = None
     if not url:
         spec = importlib.util.spec_from_file_location("space_page", os.path.join(ROOT, "space", "test_space_page.py"))
@@ -654,6 +788,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         url = "http://127.0.0.1:%d/" % server.server_address[1]
     browser_checks(url, server is not None)
+    menu_checks(url)
     if server:
         server.shutdown()
     print("PASS %d checks" % passed if not failed else "FAIL %d of %d: %s" % (len(failed), passed + len(failed), failed))

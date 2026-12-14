@@ -1,0 +1,108 @@
+/* The site's menu: the same strip at the top of every page, written into each page by site_menu.py from
+   menu.json. It carries its own colours and type, and every rule starts from #site-menu, so that no page's
+   stylesheet changes it and it changes no page. It needs no script: on a narrow screen the pages are one line that
+   slides sideways, and "Menu", a plain checkbox, opens the whole list. */
+#site-menu {
+  --sm-bg: #0b0d12; --sm-ink: #eef0f4; --sm-muted: #a8aebb; --sm-line: #2b303b; --sm-here: #f2c14e;
+  box-sizing: border-box; position: relative; z-index: 60; margin: 0; padding: 9px 24px 7px; border: 0;
+  background: var(--sm-bg); color: var(--sm-ink); text-align: left; letter-spacing: 0; text-transform: none;
+  font: 400 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#site-menu *, #site-menu *::before, #site-menu *::after { box-sizing: border-box; }
+#site-menu a { color: var(--sm-ink); text-decoration: none; border: 0; background: none; font: inherit; }
+#site-menu a:focus-visible, #site-menu .sm-switch:focus-visible + .sm-top .sm-open {
+  outline: 2px solid var(--sm-here); outline-offset: 3px; border-radius: 2px;
+}
+
+/* a keyboard's way past the menu: in sight only while it holds the focus */
+#site-menu .sm-skip { position: absolute; left: 24px; top: 6px; padding: 3px 10px; border-radius: 6px;
+  background: var(--sm-ink); color: var(--sm-bg); transform: translateY(-220%); }
+#site-menu .sm-skip:focus { transform: none; z-index: 2; }
+
+/* first line: whose page this is */
+#site-menu .sm-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin: 0; padding: 0; }
+#site-menu .sm-brand { font-size: 15px; font-weight: 600; white-space: nowrap; }
+#site-menu .sm-brand b { font-weight: 800; margin-right: 6px; }
+#site-menu .sm-tag { color: var(--sm-muted); font-size: 13px; margin: 0; }
+#site-menu .sm-by { margin: 0 0 0 auto; color: var(--sm-muted); font-size: 13px; white-space: nowrap; }
+#site-menu .sm-by a { border-bottom: 1px solid var(--sm-muted); }
+#site-menu .sm-by a:hover { border-bottom-color: var(--sm-ink); }
+#site-menu[data-here="overview"] .sm-tag { display: none; }       /* the front page says it under its own title */
+
+/* second line: the pages */
+#site-menu nav { position: static; display: block; max-width: none; margin: 5px 0 0; padding: 0; border: 0;
+  background: none; font-size: 14px; }
+#site-menu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
+#site-menu li { margin: 0; padding: 0; display: block; }
+#site-menu li.sm-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding-left: 16px;
+  border-left: 1px solid var(--sm-line); }
+#site-menu .sm-cap { color: var(--sm-muted); font-size: 11px; font-weight: 600; letter-spacing: 0.09em;
+  text-transform: uppercase; white-space: nowrap; }
+#site-menu nav a { display: inline-block; padding: 4px 0 3px; border-bottom: 2px solid transparent; white-space: nowrap; }
+#site-menu nav a:hover { border-bottom-color: var(--sm-ink); }
+#site-menu nav a[aria-current] { border-bottom-color: var(--sm-here); color: #fff; font-weight: 600; }
+
+/* the switch is for narrow screens only */
+#site-menu .sm-switch, #site-menu .sm-open { display: none; }
+
+@media (max-width: 700px) {
+  #site-menu { padding: 8px 0 0; }
+  #site-menu .sm-skip { left: 16px; }
+  #site-menu .sm-tag, #site-menu .sm-by { display: none; }
+  #site-menu .sm-top { flex-wrap: nowrap; align-items: center; gap: 0 12px; padding: 0 16px; }
+  #site-menu .sm-switch { display: block; position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  #site-menu .sm-open { display: inline-block; margin-left: auto; padding: 2px 12px; border: 1px solid var(--sm-muted); color: var(--sm-ink);
+    border-radius: 999px; font-size: 13px; line-height: 1.5; cursor: pointer; user-select: none; }
+  #site-menu .sm-open::after { content: " \25BE"; }
+  #site-menu .sm-switch:checked + .sm-top .sm-open { background: var(--sm-ink); color: var(--sm-bg); border-color: var(--sm-ink); }
+  #site-menu .sm-switch:checked + .sm-top .sm-open::after { content: " \25B4"; }
+  #site-menu nav { position: relative; margin-top: 5px; }
+  #site-menu nav a { padding: 6px 0 5px; }
+
+  /* as the page opens: one line of the pages, to slide sideways, fading where it runs on */
+  #site-menu .sm-switch:not(:checked) ~ nav > ul { flex-wrap: nowrap; overflow-x: auto; padding: 0 30px 3px 16px; gap: 0 16px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  #site-menu .sm-switch:not(:checked) ~ nav > ul::-webkit-scrollbar { display: none; }
+  #site-menu .sm-switch:not(:checked) ~ nav > ul > li { flex: 0 0 auto; }
+  #site-menu .sm-switch:not(:checked) ~ nav li.sm-group, #site-menu .sm-switch:not(:checked) ~ nav li.sm-group > ul { flex-wrap: nowrap; }
+  #site-menu .sm-switch:not(:checked) ~ nav::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 30px;
+    background: linear-gradient(90deg, rgba(11, 13, 18, 0), var(--sm-bg)); pointer-events: none; }
+  #site-menu .sm-switch:not(:checked) ~ .sm-by2 { display: none; }
+
+  /* after "Menu": every page, in its groups, with whose site it is */
+  #site-menu .sm-switch:checked ~ nav > ul { padding: 0 16px 4px; gap: 0 18px; }
+  #site-menu .sm-switch:checked ~ nav li.sm-group { flex: 0 0 100%; padding: 3px 0 0; margin-top: 3px; border-left: 0; border-top: 1px solid var(--sm-line); }
+  #site-menu .sm-switch:checked ~ nav .sm-cap { flex: 0 0 100%; padding-top: 3px; }
+  #site-menu .sm-by2 { display: block; margin: 4px 16px 0; padding: 7px 0 8px; border-top: 1px solid var(--sm-line);
+    color: var(--sm-muted); font-size: 13px; }
+  #site-menu .sm-by2 a { border-bottom: 1px solid var(--sm-muted); }
+}
+@media (min-width: 701px) { #site-menu .sm-by2 { display: none; } }
+
+/* A page that fills the window with a 3-D view (a head, a room, a relief): the menu is pinned over the top and
+   the view and its panels begin under it. The script in the block measures the strip; with scripts off these
+   pages show their plain text instead, and the menu stands in the ordinary way above it. */
+html.sm-fixed #site-menu { position: fixed; top: 0; left: 0; right: 0; }
+/* On those pages height is dear (the words beside the view are meant to fit without scrolling), so the strip is
+   one line: the name and the pages on a wide screen, the name and "Menu" on a narrow one. */
+#site-menu[data-fixed] .sm-tag, #site-menu[data-fixed] .sm-by { display: none; }
+@media (min-width: 701px) {
+  #site-menu[data-fixed] { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; padding: 3px 24px 2px; font-size: 13.5px; }
+  #site-menu[data-fixed] .sm-brand { font-size: 14px; }
+  #site-menu[data-fixed] nav { margin: 0; font-size: 13.5px; }
+  #site-menu[data-fixed] ul { gap: 0 13px; }
+  #site-menu[data-fixed] li.sm-group { gap: 0 13px; padding-left: 13px; }
+  #site-menu[data-fixed] .sm-cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* still read out, not shown: the line between groups stands for it */
+}
+@media (max-width: 700px) {
+  #site-menu[data-fixed] { padding-bottom: 7px; }
+  #site-menu[data-fixed] .sm-switch:not(:checked) ~ nav { display: none; }
+}
+html.sm-fixed #view { top: var(--sm-h, 0px); }
+html.sm-fixed #side { top: calc(8px + var(--sm-h, 0px)); bottom: 8px; gap: 8px; }      /* closer to the edges than without the strip, to give the words back the height it takes */
+
+/* A page shown inside another (the head on the front page, a relief on a person's page) or drawn as a still
+   picture carries no menu. */
+html.sm-off #site-menu, html.sm-off #sm-after { display: none; }
+
+@media print { #site-menu { display: none; } }

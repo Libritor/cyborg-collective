@@ -454,7 +454,7 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     if (note.hidden) {
       // under the menu when the menu is in sight; otherwise pinned to the corner of the window, so a visitor
       // far down the page still learns why there is music and how to stop it
-      const nav = document.querySelector("nav");
+      const nav = document.querySelector(".band-bar") || document.querySelector("nav");
       const box = nav ? nav.getBoundingClientRect() : null;
       note.classList.toggle("floating", !box || box.bottom < 0 || box.top > window.innerHeight);
     }

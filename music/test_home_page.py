@@ -185,7 +185,7 @@ LAYOUT = """() => {
   const overlap = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
   const panel = box(document.getElementById('swim'));
   const chains = document.getElementById('chains');
-  const others = { text: document.querySelector('header.top'), menu: document.querySelector('nav'), note: document.getElementById('listen-note'), main: document.querySelector('main'), chains };
+  const others = { text: document.querySelector('header.top'), menu: document.querySelector('.band-bar'), note: document.getElementById('listen-note'), main: document.querySelector('main'), chains };
   const overlaps = {};
   const shown = (el) => el && !el.hidden && getComputedStyle(el).position !== 'fixed';
   for (const [name, el] of Object.entries(others)) overlaps[name] = shown(el) ? Math.round(overlap(panel, box(el))) : 0;

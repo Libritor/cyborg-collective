@@ -230,6 +230,10 @@ def build():
 </html>
 """ % (esc(data["source"]), stamp, esc(data["author"])))
     write(os.path.join(HERE, "index.html"), "\n".join(out))
+    menu = os.path.join(os.path.dirname(HERE), "site_menu.py")      # the site's menu, written into the top of every page: this page gets it back
+    if os.path.exists(menu):
+        import subprocess
+        subprocess.run([sys.executable, menu], check=True)
     print("index.html: %d cards in %d groups (%d of them this site's own), %d conversations" % (total, len(groups), more, len(talks["items"])))
 
 

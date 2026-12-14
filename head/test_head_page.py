@@ -107,14 +107,21 @@ def main():
             mid = pg.evaluate(READ)
             check(abs(mid["cutY"] - (mid["top"] - 0.3 * (mid["top"] - mid["low"]))) < 0.5, tag + ": the slider sets the cut")
             # a live sharer: contacts on the dots, a name in the words, and it goes when they leave
-            pg.evaluate("""() => { const h = window.__head.feed;
-              h({ t: 'snapshot', people: [{ pseudonym: 'p1', name: '<b>Test</b> Wearer', tier: 'bands', last: { quality: { hsi: { TP9: 1, AF7: 2, AF8: 4, TP10: 1 } } } }] });
-              h({ t: 'bands', pseudonym: 'p1', rel: { delta: [0.2, 0.2, 0.2, 0.2], theta: [0.2, 0.2, 0.2, 0.2], alpha: [0.45, 0.1, 0.1, 0.4], beta: [0.1, 0.3, 0.3, 0.1], gamma: [0.05, 0.2, 0.2, 0.1] } }); }""")
-            pg.wait_for_timeout(900)
-            live = pg.evaluate(READ)
-            colours = {e["name"]: e["colour"] for e in live["sites"]}
-            check(colours == {"AF7": 0xd97706, "AF8": 0xdc2626, "TP9": 0x16a34a, "TP10": 0x16a34a}, tag + ": each dot takes its contact's colour", colours)
-            pulses = {e["name"]: e["pulse"] for e in live["sites"]}
+            # The dots ease towards their size a frame at a time, and the page forgets a sharer whenever its relay
+            # hangs up (here there is none, so that is every few seconds): say it again and look again, for a while,
+            # so that a slow drawing day or an unlucky moment does not fail the step.
+            wanted = {"AF7": 0xd97706, "AF8": 0xdc2626, "TP9": 0x16a34a, "TP10": 0x16a34a}
+            for _ in range(9):
+                pg.evaluate("""() => { const h = window.__head.feed;
+                  h({ t: 'snapshot', people: [{ pseudonym: 'p1', name: '<b>Test</b> Wearer', tier: 'bands', last: { quality: { hsi: { TP9: 1, AF7: 2, AF8: 4, TP10: 1 } } } }] });
+                  h({ t: 'bands', pseudonym: 'p1', rel: { delta: [0.2, 0.2, 0.2, 0.2], theta: [0.2, 0.2, 0.2, 0.2], alpha: [0.45, 0.1, 0.1, 0.4], beta: [0.1, 0.3, 0.3, 0.1], gamma: [0.05, 0.2, 0.2, 0.1] } }); }""")
+                pg.wait_for_timeout(900)
+                live = pg.evaluate(READ)
+                colours = {e["name"]: e["colour"] for e in live["sites"]}
+                pulses = {e["name"]: e["pulse"] for e in live["sites"]}
+                if colours == wanted and pulses["TP9"] > 2 * pulses["AF7"] > 0 and "is sharing live" in live["who"]:
+                    break
+            check(colours == wanted, tag + ": each dot takes its contact's colour", colours)
             check(pulses["TP9"] > 2 * pulses["AF7"] > 0, tag + ": a dot swells with the alpha at its own electrode", pulses)
             check("<b>Test</b> Wearer is sharing live" in live["who"] and pg.locator("#who b").count() == 1 and pg.locator("#who b b").count() == 0,
                   tag + ": the sharer is named, as text and not as markup")
