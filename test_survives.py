@@ -24,6 +24,7 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 import threading
 
@@ -249,6 +250,29 @@ def file_checks():
     hrefs = [h for a in aims for h in re.findall(r'href="#(p-[a-z0-9-]+)"', a)]
     check(len(aims) == len(own["thread"]) and len(hrefs) >= 6 and all('id="%s"' % h in ptext for h in hrefs),
           "projects: every link in the paragraph on the thread lands on a card of the page (%d links)" % len(hrefs), [h for h in hrefs if 'id="%s"' % h not in ptext])
+    # portfolio: a short selection in pictures, written by portfolio/build_portfolio.py from portfolio/portfolio.json. A piece
+    # that names a paper takes its venue, authors and link from the cards, so it cannot disagree with the Projects page.
+    pf = json.loads(read("portfolio/portfolio.json"))
+    ftext = read("portfolio/index.html")
+    pieces = [x for g in pf["groups"] for x in g["pieces"]]
+    lost = [x["img"] for x in pieces if not os.path.exists(os.path.join(ROOT, "portfolio", "img", x["img"] + ".jpg"))]
+    check("<script" not in ftext.split("<!-- /site-menu -->")[-1] and len(pieces) >= 12 and not lost,
+          "portfolio: a page with no script, and every piece's picture is in the repository (%d pieces)" % len(pieces), lost[:3])
+    by = {c["slug"]: c for c in cards}
+    named = [x for x in pieces if x.get("slug")]
+    check(all(x["slug"] in by and 'href="%s"' % html.escape(by[x["slug"]]["link"]) in ftext and html.escape(by[x["slug"]]["venue"]) in ftext for x in named),
+          "portfolio: a piece that names a paper carries that card's venue and opens its page (%d of %d pieces)" % (len(named), len(pieces)),
+          [x["slug"] for x in named if x["slug"] not in by][:3])
+    check(all(x["alt"] and x["words"] and x["title"] and 'id="w-%s"' % x["img"] in ftext for x in pieces), "portfolio: every piece has a title, words, and a description of its picture")
+    press = pf["press"]["items"]
+    check(len(press) >= 3 and all(i["href"].startswith("https://") and 'href="%s"' % html.escape(i["href"]) in ftext and html.escape(i["headline"]) in ftext for i in press),
+          "portfolio: every line of the press opens the outlet's own page (%d)" % len(press))
+    quiet = re.sub(r"<[^>]+>", " ", ftext).lower()
+    check(not re.search(r"\bapplication\b|\bapplying\b|\badmission", quiet) and "@" not in quiet.replace("@media", ""),
+          "portfolio: the page gives no e-mail address and says nothing of any application")
+    done = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "portfolio", "build_portfolio.py"), "--check"], capture_output=True, text=True)
+    check(done.returncode == 0, "portfolio: the page is the one portfolio.json and the cards give (else run portfolio/build_portfolio.py)", (done.stdout or done.stderr).strip()[-200:])
+    check('href="portfolio/"' in read("index.html").split("</nav>")[0], "home: the menu links to the portfolio")
 
 
 # ------------------------------------------------------------------ the pages in a browser, layers taken away
@@ -530,7 +554,7 @@ def browser_checks(url, serve):
         pg.context.close()
 
         print("7. a phone: nothing slides sideways")
-        for path in ("", "record.html", "space/", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/", "projects/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
+        for path in ("", "record.html", "space/", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/", "projects/", "portfolio/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
             pg, _ = page(width=390, height=844)
             pg.goto(url + path, wait_until="load")
             if path == "":

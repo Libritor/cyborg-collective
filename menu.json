@@ -20,6 +20,12 @@
       "title": "What the Cyborg Collective is, who is sharing now, and a way into everything else"
     },
     {
+      "key": "portfolio",
+      "label": "Portfolio",
+      "href": "portfolio/",
+      "title": "A short selection of the work of Alexander Vicol, who built this site, in pictures: what was built, where it was measured, and the press"
+    },
+    {
       "key": "people",
       "label": "People",
       "href": "#people",
@@ -105,6 +111,7 @@
     {"path": "index.html", "here": "overview", "home": true},
     {"path": "record.html", "here": "record"},
     {"path": "mood.html", "here": "mood"},
+    {"path": "portfolio/index.html", "here": "portfolio"},
     {"path": "projects/index.html", "here": "projects"},
     {"path": "people/index.html", "here": "people"},
     {"path": "people/*/index.html", "here": "people"},

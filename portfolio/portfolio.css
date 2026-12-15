@@ -1,0 +1,78 @@
+/* The portfolio page: who, then the work in pictures shown whole (no cropping), then the press and the ways on.
+   Three pictures across on a wide screen (a last row of two shares the width in halves), two on a narrow one,
+   one on a phone. A tall picture is shown whole inside a frame of limited height. No script. */
+.portfolio-page main > header.top { padding-top: 22px; }
+.pf-head { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 8px 28px; align-items: start; }
+.pf-head .tag { max-width: 82ch; }
+.pf-head .tag + .tag { margin-top: 10px; }
+.pf-portrait { display: block; margin-top: 6px; }
+.pf-portrait img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #0b0e14; }
+.pf-tiles { margin: 16px 0 0; }
+.pf-tiles a.tile { color: var(--ink); text-decoration: none; }
+.pf-tiles a.tile:hover, .pf-tiles a.tile:focus-visible { border-color: var(--accent); }
+.pf-tiles .tile span { display: block; font-size: 13px; line-height: 1.35; }
+.portfolio-page nav.project-groups { padding: 14px 0 0; gap: 6px 18px; }
+.portfolio-page section { scroll-margin-top: 14px; }
+
+.pieces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; align-items: start; margin: 12px 0 0; }
+.piece { grid-column: span 2; margin: 0; overflow: hidden; break-inside: avoid;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; scroll-margin-top: 14px; }
+.piece.wide { grid-column: span 3; }
+@media (max-width: 1000px) { .pieces { grid-template-columns: repeat(2, minmax(0, 1fr)); } .piece, .piece.wide { grid-column: span 1; } }
+@media (max-width: 640px) { .pieces { grid-template-columns: minmax(0, 1fr); } }
+.piece:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+.piece-pic { display: block; background: #0b0e14; }
+.piece-pic img { display: block; width: 100%; height: auto; max-height: 440px; object-fit: contain; }
+.piece.wide .piece-pic img { max-height: 520px; }
+.piece figcaption { display: block; padding: 10px 13px 13px; }
+.piece figcaption b { display: block; font-size: 17px; line-height: 1.25; }
+.piece-venue { display: block; margin-top: 2px; font-size: 12.5px; color: var(--accent); }
+.piece-words { display: block; margin-top: 6px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.piece-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 13px; }
+
+.press { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+@media (max-width: 800px) { .press { grid-template-columns: minmax(0, 1fr); } }
+.press li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px 12px; }
+.press li b { font-size: 15px; }
+.press-when { font-size: 12.5px; color: var(--muted); margin-left: 6px; }
+.press li a { display: block; margin-top: 4px; font-size: 15px; line-height: 1.3; }
+.press-line { display: block; margin-top: 5px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+
+.pf-doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 12px 0 0; }
+@media (max-width: 1000px) { .pf-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .pf-doors { grid-template-columns: minmax(0, 1fr); } }
+.pf-door { display: block; padding: 12px 14px 14px; background: var(--card); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 12px; text-decoration: none; }
+.pf-door:hover, .pf-door:focus-visible { border-color: var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14); }
+.pf-door b { display: block; font-size: 15px; color: var(--accent); }
+.pf-door span { display: block; margin-top: 5px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+
+@media (max-width: 700px) {
+  .pf-head { grid-template-columns: minmax(0, 1fr); }
+  .pf-portrait { order: -1; width: 120px; margin: 0 0 4px; }
+}
+
+/* On paper: the page without the site's menu, three pictures across as on a wide screen but smaller, and each part
+   kept on one sheet with its heading where it fits. */
+@media print {
+  #site-menu, .pf-nav, footer { display: none !important; }
+  body { background: #fff; }
+  main { padding: 0; }
+  .pf-head { grid-template-columns: minmax(0, 1fr) 150px; }
+  .pf-portrait { order: 0; width: auto; margin: 6px 0 0; }
+  section { break-inside: avoid; }
+  h2 { break-after: avoid; }
+  .pieces { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .piece { grid-column: span 2; }
+  .piece.wide { grid-column: span 3; }
+  .piece-pic img, .piece.wide .piece-pic img { max-height: 210px; }
+  .piece figcaption { padding: 7px 9px 9px; }
+  .piece figcaption b { font-size: 13.5px; }
+  .piece-venue { font-size: 10px; }
+  .piece-words { font-size: 11px; line-height: 1.4; }
+  .piece-links { font-size: 10.5px; margin-top: 5px; }
+  .piece, .press li, .pf-door, .tile { break-inside: avoid; box-shadow: none; }
+  .press { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .piece-links a, .press li a { text-decoration: none; }
+}
