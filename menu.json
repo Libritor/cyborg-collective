@@ -109,87 +109,37 @@
           "label": "Loops",
           "href": "music/loops/",
           "title": "Chain of Loops · Make music with a live headband, a recording or simulated signals"
+        },
+        {
+          "key": "swim",
+          "label": "SWIM",
+          "href": "swim/",
+          "title": "See sound with SpectralSWIM · Try a demo, replay a recording or connect a wand"
         }
       ]
     }
   ],
   "pages": [
-    {
-      "path": "index.html",
-      "here": "overview",
-      "home": true
-    },
-    {
-      "path": "record.html",
-      "here": "record"
-    },
-    {
-      "path": "mood.html",
-      "here": "mood"
-    },
-    {
-      "path": "portfolio/index.html",
-      "here": "portfolio"
-    },
-    {
-      "path": "projects/index.html",
-      "here": "projects"
-    },
-    {
-      "path": "people/index.html",
-      "here": "people"
-    },
-    {
-      "path": "people/*/index.html",
-      "here": "people"
-    },
-    {
-      "path": "face/index.html",
-      "here": "face"
-    },
-    {
-      "path": "scans/index.html",
-      "here": "scans"
-    },
-    {
-      "path": "scans/live.html",
-      "here": "scans"
-    },
-    {
-      "path": "scans/how.html",
-      "here": "scans"
-    },
-    {
-      "path": "scans/view.html",
-      "here": "scans"
-    },
-    {
-      "path": "space/index.html",
-      "here": "space",
-      "fixed": true
-    },
-    {
-      "path": "head/index.html",
-      "here": "head",
-      "fixed": true
-    },
-    {
-      "path": "avatar/index.html",
-      "here": "people",
-      "fixed": true
-    },
-    {
-      "path": "trust/anticipation/index.html",
-      "here": "trust"
-    },
-    {
-      "path": "music/listen.html",
-      "here": "band"
-    },
-    {
-      "path": "music/loops/index.html",
-      "here": "markov"
-    }
+    {"path": "index.html", "here": "overview", "home": true},
+    {"path": "record.html", "here": "record"},
+    {"path": "mood.html", "here": "mood"},
+    {"path": "portfolio/index.html", "here": "portfolio"},
+    {"path": "projects/index.html", "here": "projects"},
+    {"path": "people/index.html", "here": "people"},
+    {"path": "people/*/index.html", "here": "people"},
+    {"path": "face/index.html", "here": "face"},
+    {"path": "scans/index.html", "here": "scans"},
+    {"path": "scans/live.html", "here": "scans"},
+    {"path": "scans/how.html", "here": "scans"},
+    {"path": "scans/view.html", "here": "scans"},
+    {"path": "space/index.html", "here": "space", "fixed": true},
+    {"path": "head/index.html", "here": "head", "fixed": true},
+    {"path": "avatar/index.html", "here": "people", "fixed": true},
+    {"path": "trust/anticipation/index.html", "here": "trust"},
+    {"path": "music/listen.html", "here": "band"},
+    {"path": "music/loops/index.html", "here": "markov"},
+    {"path": "swim/index.html", "here": "swim"},
+    {"path": "swim/virtualswim/index.html", "here": "swim"}
   ],
   "not_pages": [
     "music/test_audio.html",
