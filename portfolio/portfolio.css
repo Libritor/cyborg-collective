@@ -60,8 +60,10 @@
   main { padding: 0; }
   .pf-head { grid-template-columns: minmax(0, 1fr) 150px; }
   .pf-portrait { order: 0; width: auto; margin: 6px 0 0; }
-  section { break-inside: avoid; }
-  h2 { break-after: avoid; }
+  /* groups run on from sheet to sheet between their rows; a heading stays with the row under it */
+  section { break-inside: auto; }
+  #media, #more { break-inside: avoid; }
+  h2, section > .sub { break-after: avoid; }
   .pieces { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
   .piece { grid-column: span 2; }
   .piece.wide { grid-column: span 3; }
@@ -74,5 +76,9 @@
   .piece, .press li, .pf-door, .tile { break-inside: avoid; box-shadow: none; }
   .press { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pf-doors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #more { margin-top: 14px; }
+  .pf-door { padding: 8px 10px; }
+  .pf-door b { font-size: 12px; }
+  .pf-door span { font-size: 10.5px; line-height: 1.35; }
   .piece-links a, .press li a { text-decoration: none; }
 }
