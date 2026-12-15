@@ -82,6 +82,20 @@
   .talk img { height: 100%; aspect-ratio: auto; min-height: 84px; object-fit: cover; }
 }
 
+/* The publication list under the cards: a heading and a numbered list for each group, in the same type, with the
+   line of the cards above it. It is a <div>, so the rules that narrow the cards to one type leave it alone. */
+.pubs { margin: 34px 0 0; border-top: solid 2px var(--pj-edge); scroll-margin-top: 16px; }
+.pubs > h2 { margin: 22px 0 4px; font-size: 1.1rem; color: var(--pj-ink); }
+.pubs > .sub { max-width: 110ch; margin: 0 0 10px; font-size: 1rem; color: var(--pj-soft); }
+.pubs h3 { margin: 24px 0 2px; font-size: 1rem; color: var(--pj-head); scroll-margin-top: 16px; }
+.pubs h3 small { font-weight: normal; color: var(--pj-faint); }
+.pubs .pub-note { max-width: 110ch; margin: 0 0 6px; font-size: 0.9rem; color: var(--pj-soft); overflow-wrap: anywhere; }
+.pubs ol { max-width: 118ch; margin: 6px 0 14px; padding: 0 0 0 2.6em; }
+.pubs li { margin: 0 0 9px; font-size: 0.92rem; line-height: 1.5; overflow-wrap: anywhere; }
+.pubs .pub-title { font-weight: bold; }
+.pubs .pub-more { color: var(--pj-soft); }
+.pubs .pub-page { white-space: nowrap; }
+
 /* ---------------------------------------------------------------- a project's own page: mersivity.com's research page */
 .project-page main { padding-top: 14px; }
 .project-page main h1 { font-size: 1.4rem; color: var(--pj-head); margin: 0 0 0.5rem; letter-spacing: 1px; line-height: 1.6; }

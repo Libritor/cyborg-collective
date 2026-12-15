@@ -1,0 +1,778 @@
+{
+ "about": "The publication list under the cards of the Portfolio page. Written by hand-run tooling from the author's own list of 11 December 2026 (venue, authors, pages and DOI as recorded by Crossref for the published IEEE papers), not read from mersivity.com: the cards above are that site's choice of projects, this is every paper. 'slug' is the project's page on this site, where there is one; a title opens the DOI where there is one.",
+ "me": "Alexander Vicol",
+ "lead": "Every paper of Alexander Vicol to date: 21 at IEEE conferences in 2026, 11 accepted for IEEE ICCE 2027, and 24 in the open-access proceedings of the Mersivity / WaterHCI Symposium, with two posters and a journal article. The title of a published IEEE paper opens it on IEEE Xplore; the symposium volumes are on Zenodo. A symposium paper that is an earlier version of an IEEE paper is marked.",
+ "groups": [
+  {
+   "id": "pub-ieee2026",
+   "title": "IEEE conference papers, 2026",
+   "note": "GEM (Berlin), ICMA (Changchun), EMBC (Toronto), SPACE (Bengaluru), CBMS (Limassol) and ICCE (Dubai). First author of 8.",
+   "items": [
+    {
+     "authors": [
+      "Steve Mann",
+      "Alexander Vicol",
+      "Aydin Hosseingholizadeh",
+      "Khalil Chaghouri",
+      "Jeremy Liu",
+      "Ethan Yang",
+      "Mustafa Can Gursesli"
+     ],
+     "title": "Cocaine Buzzkill: An XR Game to Take Aim Against the Drug Epidemic",
+     "where": "2026 IEEE Gaming, Entertainment, and Media Conference (GEM), Berlin, Germany, 5–7 Sep 2026, pp. 1–6",
+     "doi": "10.1109/gem72276.2026.11747042",
+     "slug": "cocaine-buzzkill"
+    },
+    {
+     "authors": [
+      "Steve Mann",
+      "Alexander Vicol",
+      "Xiaoming Chen",
+      "Jianzi Zhang",
+      "Yubin Zhang",
+      "Michel Alejandro Herrera Viyella",
+      "Mo Khan",
+      "Rhyzome Adkisson"
+     ],
+     "title": "“Swiminalization” and (K)No(t)-Swimming: A Humorous Interactive Game for Liminalizing and Decriminalizing Swimming",
+     "where": "2026 IEEE Gaming, Entertainment, and Media Conference (GEM), Berlin, Germany, 5–7 Sep 2026, pp. 1–6",
+     "doi": "10.1109/gem72276.2026.11747093",
+     "slug": "swiminalization"
+    },
+    {
+     "authors": [
+      "Steve Mann",
+      "Alexander Vicol",
+      "Xiaoming Chen",
+      "Jianzi Zhang",
+      "Yubin Zhang",
+      "Michel Alejandro Herrera Viyella",
+      "Kaiyi Yuan",
+      "Rhyzome Adkisson"
+     ],
+     "title": "Watermann (Soon may the Watermann come): To touch and be touched by water",
+     "where": "2026 IEEE Gaming, Entertainment, and Media Conference (GEM), Berlin, Germany, 5–7 Sep 2026, pp. 1–6",
+     "doi": "10.1109/gem72276.2026.11747021",
+     "slug": "watermann"
+    },
+    {
+     "authors": [
+      "Rhyzome Adkisson",
+      "Alexander Vicol",
+      "Jianzi Zhang",
+      "Daniel Bros",
+      "Yubin Zhang",
+      "Xiaoming Chen",
+      "Steve Mann"
+     ],
+     "title": "Boardmusic: Attention, Assemblage, and Improvisation on Water",
+     "where": "2026 IEEE Gaming, Entertainment, and Media Conference (GEM), Berlin, Germany, 5–7 Sep 2026, pp. 1–6",
+     "doi": "10.1109/gem72276.2026.11747017",
+     "slug": "boardmusic"
+    },
+    {
+     "authors": [
+      "Vishweswar Eswaran",
+      "Piotr Miroslaw Nowak",
+      "Lily Kim",
+      "Ciel Li",
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "Metaveillance Vehicle for Sensing Ultrasonic Sensors: A Proof-of-Concept for Secure Medical Deployment in Conflict Zones",
+     "where": "2026 IEEE International Conference on Mechatronics and Automation (ICMA), Changchun, China, 2–5 Aug 2026, pp. 266–271",
+     "doi": "10.1109/icma69663.2026.11647613",
+     "slug": "metaveillance-vehicle"
+    },
+    {
+     "authors": [
+      "Chris McGale",
+      "Michel A. Herrera Viyella",
+      "Chan Park",
+      "Daniel Bros",
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "Submersivity: XR-Guided Garbage Detection with an RC Submarine for Peter Street Basin Cleanup",
+     "where": "2026 IEEE International Conference on Mechatronics and Automation (ICMA), Changchun, China, 2–5 Aug 2026, pp. 480–486",
+     "doi": "10.1109/icma69663.2026.11647510",
+     "slug": "submersivity"
+    },
+    {
+     "authors": [
+      "Ibrahim Hassan",
+      "Varun Seshadri",
+      "Li-An Yang",
+      "Yuxuan Zhang",
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "Telekolympographic Swim Gesture Recognition for Teleoperation of Remote or Virtual Boat",
+     "where": "2026 IEEE International Conference on Mechatronics and Automation (ICMA), Changchun, China, 2–5 Aug 2026, pp. 572–577",
+     "doi": "10.1109/icma69663.2026.11647508",
+     "slug": "telekolympographic-swim"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Xueqi Yang",
+      "Bingxuan Yang",
+      "Xiaoming Chen",
+      "Mo Yang",
+      "Khalil Chaghouri",
+      "Steve Mann"
+     ],
+     "title": "MuseAI Focus: Evaluating AI-Driven Personalization in Attention Training Using Wearable Consumer EEG",
+     "where": "48th Annual International Conference of the IEEE Engineering in Medicine and Biology Society (EMBC 2026), Toronto, Canada, 2026",
+     "note": "Presented in July 2026; the proceedings are not indexed yet."
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Syed Ali Sher",
+      "Xiaoming Chen",
+      "Steve Mann"
+     ],
+     "title": "Chirplet-Based Analysis of Gravitational-Wave Analysis: From Classical Chirplets to Family-Based Dictionary Representations",
+     "where": "2026 IEEE Space, Aerospace and Defence Conference (SPACE), Bengaluru, India, 19–21 Jul 2026, pp. 1–6",
+     "doi": "10.1109/space70111.2026.11741991",
+     "slug": "gw-chirplet"
+    },
+    {
+     "authors": [
+      "Andy Gong",
+      "Matthew Tamura",
+      "Efe Tascioglu",
+      "Andrew Wu",
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "XRaudinary: Spatially Anchored Live XR-Captions via Low-Cost Microphone Arrays and Vision Fusion",
+     "where": "2026 IEEE 39th International Symposium on Computer-Based Medical Systems (CBMS), Limassol, Cyprus, 3–5 Jun 2026, pp. 574–577",
+     "doi": "10.1109/cbms69103.2026.00118",
+     "slug": "xraudinary"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Xueqi Yang",
+      "Bingxuan Yang",
+      "Steve Mann"
+     ],
+     "title": "A Consumer EEG–Driven Word Keyboard for Assistive Communication",
+     "where": "2026 IEEE 39th International Symposium on Computer-Based Medical Systems (CBMS), Limassol, Cyprus, 3–5 Jun 2026, pp. 373–376",
+     "doi": "10.1109/cbms69103.2026.00083",
+     "slug": "eeg-word-keyboard"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Steve Mann",
+      "Chris McGale",
+      "Gianella Bejar-Alvarez",
+      "Michel Herrera Viyella",
+      "Darya Zanjanpour",
+      "Chan Park",
+      "Xiaoming Chen",
+      "Xueqi Yang",
+      "Bingxuan Yang"
+     ],
+     "title": "State-of-Flight: Wearable EEG and Motion Context During Flying or Floating",
+     "where": "2026 IEEE 39th International Symposium on Computer-Based Medical Systems (CBMS), Limassol, Cyprus, 3–5 Jun 2026, pp. 118–125",
+     "doi": "10.1109/cbms69103.2026.00031",
+     "slug": "state-of-flight"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Gianella Bejar-Alvarez",
+      "Sarah Hassaballa",
+      "Shiyuan Luo",
+      "Nancy Wong",
+      "Steve Mann"
+     ],
+     "title": "Motor–Cognitive Performance After Cold Exposure Therapy: Wearable EEG Mini-Golf Study",
+     "where": "2026 IEEE 39th International Symposium on Computer-Based Medical Systems (CBMS), Limassol, Cyprus, 3–5 Jun 2026, pp. 322–327",
+     "doi": "10.1109/cbms69103.2026.00075",
+     "slug": "cold-plunge-mini-golf"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Gianella Bejar-Alvarez",
+      "Steve Mann"
+     ],
+     "title": "State-of-Study in Hyperbaric Oxygen Therapy: Wearable EEG and fNIRS During an HBOT Session",
+     "where": "2026 IEEE 39th International Symposium on Computer-Based Medical Systems (CBMS), Limassol, Cyprus, 3–5 Jun 2026, pp. 594–597",
+     "doi": "10.1109/cbms69103.2026.00123",
+     "slug": "hbot-state-of-study"
+    },
+    {
+     "authors": [
+      "Ali Sher",
+      "Alexander Vicol",
+      "Xiaoming Chen",
+      "Nareen Kouyoumdjian",
+      "Steve Mann"
+     ],
+     "title": "Chirplet Analysis of Brain State During Snow and Cold Exposure",
+     "where": "2026 IEEE 39th International Symposium on Computer-Based Medical Systems (CBMS), Limassol, Cyprus, 3–5 Jun 2026, pp. 928–929",
+     "doi": "10.1109/cbms69103.2026.00191",
+     "slug": "snow-chirplets"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Gianella Bejar-Alvarez",
+      "Steve Mann"
+     ],
+     "title": "State-of-Sleep: Wearable EEG Sleep Study Before, During, and After Hyperbaric Oxygen Therapy",
+     "where": "2026 IEEE 39th International Symposium on Computer-Based Medical Systems (CBMS), Limassol, Cyprus, 3–5 Jun 2026, pp. 242–243",
+     "doi": "10.1109/cbms69103.2026.00061",
+     "slug": "hbot-state-of-sleep"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Stefan Masic",
+      "Steve Mann"
+     ],
+     "title": "Brain Data Visualization in VR/XR",
+     "where": "2026 IEEE International Conference on Consumer Electronics (ICCE), Dubai, UAE, 3–5 Feb 2026, pp. 1–6",
+     "doi": "10.1109/icce67443.2026.11449657",
+     "slug": "brain-data-visualization"
+    },
+    {
+     "authors": [
+      "Steve Mann",
+      "Alexander Vicol",
+      "Nagham Sabbour",
+      "Gesi Wodu",
+      "Kinkini Monaragala",
+      "Xiaoming Chen",
+      "Patryk Aniolowski"
+     ],
+     "title": "State-of-Float: From Balling to Future Space Travel",
+     "where": "2026 IEEE International Conference on Consumer Electronics (ICCE), Dubai, UAE, 3–5 Feb 2026, pp. 1–6",
+     "doi": "10.1109/icce67443.2026.11449719",
+     "slug": "state-of-float"
+    },
+    {
+     "authors": [
+      "Xiaoming Chen",
+      "Mo Yang",
+      "Alexander Vicol",
+      "Yawen Xiao",
+      "Richard Zeng",
+      "Wanhe Li",
+      "Steve Mann"
+     ],
+     "title": "DiaShoe: A Smart Shoe for Diabetic Health - Monitoring with Gait and Nanoclimate Sensing",
+     "where": "2026 IEEE International Conference on Consumer Electronics (ICCE), Dubai, UAE, 3–5 Feb 2026, pp. 1–6",
+     "doi": "10.1109/icce67443.2026.11449711",
+     "slug": "diashoe"
+    },
+    {
+     "authors": [
+      "Yawen Xiao",
+      "Wanhe Li",
+      "Richard Zeng",
+      "Alexander Vicol",
+      "Xiaoming Chen",
+      "Mo Yang",
+      "Steve Mann"
+     ],
+     "title": "ColourSenseXR: Helping the Hearing-Impaired Perceive Sound Through Colour",
+     "where": "2026 IEEE International Conference on Consumer Electronics (ICCE), Dubai, UAE, 3–5 Feb 2026, pp. 1–6",
+     "doi": "10.1109/icce67443.2026.11449648",
+     "slug": "colour-sense-xr"
+    },
+    {
+     "authors": [
+      "Stefan Masic",
+      "Nagham Sabbour",
+      "Alexander Vicol",
+      "Iman Cheema",
+      "Eraj Zaidi",
+      "Nathes Mehanathan",
+      "Steve Mann"
+     ],
+     "title": "Wearable Technology to Mitigate Bad Elevator Design",
+     "where": "2026 IEEE International Conference on Consumer Electronics (ICCE), Dubai, UAE, 3–5 Feb 2026, pp. 1–6",
+     "doi": "10.1109/icce67443.2026.11449710",
+     "slug": "elevator-xr"
+    }
+   ]
+  },
+  {
+   "id": "pub-icce2027",
+   "title": "Accepted for IEEE ICCE 2027",
+   "note": "45th IEEE International Conference on Consumer Electronics, Las Vegas, 8 to 11 January 2027. First author of 8.",
+   "items": [
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "6ense: A Wearer-Owned Sixth Sense on Consumer Wearables",
+     "where": "",
+     "slug": "sixense"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "M. Adefriskey",
+      "M. Herrera Viyella",
+      "K. Chaghouri",
+      "A. Sher",
+      "Steve Mann"
+     ],
+     "title": "Eye as a Camera in XR: Reading Images, Colours and Eye Strain from a Consumer EEG Headband and a Consumer VR Headset",
+     "where": "",
+     "slug": "eye-as-a-camera"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "ABC Vehicraft: The Aerial Boat Car, and What a Consumer EEG Headband Records While Riding It",
+     "where": "",
+     "slug": "abc-vehicraft"
+    },
+    {
+     "authors": [
+      "E. Chenthuran",
+      "D. Danda",
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "Triple Spring SWIM: Making Spring-Mass Oscillations Visible with Light Trails and a Consumer Camera",
+     "where": "",
+     "slug": "triple-spring-swim"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "A Literacy-Free, Report-Free Eye Exam on a Consumer EEG Headband and VR Headset: Toward Objective Vision Screening by Community Health Workers",
+     "where": "",
+     "slug": "eye-exam"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "Ear as an XPhone: What a Consumer EEG Headband Records of Sound Through Air, Water and Solid",
+     "where": "",
+     "slug": "ear-as-an-xphone"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "A Brain-Sensing XR Game After the Cold Plunge: Cocaine Buzzkill as a Field Instrument for Arousal and Craving Research",
+     "where": "",
+     "slug": "buzzkill-cold-plunge"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "State of Strobe: What a Consumer EEG Headband Sees of Drowsiness, Eye Strain and Fatigue Under Flicker in a VR Headset",
+     "where": "",
+     "slug": "state-of-strobe"
+    },
+    {
+     "authors": [
+      "J. Thai",
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "OpenTactile: Low-Cost Open-Source Wearable Tactile Sensing Glove with STM32 Edge Telemetry and Real-Time Multi-Region Force Visualization",
+     "where": "",
+     "slug": "opentactile"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Jianzi Zhang",
+      "Huitian Song",
+      "Yubin Zhang",
+      "Rui Zhang",
+      "Steve Mann"
+     ],
+     "title": "Mind over Motor: Driving an RC Car from Arousal and Head Tilt with a Consumer EEG Headband",
+     "where": "",
+     "slug": "mind-over-motor"
+    },
+    {
+     "authors": [
+      "Steve Mann",
+      "Alexander Vicol and co-authors"
+     ],
+     "title": "Banning Bicycles and Smartglasses is Beyond Bad: We’re Waging War on the Weak and Vulnerable",
+     "where": "",
+     "slug": "banning-bicycles"
+    }
+   ]
+  },
+  {
+   "id": "pub-mersivity2026",
+   "title": "Proceedings of the 28th Annual Mersivity / WaterHCI Symposium, 2026",
+   "note": "Toronto, 30 March to 10 May 2026. Open access on Zenodo; he was Publications Chair of the volume.",
+   "doi": "10.5281/zenodo.20361445",
+   "items": [
+    {
+     "authors": [
+      "C. McGale",
+      "M. A. Herrera Viyella",
+      "C. Park",
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "Peter Street Basin Cleanup with Autonomous Robotic Submarine for Garbage Detection",
+     "where": "",
+     "slug": "submersivity",
+     "note": "An earlier version of the IEEE ICMA 2026 paper above."
+    },
+    {
+     "authors": [
+      "I. Hassan",
+      "V. Seshadri",
+      "L.-A. Yang",
+      "Y. Zhang",
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "Kolympographic User-Interface: Exploring Peter Street Basin by Remote or Virtual Vessel",
+     "where": "",
+     "slug": "telekolympographic-swim",
+     "note": "An earlier version of the IEEE ICMA 2026 paper above."
+    },
+    {
+     "authors": [
+      "Steve Mann",
+      "Alexander Vicol",
+      "K. Simmons",
+      "M. Herrera Viyella",
+      "C. McGale",
+      "C. Park",
+      "A. Hosseingholizadeh",
+      "M.-C. Tsai",
+      "M. Kliot"
+     ],
+     "title": "Neurow: Neural Rowing with Chirplet Transform and S.W.I.M.-Based Neurofeedback",
+     "where": "",
+     "slug": "neurow"
+    },
+    {
+     "authors": [
+      "Steve Mann",
+      "Alexander Vicol",
+      "A. Hosseingholizadeh",
+      "K. Simmons",
+      "K. Chaghouri",
+      "J. Liu",
+      "E. Yang",
+      "X. Chen"
+     ],
+     "title": "Cocaine Buzzkill: An XR Game To Take Aim Against the Drug Epidemic",
+     "where": "",
+     "slug": "cocaine-buzzkill",
+     "note": "An earlier version of the IEEE GEM 2026 paper above."
+    },
+    {
+     "authors": [
+      "V. Eswaran",
+      "P. M. Nowak",
+      "L. Kim",
+      "C. Li",
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "A Metasurveillance Vehicle for Ultrasonic Signal Detection: A Proof-of-Concept",
+     "where": "",
+     "slug": "metaveillance-vehicle",
+     "note": "An earlier version of the IEEE ICMA 2026 paper above."
+    },
+    {
+     "authors": [
+      "M. Yang",
+      "X. Chen",
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "TrembleCV: Sensing Hand Tremors by Way of Computer Vision on Smart Eyeglasses",
+     "where": "",
+     "slug": "tremblecv"
+    },
+    {
+     "authors": [
+      "M. Figallo",
+      "J. Martins",
+      "Alexander Vicol",
+      "N. Kumar",
+      "Steve Mann"
+     ],
+     "title": "XR Cooking: An Exploration of Physical AI and eXtended Reality in the Kitchen",
+     "where": "",
+     "slug": "xr-cooking"
+    },
+    {
+     "authors": [
+      "A. Gong",
+      "M. Tamura",
+      "E. Tascioglu",
+      "A. Wu",
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "XRaudinary: Spatially Anchored Live XR-Captions via Low-Cost Microphone Arrays and Vision Fusion",
+     "where": "",
+     "slug": "xraudinary",
+     "note": "An earlier version of the IEEE CBMS 2026 paper above."
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "Asymmetric-Gaussian Chirplet Transform for EEG, by LLM-Guided Search for Chirplets",
+     "where": "",
+     "slug": "asymmetric-chirplet"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "G. Bejar-Alvarez",
+      "Steve Mann"
+     ],
+     "title": "State-of-HBOT: Wearable EEG, fNIRS, and Sleep-State Monitoring During Hyperbaric Oxygen Therapy",
+     "where": "",
+     "slug": "hbot-state-of-study",
+     "note": "An earlier version of the IEEE CBMS 2026 papers above."
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "A. Wei",
+      "K. Chaghouri",
+      "J. Liu",
+      "E. Yang",
+      "Steve Mann"
+     ],
+     "title": "When Consumer EEG Should Not Adapt: A Safety Audit of Source-Free Test-Time Adaptation",
+     "where": "",
+     "slug": "safety-ai"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "Efficiency as a Heuristic for Physical Interpretation: Proof by Simulation, Falsification, and an Expanding Computational Horizon",
+     "where": "",
+     "slug": "proof-by-simulation"
+    },
+    {
+     "authors": [
+      "Steve Mann",
+      "Alexander Vicol",
+      "K. Chaghouri",
+      "A. Hosseingholizadeh"
+     ],
+     "title": "MindMesh: 3-D Printed Circuits for Head-Mounted Neural Interfaces",
+     "where": "",
+     "slug": "mindmesh"
+    }
+   ]
+  },
+  {
+   "id": "pub-mersivity2025",
+   "title": "Proceedings of the 27th Annual Mersivity / WaterHCI Symposium, December 2025",
+   "note": "Toronto, 4 to 21 December 2025. Open access on Zenodo; he was Publications Chair of the volume.",
+   "doi": "10.5281/zenodo.18042961",
+   "items": [
+    {
+     "authors": [
+      "Steve Mann",
+      "Alexander Vicol",
+      "D. Bros",
+      "N. Sabbour",
+      "P. Aniolowski",
+      "S. Cooper"
+     ],
+     "title": "Peter Street Basin Master Plan",
+     "where": "",
+     "slug": "basin-master-plan"
+    },
+    {
+     "authors": [
+      "Steve Mann",
+      "Alexander Vicol",
+      "N. Sabbour",
+      "G. Wodu",
+      "K. Monaragala",
+      "X. Chen",
+      "P. Aniolowski"
+     ],
+     "title": "State-of-Float: EEG Signatures of Floating in a Water-Walking Ball",
+     "where": "",
+     "slug": "state-of-float",
+     "note": "An earlier version of the IEEE ICCE 2026 paper above."
+    },
+    {
+     "authors": [
+      "H.-C. Huang",
+      "Y. Cao",
+      "J. Song",
+      "H. Yu",
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "Muse Flow: A Web-Based Humanistic Intelligence System for Audio Mediated Reality",
+     "where": "",
+     "slug": "muse-flow"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "S. Masic",
+      "Steve Mann"
+     ],
+     "title": "Brain Data Visualization in VR/XR",
+     "where": "",
+     "slug": "brain-data-visualization",
+     "note": "An earlier version of the IEEE ICCE 2026 paper above."
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "S. Panchal",
+      "Steve Mann"
+     ],
+     "title": "Social XR: EEG-Driven Visualization in VR Using Multi-Headband EEG and Unsupervised ML",
+     "where": "",
+     "slug": "social-xr"
+    },
+    {
+     "authors": [
+      "X. Chen",
+      "M. Yang",
+      "Alexander Vicol",
+      "Y. Xiao",
+      "R. Zeng",
+      "W. Li",
+      "Steve Mann"
+     ],
+     "title": "DiaShoe: A Smart Shoe for Diabetic Health Monitoring with Gait and Nanoclimate Sensing",
+     "where": "",
+     "slug": "diashoe",
+     "note": "An earlier version of the IEEE ICCE 2026 paper above."
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "Steve Mann"
+     ],
+     "title": "MuseLog: Real-Time Multi-User EEG Acquisition and OSC Streaming for Immersive VR Biofeedback and Hyperscanning",
+     "where": "",
+     "slug": "muselog"
+    },
+    {
+     "authors": [
+      "D. Zanjanpour",
+      "Alexander Vicol",
+      "A. Khorram",
+      "E. Ibrahim",
+      "Y. Tkachenko"
+     ],
+     "title": "Exploring EEG as a Unified Modality for Trust Assessment in Human–Robot Interaction: A Framework for Integrated Trust Representation",
+     "where": "",
+     "slug": "trust-hri"
+    },
+    {
+     "authors": [
+      "Alexander Vicol",
+      "S. A. Sher",
+      "X. Chen",
+      "Steve Mann"
+     ],
+     "title": "Chirplet-Based Analysis of Gravitational-Waves: From Classical Chirplets to Best Chirplet Chains",
+     "where": "",
+     "slug": "gw-chirplet",
+     "note": "An earlier version of the IEEE SPACE 2026 paper above."
+    },
+    {
+     "authors": [
+      "Y. Xiao",
+      "W. Li",
+      "R. Zeng",
+      "Alexander Vicol",
+      "X. Chen",
+      "M. Yang",
+      "Steve Mann"
+     ],
+     "title": "ColourSenseXR: Helping the Hearing-Impaired Perceive Sound Through Colour",
+     "where": "",
+     "slug": "colour-sense-xr",
+     "note": "An earlier version of the IEEE ICCE 2026 paper above."
+    },
+    {
+     "authors": [
+      "S. Masic",
+      "N. Sabbour",
+      "Alexander Vicol",
+      "I. Cheema",
+      "E. Zaidi",
+      "N. Mehanathan",
+      "Steve Mann"
+     ],
+     "title": "Elev-AI-T.E.: Wearable Technology to Mitigate Bad Elevator Design",
+     "where": "",
+     "slug": "elevator-xr",
+     "note": "An earlier version of the IEEE ICCE 2026 paper above."
+    }
+   ]
+  },
+  {
+   "id": "pub-other",
+   "title": "Posters and a journal article",
+   "note": "",
+   "items": [
+    {
+     "authors": [
+      "Alexander Vicol et al."
+     ],
+     "title": "“Swiminalization” and (K)No(t)-Swimming: A Humorous Interactive Game for Liminalizing and Decriminalizing Swimming",
+     "where": "University of Toronto Engineering Research Conference (UTERC 2026), Intelligent Systems and Data track, Toronto, Canada, 21 Aug 2026",
+     "slug": "swiminalization",
+     "note": "Poster of the IEEE GEM 2026 paper above."
+    },
+    {
+     "authors": [
+      "Alexander Vicol et al."
+     ],
+     "title": "Chirplet Sensing for Triphibious Domain Crossing",
+     "where": "University of Toronto Engineering Research Conference (UTERC 2026), Intelligent Systems and Data track, Toronto, Canada, 21 Aug 2026"
+    },
+    {
+     "authors": [
+      "S. Noukhovitch",
+      "Alexander Vicol",
+      "S. Samanta",
+      "et al."
+     ],
+     "title": "2023–2024 High School Big Data Challenge: Leveraging Generative AI and Data Cybersecurity to Conserve and Foster Local Biodiversity",
+     "where": "STEM Fellowship Journal, vol. 10, no. 1, Dec 2024, pp. 102–115",
+     "doi": "10.17975/sfj-2024-004"
+    }
+   ]
+  }
+ ]
+}

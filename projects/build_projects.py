@@ -22,6 +22,10 @@ card's types, the paragraph on the thread through the work (it links to cards on
 picture and a line each), and projects the Mersivity page does not list yet, which are drawn as the same card but
 open nothing. Their pictures sit in img/ beside the copied ones.
 
+publications.json, also this site's own, is the publication list drawn under the cards: every paper, in groups,
+with the venue, the DOI where there is one and the project's page here where there is one. It is not read from
+mersivity.com (the cards are that site's choice of projects; the list is every paper), and no card is counted from it.
+
 Only the standard library is used. No page here has a script: narrowing the cards to one type is done by the
 stylesheet, from a row of plain radio buttons.
 """
@@ -231,6 +235,52 @@ def here_body(body, kept):
     return re.sub(r"<img\b", picture, body)
 
 
+def publications(pages):
+    """The publication list under the cards, from publications.json: a heading and a numbered list for each group.
+    It stands in a <div>, not a <section>, so that narrowing the cards to one type of project leaves it as it is."""
+    if not os.path.exists(os.path.join(HERE, "publications.json")):
+        return []
+    pubs = load("publications.json")
+    me = pubs["me"]
+
+    def stop(s):                                      # a full stop, unless the words already end a sentence
+        return s if s.endswith((".", "?", "!")) else s + "."
+
+    def people(names):
+        return ", ".join("<b>%s</b>%s" % (esc(me), esc(n[len(me):])) if n.startswith(me) else esc(n) for n in names)
+
+    out = ['<div class="pubs" id="publications">', "  <h2>Publications</h2>", '  <p class="sub">%s</p>' % esc(pubs["lead"])]
+    for g in pubs["groups"]:
+        out.append('  <h3 id="%s">%s <small>(%d)</small></h3>' % (g["id"], esc(g["title"]), len(g["items"])))
+        note = esc(g.get("note", ""))
+        if g.get("doi"):                              # a volume with one DOI for all its papers
+            note += ' <a href="https://doi.org/%s" target="_blank" rel="noopener">doi.org/%s</a>' % (esc(g["doi"]), esc(g["doi"]))
+        if note.strip():
+            out.append('  <p class="pub-note">%s</p>' % note.strip())
+        out.append("  <ol>")
+        for it in g["items"]:
+            slug = it.get("slug")
+            if slug and slug not in pages:
+                sys.exit("publications.json: %r names a project page that is not on this site: %s" % (it["title"], slug))
+            if it.get("doi"):
+                title = '<a class="pub-title" href="https://doi.org/%s" target="_blank" rel="noopener">%s</a>' % (esc(it["doi"]), esc(it["title"]))
+            elif slug:
+                title = '<a class="pub-title" href="%s/">%s</a>' % (slug, esc(it["title"]))
+            else:
+                title = '<span class="pub-title">%s</span>' % esc(it["title"])
+            line = "%s %s%s" % (stop(people(it["authors"])), title, "" if it["title"].endswith((".", "?", "!")) else ".")
+            if it.get("where"):
+                line += " " + esc(stop(it["where"]))
+            if it.get("note"):
+                line += ' <span class="pub-more">%s</span>' % esc(it["note"])
+            if it.get("doi") and slug:
+                line += ' <a class="pub-page" href="%s/">Project page</a>' % slug
+            out.append("    <li>%s</li>" % line)
+        out.append("  </ol>")
+    out.append("</div>")
+    return out
+
+
 def pages_of():
     """Every page this builder writes, as {path from the site's root: text}, before the site's menu is put on."""
     data, own, copied = load("cards.json"), load("own.json"), load("pages.json")
@@ -308,7 +358,8 @@ def pages_of():
              ", and %s more in progress" % ("one" if more == 1 else more) if more else "",
              "\n".join('  <p class="tag thread">%s</p>' % threaded(p, slugs) for p in own.get("thread", [])),
              "\n".join('<input class="pf" type="radio" name="type" id="t-%s">' % t for t in known),
-             "".join('<a href="#%s">%s <small>(%d)</small></a>' % (i, esc(t), n) for i, t, n in jumps),
+             "".join('<a href="#%s">%s <small>(%d)</small></a>' % (i, esc(t), n) for i, t, n in jumps)
+             + ('<a href="#publications">Publications</a>' if os.path.exists(os.path.join(HERE, "publications.json")) else ""),
              total, "".join('<label for="t-%s">%s <small>(%d)</small></label>' % (t["id"], esc(t["label"]), count[t["id"]]) for t in types)))
     if talks["items"]:                                 # people the work was talked through with: a picture and a line each
         out.append('<section id="%s">' % talks["id"])
@@ -356,9 +407,10 @@ def pages_of():
         out.append("  </div>")
         out.append("</section>")
         first = False
+    out += publications({c["slug"] for c in cards if c["link"]})
     out.append("""</main>
 <footer>
-  <p>The cards that open a page, with their pictures and their words, and the page each one opens, are those of <a href="%s">the Publications page of mersivity.com</a>, read on %s and kept to the ones whose authors include %s. The types of project, the paragraph on the thread, the conversations and any card that opens nothing are this site's own (<code>projects/own.json</code>). Written by <code>projects/build_projects.py</code>. <a href="../">Cyborg Collective</a></p>
+  <p>The cards that open a page, with their pictures and their words, and the page each one opens, are those of <a href="%s">the Publications page of mersivity.com</a>, read on %s and kept to the ones whose authors include %s. The types of project, the paragraph on the thread, the conversations and any card that opens nothing are this site's own (<code>projects/own.json</code>), and so is the publication list (<code>projects/publications.json</code>). Written by <code>projects/build_projects.py</code>. <a href="../">Cyborg Collective</a></p>
 </footer>
 </body>
 </html>
