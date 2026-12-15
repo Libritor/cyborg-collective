@@ -1,6 +1,6 @@
 {
  "source": "https://www.mersivity.com/projects.htm",
- "fetched": "2026-12-11",
+ "fetched": "2026-12-15",
  "author": "Alexander Vicol",
  "groups": [
   {
@@ -534,6 +534,18 @@
      "people_label": "Authors",
      "people": "Jason Thai, Alexander Vicol, Steve Mann",
      "link": "https://www.mersivity.com/research/opentactile.htm"
+    },
+    {
+     "slug": "banning-bicycles",
+     "title": "Banning Bicycles and Smartglasses is Beyond Bad",
+     "venue": "Accepted at IEEE ICCE 2027",
+     "blurb": "Bans on bicycles, mobility scooters and smartglasses fall on the elderly and people with disabilities: the case for “little cyborg”.",
+     "alt": "Two signs on a metal gate across a boardwalk path: No bicycles allowed on boardwalk, and No quadracycles",
+     "badge": "",
+     "full_title": "Banning Bicycles and Smartglasses is Beyond Bad: We’re Waging War on the Weak and Vulnerable",
+     "people_label": "Authors",
+     "people": "Steve Mann, Alexander Vicol and co-authors",
+     "link": "https://www.mersivity.com/research/banning-bicycles.htm"
     }
    ]
   },

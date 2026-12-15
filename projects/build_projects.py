@@ -17,10 +17,12 @@ Only the standard library is used. A page here has no script: it is plain HTML a
 """
 import datetime
 import html
+import http.client
 import json
 import os
 import re
 import sys
+import time
 import urllib.request
 
 sys.dont_write_bytecode = True
@@ -35,15 +37,22 @@ PERSON_PAGE = "../people/alexander-vicol/"
 LEADS = {
     "ieee2026": "ICCE (Dubai), CBMS (Limassol), ICMA (Changchun) and GEM (Berlin). Each card opens the paper's page, which links to the paper on IEEE Xplore.",
     "symposium": "Papers in the open-access proceedings of the Mersivity / WaterHCI Symposium on Zenodo: summer 2025, December 2025 and 2026.",
-    "icce2027": "Accepted at the IEEE International Conference on Consumer Electronics, to be presented in Las Vegas, January 8 to 11, 2027.",
+    "icce2027": "Accepted at the IEEE International Conference on Consumer Electronics, held in Las Vegas, January 8 to 11, 2027.",
     "current": "Work in progress whose papers are not yet published.",
 }
 
 
 def get(url, binary=False):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (projects page builder)"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        data = r.read()
+    for attempt in range(4):                      # the site sometimes drops one connection out of sixty
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read()
+            break
+        except (OSError, http.client.HTTPException):
+            if attempt == 3:
+                raise
+            time.sleep(3 * (attempt + 1))
     return data if binary else data.decode("utf-8")
 
 
