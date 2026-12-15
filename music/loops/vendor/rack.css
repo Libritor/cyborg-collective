@@ -1,0 +1,20 @@
+/* W7 · module groups and instance controls */
+.rack-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}
+.rack-group[hidden]{display:none}
+.graph-module.rack-selected{outline:2px solid var(--teal);outline-offset:2px}
+.graph-module.rack-selected .plate{color:var(--teal)}
+.graph-module.rack-source>small{display:none}
+.graph-module .card-menu-list.above{top:auto;bottom:calc(100% + 4px)}
+.graph-module .card-menu-list button[aria-disabled=true]{opacity:.65;cursor:default}
+.graph-module:has(.card-menu[aria-expanded=true]){z-index:25}
+.graph-module .card-menu-list{min-width:164px}
+.graph-module .port[data-source=arousal] .pname{font-size:11px}
+.graph-module .port[data-source=arousal] .pval:empty{display:none}
+/* Keep Harmony's new chord jack clear of Melody in existing layouts. */
+.graph-module[data-module=harmony] .face-group{margin-top:2px;padding-top:2px}
+.graph-module[data-module=harmony]>small{margin:1px 2px 2px}
+.graph-module[data-module=harmony] .port{margin-top:2px}
+/* Normalize native menu height across browsers so the chord jack and
+   Melody remain separated in saved layouts with 235 px between headers. */
+.graph-module[data-module=harmony] .face-voice select{height:24px;line-height:1.2;padding-block:1px}
+.graph-module[data-module=harmony]>small{line-height:1.2}
