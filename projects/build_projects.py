@@ -177,7 +177,7 @@ def build():
 <header class="top">
   <p class="crumbs"><a href="../">Cyborg Collective</a></p>
   <h1>Projects</h1>
-  <p class="tag">The %d papers and projects that <a href="%s">%s</a>, who built this site, is an author of, with Steve Mann and the Mersivity team at the University of Toronto%s. Each card opens the project's own page on mersivity.com: a summary, the abstract, the authors and the link to the paper. A short selection, in pictures, is on the <a href="../portfolio/">Portfolio</a> page.</p>
+  <p class="tag">The %d papers and projects on mersivity.com that <a href="%s">%s</a>, who built this site, is an author of, with Steve Mann and the Mersivity team at the University of Toronto%s. Each card opens the project's own page on mersivity.com: a summary, the abstract, the authors and the link to the paper. A short selection, in pictures, is on the <a href="../portfolio/">Portfolio</a> page.</p>
 %s
 </header>
 <nav class="project-groups" aria-label="Groups on this page">
