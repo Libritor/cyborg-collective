@@ -688,6 +688,21 @@ def menu_file_checks():
     check(not with_script, "the menu brings no script to a page, except the three that fill the window with a 3-D view", with_script)
 
 
+OWN_LOOK = ("music/listen.html",)      # the band's page keeps its own look; its stylesheet names its colour scheme, so the browser's bars follow it
+
+
+def scroll_bar_checks():
+    print("scroll bars, files")
+    sm = site_menu()
+    css = read("style.css")
+    check("scrollbar-color: var(--bar)" in css and css.count("--bar: #") == 3,
+          "style.css gives the scroll bars the site's colours: one for the light look, one for each way into the dark one")
+    bare = [q["path"] for q, _ in sm.pages(sm.load())
+            if q["path"] not in OWN_LOOK and "style.css" not in read(q["path"]) and "scrollbar-color" not in read(q["path"])]
+    check(not bare, "every page takes the scroll bars' colours from style.css or says them itself", bare)
+    check("color-scheme" in read("music/margoth.css"), "the band's page names its colour scheme, so its scroll bars follow its own look")
+
+
 MENU_LOOK = """() => {
   const m = document.getElementById('site-menu');
   if (!m) return null;
@@ -739,6 +754,9 @@ def menu_checks(url):
             ok = bool(r) and r["shown"] and r["top"] == 0 and r["bottom"] <= 130 and r["labels"] == want and r["seen"] == len(want) and r["brand"] and r["by"] == by and r["spill"] <= 0
             check(ok, "%s: the menu is at the top, every page in it in sight, with whose site it is" % q["path"], r and {k: r[k] for k in ("top", "bottom", "seen", "links", "by", "spill")})
             check(bool(r) and r["here"] == [label[q["here"]]], "%s: the menu marks where the visitor is (%s)" % (q["path"], label[q["here"]]), r and r["here"])
+            if q["path"] not in OWN_LOOK:
+                bar = pg.evaluate("() => getComputedStyle(document.documentElement).scrollbarColor")
+                check(bar not in ("auto", "", None), "%s: the scroll bars are in the site's colours" % q["path"], bar)
             if q.get("fixed"):
                 check(bool(r) and r["pinned"] == "fixed" and r["viewTop"] == r["bottom"] and r["sideTop"] == r["bottom"] + 8,
                       "%s: the 3-D view and its panels begin under the menu, which stays in place" % q["path"], r and {k: r[k] for k in ("pinned", "bottom", "viewTop", "sideTop")})
@@ -807,6 +825,7 @@ def main():
         url += "/"
     file_checks()
     menu_file_checks()
+    scroll_bar_checks()
     server = None
     if not url:
         spec = importlib.util.spec_from_file_location("space_page", os.path.join(ROOT, "space", "test_space_page.py"))

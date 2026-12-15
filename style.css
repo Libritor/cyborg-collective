@@ -14,7 +14,16 @@
   --accent: #7fb3e6; --accent2: #f1948a; --noclaim: #6b7280; --soft: #1c2029;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* Scroll bars in the site's own colours, in the light look and the dark one: a thumb of the accent blue let down
+   into the page (--bar), on no track of its own, so that a box that scrolls (a person's chat, a wide table) keeps
+   the look of the card it stands in and no white strip stands on a dark page. The colour is handed down to every
+   box on the page; a box inside the page gets a thin bar, the page itself the usual width. A browser that does
+   not know these two properties keeps its own bars. */
+:root { --bar: #7290ab; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bar: #527191; } }
+:root[data-theme="dark"] { --bar: #527191; }
+html { scroll-behavior: smooth; scrollbar-color: var(--bar) transparent; }
+.quote-box .answers, .table-scroll, .chains-panel .ch-scroll, .listen-note.floating, .mgu-graph, .mgu-raw-rows { scrollbar-width: thin; }
 body { margin: 0; background: var(--bg); color: var(--ink);
        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 a { color: var(--accent); }

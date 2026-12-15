@@ -6,13 +6,14 @@
 <title>A window the person opens · Steve Mann's head</title>
 <meta name="description" content="Steve Mann's head from his own CT scan, shown with his agreement: turn it, open it from the top, and see the scan itself on the cut. When someone shares their headband live, the brain in the opening ripples in the colours of their five bands.">
 <style>
-  :root { color-scheme: light dark; --ink: #1a1a19; --muted: #6a6f76; --bg: #f6f3ec; --panel: rgba(255,255,255,0.9); --line: rgba(0,0,0,0.14); }
-  @media (prefers-color-scheme: dark) { :root { --ink: #f0efec; --muted: #b7b4ab; --bg: #15171a; --panel: rgba(24,26,30,0.9); --line: rgba(255,255,255,0.16); } }
+  :root { color-scheme: light dark; --bar: #7290ab; --ink: #1a1a19; --muted: #6a6f76; --bg: #f6f3ec; --panel: rgba(255,255,255,0.9); --line: rgba(0,0,0,0.14); }
+  @media (prefers-color-scheme: dark) { :root { --bar: #527191; --ink: #f0efec; --muted: #b7b4ab; --bg: #15171a; --panel: rgba(24,26,30,0.9); --line: rgba(255,255,255,0.16); } }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
   #view { position: fixed; top: 0; right: 0; bottom: 0; left: 0; touch-action: none; }
   #side { position: fixed; left: 16px; top: 16px; bottom: 16px; width: min(400px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
   #side > * { pointer-events: auto; background: var(--panel); border-radius: 12px; backdrop-filter: blur(6px); }
-  #panel { padding: 14px 16px 10px; overflow: auto; min-height: 0; flex: 0 1 auto; }
+  #panel { padding: 14px 16px 10px; overflow: auto; min-height: 0; flex: 0 1 auto; scrollbar-width: thin; }
+  html { scrollbar-color: var(--bar) transparent; }      /* scroll bars in the site's colours, as style.css gives them to the other pages */
   #panel h1 { font-size: 18px; margin: 0 0 6px; }
   #panel p { margin: 6px 0; }
   .muted { color: var(--muted); font-size: 13px; }
