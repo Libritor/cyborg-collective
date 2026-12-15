@@ -76,7 +76,7 @@ function revealAb(choice){
 // its stamp, never by its place in the manifest, and every field the decoder
 // relies on is checked before decoding. A new published minute needs a new
 // stamp here.
-const AF7={dir:document.body.hasAttribute('data-collective')?'../music/eeg/':'../cyborg-collective/music/eeg/',stamp:'20261104_053232',electrode:'AF7',fs:256,seconds:60,lead:512};
+const AF7={dir:document.body.dataset.eegArchive||'../cyborg-collective/music/eeg/',stamp:'20261104_053232',electrode:'AF7',fs:256,seconds:60,lead:512};
 AF7.samples=AF7.fs*AF7.seconds+2*AF7.lead;   // 16,384 samples · 32,768 bytes · 15,360 after the lead trim
 const bytes=n=>n.toLocaleString('en-US');
 function af7Session(manifest){
