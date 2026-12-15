@@ -264,6 +264,9 @@ def file_checks():
           "portfolio: a piece that names a paper carries that card's venue and opens its page (%d of %d pieces)" % (len(named), len(pieces)),
           [x["slug"] for x in named if x["slug"] not in by][:3])
     check(all(x["alt"] and x["words"] and x["title"] and 'id="w-%s"' % x["img"] in ftext for x in pieces), "portfolio: every piece has a title, words, and a description of its picture")
+    tiles = pf["tiles"]["items"]
+    check(len(tiles) == 4 and all('<b>%d</b><span>%s</span>' % (t["n"], html.escape(t["words"])) in ftext for t in tiles) and pf["tiles"].get("source"),
+          "portfolio: the four numbers under the name are the ones portfolio.json gives, and it says where they are from")
     press = pf["press"]["items"]
     check(len(press) >= 3 and all(i["href"].startswith("https://") and 'href="%s"' % html.escape(i["href"]) in ftext and html.escape(i["headline"]) in ftext for i in press),
           "portfolio: every line of the press opens the outlet's own page (%d)" % len(press))

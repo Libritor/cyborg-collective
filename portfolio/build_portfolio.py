@@ -62,7 +62,8 @@ def authors_short(people):
 
 
 def counts(groups):
-    """The numbers of the tiles, counted from the cards (so they are the Projects page's own)."""
+    """How many cards the Projects page has in each group of papers: a tile may count more papers than that (a paper
+    with no page of its own has no card), never fewer."""
     n = {"ieee2026": 0, "icce2027": 0, "symposium": 0, "first": 0, "all": 0}
     for g in groups:
         title = g.get("title", "")
@@ -139,10 +140,11 @@ def build():
       % (esc(po["href"]), esc(po["caption"]), esc(po["src"]), po["width"], po["height"], esc(po["alt"])))
     a("</header>")
     a('<div class="tiles pf-tiles">')
-    a('  <a class="tile" href="../projects/#ieee2026"><b>%d</b><span>papers published at IEEE conferences in 2026</span></a>' % n["ieee2026"])
-    a('  <a class="tile" href="../projects/#icce2027"><b>%d</b><span>more accepted at IEEE ICCE 2027</span></a>' % n["icce2027"])
-    a('  <a class="tile" href="../projects/#symposium"><b>%d</b><span>in the open Mersivity Symposium Proceedings</span></a>' % n["symposium"])
-    a('  <a class="tile" href="../projects/"><b>%d</b><span>of these %d papers as first author</span></a>' % (n["first"], n["all"]))
+    for t in d["tiles"]["items"]:
+        if t.get("cards") and t["n"] < n[t["cards"]]:
+            raise SystemExit("the tile %r says %d, and the Projects page has %d cards in that group: bring portfolio.json up to date"
+                             % (t["words"], t["n"], n[t["cards"]]))
+        a('  <a class="tile" href="%s"><b>%d</b><span>%s</span></a>' % (esc(t["href"]), t["n"], esc(t["words"])))
     a("</div>")
     nav = ['<a href="#%s">%s</a>' % (esc(g["id"]), esc(g["title"])) for g in d["groups"]]
     nav.append('<a href="#%s">%s</a>' % (esc(d["press"]["id"]), esc(d["press"]["title"])))

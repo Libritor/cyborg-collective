@@ -1,11 +1,20 @@
 {
- "about": "The portfolio page: a short selection of the work, in pictures, with a line on each. Written by hand; build_portfolio.py lays it out. A piece with a 'slug' takes its venue, its authors and its link from the card of that name in projects/cards.json (read from mersivity.com), so this page cannot disagree with the Projects page. Pictures are in portfolio/img, their sizes in sizes.json.",
+ "about": "The portfolio page: a short selection of the work, in pictures, with a line on each. Written by hand; build_portfolio.py lays it out. A piece with a 'slug' takes its venue, its authors and its link from the card of that name in projects/cards.json (read from mersivity.com), so this page cannot disagree with the Projects page. The four numbers under the name ('tiles') are written here by hand from the publication list, which counts every paper; the Projects page has a card only for a paper with its own page on mersivity.com, so its counts are lower, and build_portfolio.py refuses a tile that is lower than the cards it stands for. Pictures are in portfolio/img, their sizes in sizes.json.",
  "title": "Alexander Vicol",
  "kicker": "Portfolio",
  "lead": [
   "Alexander Vicol is a master's student in electrical and computer engineering at the University of Toronto, working with Steve Mann, and the founder of the Mersivity student club network. Before that: a B.Sc. in Honours Mathematics and Physics at McMaster University, as a Schulich Leader.",
-  "The work is about one question: what happens to a person, in brain and body, when the sensing and the computing are worn, and whom the worn technology answers to. It is measured on the wearer, mostly outside the lab, with instruments built for the purpose. This page is a short selection; every paper is on the [Projects](../projects/) page."
+  "The work is about one question: what happens to a person, in brain and body, when the sensing and the computing are worn, and whom the worn technology answers to. It is measured on the wearer, mostly outside the lab, with instruments built for the purpose. This page is a short selection; the [Projects](../projects/) page has a card for each paper with a page of its own."
  ],
+ "tiles": {
+  "source": "The publication list of 11 December 2026 (58 entries, the IEEE papers of 2026 checked against Crossref), with the eleventh ICCE 2027 acceptance added. First authorship is by the published records.",
+  "items": [
+   {"n": 21, "words": "IEEE conference papers in 2026", "href": "../projects/#ieee2026", "cards": "ieee2026"},
+   {"n": 11, "words": "more accepted for IEEE ICCE 2027", "href": "../projects/#icce2027", "cards": "icce2027"},
+   {"n": 24, "words": "in the open Mersivity Symposium Proceedings", "href": "../projects/#symposium", "cards": "symposium"},
+   {"n": 16, "words": "of the 32 IEEE papers as first author", "href": "../projects/"}
+  ]
+ },
  "portrait": {
   "src": "../people/alexander-vicol/avatar/still.jpg",
   "width": 300,
