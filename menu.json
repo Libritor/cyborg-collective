@@ -103,6 +103,18 @@
           "label": "The band",
           "href": "music/listen.html?relay=1",
           "title": "Music made from brain waves: the whole instrument, with its desk and its keys"
+        },
+        {
+          "key": "markov",
+          "label": "Loops",
+          "href": "music/loops/",
+          "title": "Chain of Loops · Make music with a live headband, a recording or simulated signals"
+        },
+        {
+          "key": "swim",
+          "label": "SWIM",
+          "href": "swim/",
+          "title": "See sound with SpectralSWIM · Try a demo, replay a recording or connect a wand"
         }
       ]
     }
@@ -124,7 +136,10 @@
     {"path": "head/index.html", "here": "head", "fixed": true},
     {"path": "avatar/index.html", "here": "people", "fixed": true},
     {"path": "trust/anticipation/index.html", "here": "trust"},
-    {"path": "music/listen.html", "here": "band"}
+    {"path": "music/listen.html", "here": "band"},
+    {"path": "music/loops/index.html", "here": "markov"},
+    {"path": "swim/index.html", "here": "swim"},
+    {"path": "swim/virtualswim/index.html", "here": "swim"}
   ],
   "not_pages": [
     "music/test_audio.html",
