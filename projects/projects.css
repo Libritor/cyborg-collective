@@ -1,44 +1,102 @@
-/* The Projects page: the card grid of mersivity.com's Publications page (a square picture, a short title, the venue,
-   one line), in this site's own colours. Five cards across on a wide screen, down to two on a phone. */
-.projects-page main > header.top { padding-top: 22px; }
-.projects-page header.top .tag { max-width: 90ch; }
-.projects-page nav.project-groups { padding: 12px 0 0; gap: 6px 18px; }
-.projects-page nav.project-groups small, .projects-page section > h2 small { font-weight: 400; color: var(--muted); }
+/* The projects pages, in the look of mersivity.com, whose cards and project pages they are: Courier type, square
+   white boxes with a grey line two pixels wide, no rounded corners, navy headings. The rules for the cards
+   (.project-grid, .project-card), for a project's page (.research-*) and their sizes are that site's own, from its
+   style.css; what is added is the row that narrows the cards to one type of project, the conversations, and the
+   same look in this site's dark colours. The page's frame (the menu above, the footer) stays this site's. */
+.projects-page {
+  --pj-ink: #333333; --pj-head: #0a3e6e; --pj-sub: #2c3e50; --pj-card: #ffffff; --pj-edge: rgb(156, 156, 156);
+  --pj-fine: rgb(200, 200, 200); --pj-soft: #555555; --pj-faint: #777777; --pj-note: #fff6e5; --pj-mark: #c0392b;
+  --pj-on: #2c3e50; --pj-on-ink: #ffffff; --pj-ring: rgba(44, 62, 80, 0.35);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .projects-page {
+    --pj-ink: #e5e7eb; --pj-head: #7fb3e6; --pj-sub: #a9c7e6; --pj-card: #171a21; --pj-edge: #5b6370;
+    --pj-fine: #3a404b; --pj-soft: #b3b9c4; --pj-faint: #9ca3af; --pj-note: #2a2416; --pj-mark: #c0392b;
+    --pj-on: #7fb3e6; --pj-on-ink: #0f1115; --pj-ring: rgba(127, 179, 230, 0.4);
+  }
+}
+:root[data-theme="dark"] .projects-page {
+  --pj-ink: #e5e7eb; --pj-head: #7fb3e6; --pj-sub: #a9c7e6; --pj-card: #171a21; --pj-edge: #5b6370;
+  --pj-fine: #3a404b; --pj-soft: #b3b9c4; --pj-faint: #9ca3af; --pj-note: #2a2416; --pj-mark: #c0392b;
+  --pj-on: #7fb3e6; --pj-on-ink: #0f1115; --pj-ring: rgba(127, 179, 230, 0.4);
+}
+.projects-page main { font-family: "Courier New", monospace; color: var(--pj-ink); line-height: 1.6; }
 
-.project-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 12px 0 0; }
+/* ---------------------------------------------------------------- the page of cards */
+.projects-page main > header.top { padding-top: 14px; }
+.projects-page header.top .crumbs { font-size: 0.95rem; }
+.projects-page header.top h1 { font-size: 1.4rem; color: var(--pj-head); letter-spacing: 1px; margin: 0 0 0.5rem; }
+.projects-page header.top .tag { max-width: 110ch; font-size: 1rem; color: var(--pj-ink); margin: 0.5rem 0 0; }
+.projects-page nav.project-groups { padding: 14px 0 0; gap: 6px 18px; font-size: 0.95rem; }
+.projects-page nav.project-groups small, .projects-page section > h2 small { font-weight: normal; color: var(--pj-faint); }
+.projects-page section { margin: 0; }
+.projects-page section > h2 { margin: 26px 0 4px; font-size: 1.1rem; color: var(--pj-ink); }
+.projects-page section > .sub { margin: 0 0 10px; font-size: 1rem; color: var(--pj-soft); }
+
+/* the cards: mersivity.com's rules */
+.project-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 12px 0 20px; }
 @media (max-width: 1200px) { .project-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
-
-.project-card { position: relative; display: block; overflow: hidden; background: var(--card); color: var(--ink);
-  border: 1px solid var(--line); border-radius: 12px; text-decoration: none; }
-.project-card:hover, .project-card:focus-visible { border-color: var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14); }
-.project-card img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; background: #0b0e14; }
-.project-card .card-body { display: block; padding: 9px 11px 11px; }
-.project-card .card-title { display: block; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
-.project-card .card-venue { display: block; margin-top: 2px; font-size: 12.5px; color: var(--accent); }
-.project-card .card-blurb { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--muted); }
-.project-card .card-badge { position: absolute; top: 8px; left: 8px; padding: 3px 7px; border-radius: 4px;
-  background: #c0392b; color: #fff; font-size: 11.5px; font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
-
+@media (max-width: 600px) { .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.project-card { position: relative; display: block; overflow: hidden; background-color: var(--pj-card); outline: solid 2px var(--pj-edge);
+  color: inherit; text-decoration: none; scroll-margin-top: 16px; }
+.project-card:hover, .project-card:focus-visible { outline-color: var(--pj-sub); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+.project-card img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; }
+.project-card .card-body { display: block; padding: 8px 10px 10px; }
+.project-card .card-title { display: block; font-weight: bold; font-size: 0.95rem; line-height: 1.25; overflow-wrap: anywhere; }
+.project-card .card-venue { display: block; font-size: 0.8rem; color: var(--pj-sub); margin-top: 2px; }
+.project-card .card-blurb { display: block; font-size: 0.82rem; color: var(--pj-ink); margin-top: 6px; line-height: 1.6; }
+.project-card .card-badge { position: absolute; top: 8px; left: 8px; background-color: var(--pj-mark); color: #ffffff;
+  font-size: 0.72rem; font-weight: bold; padding: 3px 7px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
 /* a card that opens nothing yet (a project with no page of its own): the same card, without the lift of a link */
-.project-card.own:hover { border-color: var(--line); box-shadow: none; }
-/* a card reached from the paragraph on the thread shows which one it is, and clears the top of the window */
-.project-card { scroll-margin-top: 14px; }
-.project-card:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+.project-card.own:hover { outline-color: var(--pj-edge); box-shadow: none; }
+/* a card reached from the paragraph on the thread, or come back to from its own page, shows which one it is */
+.project-card:target { outline-color: var(--pj-head); box-shadow: 0 0 0 5px var(--pj-ring); }
 .projects-page header.top .tag.thread { margin-top: 10px; }
 
-/* Conversations: a picture from the call and a line on what it was about. Three across (two rows of three); on a
-   phone each is a small picture with its words beside it, so the list stays short. */
-.talks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 12px 0 0; }
-.talk { margin: 0; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+/* Narrowing the cards to one type of project. The radio buttons stand before the groups, out of sight but still
+   reached with Tab and the arrow keys; their labels are the boxes that are seen. The rules that take the other
+   cards away are written into the page (one set per type, by build_projects.py). */
+.pf { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.project-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 0; font-size: 0.9rem; }
+.project-filter .pf-cap { font-weight: bold; margin-right: 2px; }
+.project-filter label { cursor: pointer; padding: 3px 10px; background: var(--pj-card); color: var(--pj-ink); outline: solid 2px var(--pj-edge);
+  font-weight: normal; user-select: none; -webkit-user-select: none; }
+.project-filter label:hover { outline-color: var(--pj-sub); }
+.project-filter label small { font-size: 0.85em; color: inherit; opacity: 0.7; }
+.pf:not(#t-all):checked ~ #conversations { display: none; }                /* the conversations are no type of project */
+.pf:not(#t-all):checked ~ section > h2 small { display: none; }            /* a group's count is of all its cards */
+
+/* Conversations: a picture from the call and a line on what it was about, in the same square box as a card. Three
+   across (two rows of three); on a phone each is a small picture with its words beside it, so the list stays short. */
+.talks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 12px 0 20px; }
+.talk { margin: 0; overflow: hidden; background: var(--pj-card); outline: solid 2px var(--pj-edge); }
 .talk img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: contain; background: #0b0e14; }
-.talk figcaption { display: block; padding: 8px 11px 11px; font-size: 13px; line-height: 1.4; color: var(--muted); }
-.talk figcaption b { display: block; font-size: 15px; line-height: 1.25; color: var(--ink); }
-.talk .talk-where { display: block; margin-top: 2px; font-size: 12.5px; color: var(--accent); }
+.talk figcaption { display: block; padding: 8px 10px 10px; font-size: 0.82rem; line-height: 1.6; color: var(--pj-ink); }
+.talk figcaption b { display: block; font-size: 0.95rem; line-height: 1.25; }
+.talk .talk-where { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--pj-sub); }
 .talk .talk-said { display: block; margin-top: 6px; }
 @media (max-width: 700px) {
-  .talks { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .talks { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .talk { display: grid; grid-template-columns: 42% minmax(0, 1fr); align-items: start; }
   .talk img { height: 100%; aspect-ratio: auto; min-height: 84px; object-fit: cover; }
 }
+
+/* ---------------------------------------------------------------- a project's own page: mersivity.com's research page */
+.project-page main { padding-top: 14px; }
+.project-page main h1 { font-size: 1.4rem; color: var(--pj-head); margin: 0 0 0.5rem; letter-spacing: 1px; line-height: 1.6; }
+.project-page main h3 { font-size: 1.2rem; margin: 0; }
+.project-page main p { font-size: 1.15rem; margin: 0.5rem 0 1rem; }
+.project-page main small { font-size: 0.7rem; }
+.project-page main img { max-width: 100%; height: auto; }
+.project-page main ul { margin: 0.5rem 0 1rem; padding: 0 0 0 1.3em; }
+.project-page main li { overflow-wrap: anywhere; }
+.project-page main p.research-crumb { font-size: 0.95rem; }
+.project-page main p.research-venue { font-size: 1rem; }
+.project-page main p.research-abstract { font-size: 1rem; }
+.project-page main p.research-status { font-size: 1rem; background-color: var(--pj-note); border-left: 4px solid var(--pj-mark); padding: 8px 12px; }
+.research-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 8px 0 16px; }
+.research-gallery figure { margin: 0; }
+.research-gallery img { display: block; width: 100%; height: auto; outline: solid 1px var(--pj-fine); }
+.research-gallery figcaption { font-size: 0.85rem; margin-top: 6px; color: var(--pj-ink); }
+@media (max-width: 600px) { .research-gallery { grid-template-columns: minmax(0, 1fr); } }

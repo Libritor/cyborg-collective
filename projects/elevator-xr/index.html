@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELEVATE: XR for Elevators · Cyborg Collective</title>
+<meta name="description" content="XR floor indicators plus computer vision tell mobility-aid users which elevator will open.">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../projects.css?v=72e94888">
+<link rel="stylesheet" href="../../menu.css?v=22ed2d2a" data-site-menu>
+</head>
+<body class="projects-page project-page">
+<!-- site-menu: written by site_menu.py from menu.json; change those, not these lines -->
+<div id="site-menu" data-here="portfolio">
+<a class="sm-skip" href="#sm-after">Skip the menu</a>
+<input class="sm-switch" id="sm-switch" type="checkbox" aria-label="Show the whole list of pages">
+<div class="sm-top"><a class="sm-brand" href="../../" title="The front page: what the Cyborg Collective is, and who is sharing now"><b>6ense™</b>Cyborg Collective</a><p class="sm-tag">A window the person opens, not a feed that is taken.</p><p class="sm-by">Built by <a href="../../people/alexander-vicol/" title="Alexander Vicol built this site, with Steve Mann and the Mersivity team at the University of Toronto; what others made is credited on its own page. This opens the page under that name: what was measured, the papers, and a model that answers from them">Alexander Vicol</a></p><label class="sm-open" for="sm-switch">Menu</label></div>
+<nav aria-label="The pages of this site"><ul>
+<li><a href="../../" title="What the Cyborg Collective is, who is sharing now, and a way into everything else">Overview</a></li>
+<li><a href="../../projects/" title="The papers and projects of Alexander Vicol, who built this site, as cards that each open the project&#x27;s own page: what happens to a person, in brain and body, when the sensing and the computing are worn" aria-current="page">Portfolio</a></li>
+<li><a href="../../#people" title="The people who put their names to their data, and the models that answer from their papers, each made with the person&#x27;s agreement and never passed off as the person">People</a></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g3">Research</span><ul aria-labelledby="sm-g3"><li><a href="../../#record" title="Every recording behind the site, the poor ones too: when, how long, how good the contact was, and what was measured">The record</a></li><li><a href="../../#trust" title="How the site is kept honest: for every kind of number here, what was checked and what was not">Trust</a></li></ul></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g4">Live</span><ul aria-labelledby="sm-g4"><li><a href="../../#live" title="Who is sharing a headband at this moment, each under a pseudonym and only as much as they chose">Sharing now</a></li><li><a href="../../face/" title="Try it yourself, with no headband: your pulse and expression read in your own browser. Nothing is sent anywhere">Pulse by camera</a></li><li><a href="../../mood.html" title="How the room is doing, as people rate it themselves, counted anonymously from the phones that chose to be counted">Room mood</a></li></ul></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g5">3-D and sound</span><ul aria-labelledby="sm-g5"><li><a href="../../head/" title="A head from a real CT scan, shown with the person&#x27;s agreement, to turn and to open">A head</a></li><li><a href="../../scans/" title="Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer">Scans</a></li><li><a href="../../space/" title="Rooms rebuilt from a headset&#x27;s pictures, to walk through in 3-D">Rooms</a></li><li><a href="../../music/listen.html?relay=1" title="Music made from brain waves: the whole instrument, with its desk and its keys">The band</a></li></ul></li>
+</ul></nav>
+<p class="sm-by2">Built by <a href="../../people/alexander-vicol/" title="Alexander Vicol built this site, with Steve Mann and the Mersivity team at the University of Toronto; what others made is credited on its own page. This opens the page under that name: what was measured, the papers, and a model that answers from them">Alexander Vicol</a></p>
+</div><span id="sm-after" tabindex="-1"></span>
+<!-- /site-menu -->
+<main>
+    <p class="research-crumb"><a href="../#p-elevator-xr">&larr; All projects</a></p>
+
+    <h1><tt><strong>Wearable Technology to Mitigate Bad Elevator Design</strong></tt></h1>
+
+    <p class="research-venue">
+      <strong>IEEE International Conference on Consumer Electronics (ICCE) 2026</strong><br />
+      Dubai, United Arab Emirates, February 2026 &middot; <a href="https://doi.org/10.1109/ICCE67443.2026.11449710" target="_blank" rel="noopener">Published; full paper on IEEE Xplore</a>
+    </p>
+
+    <img width="720" src="elevator-xr.jpg" alt="Person wearing a VR headset pushing a loaded cart between two elevator doors on an upper floor of the Myhal Centre" /> <br />
+    <p><small>Testing at the Myhal Centre, University of Toronto, whose upper floors have no indicators of where the elevators are.</small></p>
+
+    <p>Banks of elevators often give no hint of which door will open next, so wheelchair and mobility-aid users have to rush. ELEV-AI-T.E. (ELEVATE), the Elevator AI Tracking and Enhancement System, overlays each door with the floor its car is currently on, in XR, and adds an AI assistant that tracks elevator movement in real time with computer vision.</p>
+    <p>It was tested at the University of Toronto’s Myhal Centre, which shows elevator positions on the ground floor but not upstairs. Accurate spatial guidance, delivered in the headset, for the people who most need advance notice.</p>
+
+    <img loading="lazy" width="720" src="elevator-xr_2.jpg" alt="XR view of an elevator door with the labels Floor 4 drawn beside it and a blue marker in front" /> <br />
+    <p><small>The XR overlay: each door shows the floor its car is on, so the user can move to the right door before it opens.</small></p>
+    <h3>Abstract</h3>
+    <p class="research-abstract">In many establishments, a large group of elevator doors are grouped together but lack visual cues as to which door will open. Persons with disabilities using wheelchairs or other mobility devices must then rush to maneuver to whichever door opens. Having no advance notice results in rushed movement that creates a safety risk. We address this problem with an eXtended Reality (XR) system to provide location indicators that show the floor level the elevators are currently at. XR technologies extend the user’s ability to eXperience reality; Elevator AI Tracking &amp; Enhancement System (ELEV-AI-T.E/ELEVATE) aims to extend visual ability for users with mobility aids boarding elevators. Our proposed XR elevator system also provides an AI-powered assistance system integrated into the XR application, which monitors real-time elevator movement using computer vision. This system was tested at the University of Toronto’s Myhal Centre, because this building provides elevator location indicators on the first floor but none on the upper floors, making it a suitable testing environment. By embedding these predictions into an XR application, the proposed solution delivers accurate spatial guidance to users with disabilities, demonstrating how adaptive technologies can enhance accessibility and improve interaction within everyday environments.</p>
+
+    <h3>Authors</h3>
+    <p>Stefan Masic, Nagham Sabbour, Alexander Vicol, Iman Cheema, Eraj Zaidi, Nathes Mehanathan, Steve Mann</p>
+
+    <h3>Links</h3>
+    <ul>
+      <li><a href="https://doi.org/10.1109/ICCE67443.2026.11449710" target="_blank" rel="noopener">Paper on IEEE Xplore</a> (DOI 10.1109/ICCE67443.2026.11449710)</li>
+      <li><a href="https://zenodo.org/records/18042961" target="_blank" rel="noopener">Also in the Mersivity / WaterHCI December-2025 Symposium Proceedings (Zenodo)</a></li>
+      <li>Related project: <a href="../colour-sense-xr/">ColourSenseXR</a></li>
+      <li>Related project: <a href="../diashoe/">DiaShoe</a></li>
+    </ul>
+
+    <p class="research-crumb"><a href="../#p-elevator-xr">&larr; All projects</a></p>
+</main>
+<footer>
+  <p>This page is the project's page on mersivity.com, <a href="https://www.mersivity.com/research/elevator-xr.htm">mersivity.com/research/elevator-xr.htm</a>, word for word and with its own pictures, read on 15 Dec 2026. <a href="../">All projects</a> · <a href="../../">Cyborg Collective</a></p>
+</footer>
+</body>
+</html>

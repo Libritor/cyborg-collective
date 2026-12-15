@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neurow · Cyborg Collective</title>
+<meta name="description" content="See your muscles work: a rowing machine and a paddle that draw your EMG in light as you pull, plus a dataset of 1,347 strokes.">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../projects.css?v=72e94888">
+<link rel="stylesheet" href="../../menu.css?v=22ed2d2a" data-site-menu>
+</head>
+<body class="projects-page project-page">
+<!-- site-menu: written by site_menu.py from menu.json; change those, not these lines -->
+<div id="site-menu" data-here="portfolio">
+<a class="sm-skip" href="#sm-after">Skip the menu</a>
+<input class="sm-switch" id="sm-switch" type="checkbox" aria-label="Show the whole list of pages">
+<div class="sm-top"><a class="sm-brand" href="../../" title="The front page: what the Cyborg Collective is, and who is sharing now"><b>6ense™</b>Cyborg Collective</a><p class="sm-tag">A window the person opens, not a feed that is taken.</p><p class="sm-by">Built by <a href="../../people/alexander-vicol/" title="Alexander Vicol built this site, with Steve Mann and the Mersivity team at the University of Toronto; what others made is credited on its own page. This opens the page under that name: what was measured, the papers, and a model that answers from them">Alexander Vicol</a></p><label class="sm-open" for="sm-switch">Menu</label></div>
+<nav aria-label="The pages of this site"><ul>
+<li><a href="../../" title="What the Cyborg Collective is, who is sharing now, and a way into everything else">Overview</a></li>
+<li><a href="../../projects/" title="The papers and projects of Alexander Vicol, who built this site, as cards that each open the project&#x27;s own page: what happens to a person, in brain and body, when the sensing and the computing are worn" aria-current="page">Portfolio</a></li>
+<li><a href="../../#people" title="The people who put their names to their data, and the models that answer from their papers, each made with the person&#x27;s agreement and never passed off as the person">People</a></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g3">Research</span><ul aria-labelledby="sm-g3"><li><a href="../../#record" title="Every recording behind the site, the poor ones too: when, how long, how good the contact was, and what was measured">The record</a></li><li><a href="../../#trust" title="How the site is kept honest: for every kind of number here, what was checked and what was not">Trust</a></li></ul></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g4">Live</span><ul aria-labelledby="sm-g4"><li><a href="../../#live" title="Who is sharing a headband at this moment, each under a pseudonym and only as much as they chose">Sharing now</a></li><li><a href="../../face/" title="Try it yourself, with no headband: your pulse and expression read in your own browser. Nothing is sent anywhere">Pulse by camera</a></li><li><a href="../../mood.html" title="How the room is doing, as people rate it themselves, counted anonymously from the phones that chose to be counted">Room mood</a></li></ul></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g5">3-D and sound</span><ul aria-labelledby="sm-g5"><li><a href="../../head/" title="A head from a real CT scan, shown with the person&#x27;s agreement, to turn and to open">A head</a></li><li><a href="../../scans/" title="Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer">Scans</a></li><li><a href="../../space/" title="Rooms rebuilt from a headset&#x27;s pictures, to walk through in 3-D">Rooms</a></li><li><a href="../../music/listen.html?relay=1" title="Music made from brain waves: the whole instrument, with its desk and its keys">The band</a></li></ul></li>
+</ul></nav>
+<p class="sm-by2">Built by <a href="../../people/alexander-vicol/" title="Alexander Vicol built this site, with Steve Mann and the Mersivity team at the University of Toronto; what others made is credited on its own page. This opens the page under that name: what was measured, the papers, and a model that answers from them">Alexander Vicol</a></p>
+</div><span id="sm-after" tabindex="-1"></span>
+<!-- /site-menu -->
+<main>
+    <p class="research-crumb"><a href="../#p-neurow">&larr; All projects</a></p>
+
+    <h1><tt><strong>Neurow: Neural Rowing with Chirplet Transform and S.W.I.M.-Based Neurofeedback</strong></tt></h1>
+
+    <p class="research-venue">
+      <strong>28th Annual Mersivity / WaterHCI Symposium 2026</strong><br />
+      Toronto and online, March 30 to May 10, 2026 &middot; Published in the symposium proceedings (open access on Zenodo)
+    </p>
+
+    <img width="720" src="neurow.jpg" alt="Long-exposure photograph of a person pulling a rowing handle, a bright green arc of spikes tracing the muscle signal through the air" /> <br />
+    <p><small>A rowing stroke on the Neurow machine: the handle carries a S.W.I.M. that traces the rower&#x27;s EMG as a green arc of light through space.</small></p>
+
+    <p>Mann's Sequential Wave Imprinting Machine makes invisible waves visible with a moving line of light. Put one on a rowing handle, feed it the rower's muscle signal, and every stroke paints an arc of EMG in the air, exactly where the pull happened. That is Neurow, a project with roots in the 1980s that the club now teaches with, on the water and on a dryland machine built from an ordinary rower.</p>
+    <p>The paper also releases a dataset: 1,347 segmented strokes from six rowers wearing EMG, plus 254 bicep curls for comparison, with scripts, metadata and a leaderboard protocol, so others can build rowing neurofeedback on top of it.</p>
+
+    <div class="research-gallery">
+      <figure>
+        <img loading="lazy" src="neurow_g1.jpg" alt="A person on a rowing machine in the dark, a green spiky light trail following the handle" loading="lazy" />
+        <figcaption>The dryland machine, built from an ordinary rower: the arc shows muscle activity as a function of position.</figcaption>
+      </figure>
+      <figure>
+        <img loading="lazy" src="neurow_g2.jpg" alt="A hand holding a green dumbbell, a green light trail spraying from a wrist-worn device" loading="lazy" />
+        <figcaption>For comparison, bicep curls with the same wrist-worn S.W.I.M.: 254 repetitions are in the dataset.</figcaption>
+      </figure>
+      <figure>
+        <img loading="lazy" src="neurow_g3.jpg" alt="Close-up of a wrist strap labelled S.W.I.M. with a line of light leaving it" loading="lazy" />
+        <figcaption>The wrist unit.</figcaption>
+      </figure>
+    </div>
+
+    <img loading="lazy" width="720" src="neurow_2.jpg" alt="A person standing on a paddle board at night holding a S.W.I.M. wand, a smooth green and purple wave traced in the air" /> <br />
+    <p><small>The same idea on water: a S.W.I.M. on a paddle, drawing a wave over the board at night.</small></p>
+    <h3>Abstract</h3>
+    <p class="research-abstract">NeuroRow™ is a stroke-synchronous peripheral nervous sensing, display, and biofeedback system for rowing, paddling, and other cyclically periodic exercise activity that we developed in the 1980s. We brought this work to MIT in the 1990s, University of Toronto in the 2000s, and Stanford University in the mid 2010s and presently teach it as part of ongoing lectures and labs. It uses a S.W.I.M. (Sequential Wave Imprinting Machine) to spatialize muscle activity on its temporally persistent LED trace. Neurow works with the peripherhal nervous system by way of EMG (ElectroMyoGraphy), and, optionally also connects to the central nervous system by way of EEG (ElectroEncephaloGraphy), both of which are analyzed using the warblet chirplet transform that was originally designed for marine applications in 1991. Neurow facilitates neurofeedback during whole-body water-based exercises, e.g. using a waterproof S.W.I.M.and EMG system. We present some results from the use of Neurow in teaching undergradate and graduate students of Electrical and Computer Engineering at the University of Toronto in Canada where rowing is a popular sport owing to the close proximity to Lake Ontario and, in particular, the Ontario Place West Channel which is an ideal location for rowing. For teaching and research, we also created a dataset containing 1,347 segmented rowing strokes from six EMG-bearing rowers across 28 trials, plus 254 bicep-curl repetitions from two EMG-bearing subjects for comparison. We release the dataset, scripts, Croissant metadata, and leaderboard protocol as a reusable framework for larger rowing neurofeedback studies.</p>
+
+    <h3>Authors</h3>
+    <p>Steve Mann, Alexander Vicol, Kyle Simmons, Michel Herrera Viyella, Chris McGale, Chan Park, Aidin Hosseingholizadeh, Ming-Chang Tsai, Michel Kliot</p>
+
+    <h3>Links</h3>
+    <ul>
+      <li><a href="https://zenodo.org/records/20361445" target="_blank" rel="noopener">Paper in the Mersivity / WaterHCI 2026 Symposium Proceedings (Zenodo, open access)</a></li>
+      <li>Related project: <a href="../boardmusic/">Boardmusic</a></li>
+      <li>Related project: <a href="../triple-spring-swim/">Triple Spring SWIM</a></li>
+      <li>Related project: <a href="../watermann/">Watermann</a></li>
+      <li>Related project: <a href="../asymmetric-chirplet/">Asymmetric Chirplets</a></li>
+    </ul>
+
+    <p class="research-crumb"><a href="../#p-neurow">&larr; All projects</a></p>
+</main>
+<footer>
+  <p>This page is the project's page on mersivity.com, <a href="https://www.mersivity.com/research/neurow.htm">mersivity.com/research/neurow.htm</a>, word for word and with its own pictures, read on 15 Dec 2026. <a href="../">All projects</a> · <a href="../../">Cyborg Collective</a></p>
+</footer>
+</body>
+</html>

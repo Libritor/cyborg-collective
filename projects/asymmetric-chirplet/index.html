@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asymmetric Chirplets · Cyborg Collective</title>
+<meta name="description" content="Thirty years of chirplet transforms kept the same atom. A language-model-guided search found a better one for EEG.">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../projects.css?v=72e94888">
+<link rel="stylesheet" href="../../menu.css?v=22ed2d2a" data-site-menu>
+</head>
+<body class="projects-page project-page">
+<!-- site-menu: written by site_menu.py from menu.json; change those, not these lines -->
+<div id="site-menu" data-here="portfolio">
+<a class="sm-skip" href="#sm-after">Skip the menu</a>
+<input class="sm-switch" id="sm-switch" type="checkbox" aria-label="Show the whole list of pages">
+<div class="sm-top"><a class="sm-brand" href="../../" title="The front page: what the Cyborg Collective is, and who is sharing now"><b>6ense™</b>Cyborg Collective</a><p class="sm-tag">A window the person opens, not a feed that is taken.</p><p class="sm-by">Built by <a href="../../people/alexander-vicol/" title="Alexander Vicol built this site, with Steve Mann and the Mersivity team at the University of Toronto; what others made is credited on its own page. This opens the page under that name: what was measured, the papers, and a model that answers from them">Alexander Vicol</a></p><label class="sm-open" for="sm-switch">Menu</label></div>
+<nav aria-label="The pages of this site"><ul>
+<li><a href="../../" title="What the Cyborg Collective is, who is sharing now, and a way into everything else">Overview</a></li>
+<li><a href="../../projects/" title="The papers and projects of Alexander Vicol, who built this site, as cards that each open the project&#x27;s own page: what happens to a person, in brain and body, when the sensing and the computing are worn" aria-current="page">Portfolio</a></li>
+<li><a href="../../#people" title="The people who put their names to their data, and the models that answer from their papers, each made with the person&#x27;s agreement and never passed off as the person">People</a></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g3">Research</span><ul aria-labelledby="sm-g3"><li><a href="../../#record" title="Every recording behind the site, the poor ones too: when, how long, how good the contact was, and what was measured">The record</a></li><li><a href="../../#trust" title="How the site is kept honest: for every kind of number here, what was checked and what was not">Trust</a></li></ul></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g4">Live</span><ul aria-labelledby="sm-g4"><li><a href="../../#live" title="Who is sharing a headband at this moment, each under a pseudonym and only as much as they chose">Sharing now</a></li><li><a href="../../face/" title="Try it yourself, with no headband: your pulse and expression read in your own browser. Nothing is sent anywhere">Pulse by camera</a></li><li><a href="../../mood.html" title="How the room is doing, as people rate it themselves, counted anonymously from the phones that chose to be counted">Room mood</a></li></ul></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g5">3-D and sound</span><ul aria-labelledby="sm-g5"><li><a href="../../head/" title="A head from a real CT scan, shown with the person&#x27;s agreement, to turn and to open">A head</a></li><li><a href="../../scans/" title="Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer">Scans</a></li><li><a href="../../space/" title="Rooms rebuilt from a headset&#x27;s pictures, to walk through in 3-D">Rooms</a></li><li><a href="../../music/listen.html?relay=1" title="Music made from brain waves: the whole instrument, with its desk and its keys">The band</a></li></ul></li>
+</ul></nav>
+<p class="sm-by2">Built by <a href="../../people/alexander-vicol/" title="Alexander Vicol built this site, with Steve Mann and the Mersivity team at the University of Toronto; what others made is credited on its own page. This opens the page under that name: what was measured, the papers, and a model that answers from them">Alexander Vicol</a></p>
+</div><span id="sm-after" tabindex="-1"></span>
+<!-- /site-menu -->
+<main>
+    <p class="research-crumb"><a href="../#p-asymmetric-chirplet">&larr; All projects</a></p>
+
+    <h1><tt><strong>Asymmetric-Gaussian Chirplet Transform for EEG, by LLM-Guided Search for Chirplets</strong></tt></h1>
+
+    <p class="research-venue">
+      <strong>28th Annual Mersivity / WaterHCI Symposium 2026</strong><br />
+      Toronto and online, March 30 to May 10, 2026 &middot; Published in the symposium proceedings (open access on Zenodo)
+    </p>
+
+    <img width="720" src="asymmetric-chirplet.jpg" alt="Figure 1 of the paper: a symmetric Gaussian chirplet atom beside the discovered asymmetric one, which has a sharp onset and a slow decay" /> <br />
+    <p><small>Figure 1 of the paper: the classical symmetric Gaussian atom (left) and the discovered asymmetric one (right), a sharp onset and a slow decay, which is what real neural bursts look like.</small></p>
+
+    <p>The Adaptive Chirplet Transform breaks a signal into Gaussian-windowed chirps. Every version since 1995 has kept Mann and Haykin's symmetric Gaussian envelope. We asked an evolutionary search, guided by language models in the spirit of FunSearch, to propose other atoms, and the winner was a Gaussian with different left and right widths, a sharp onset and a slow decay, which is what real neural bursts look like. With an analytic gradient it reconstructs held-out EEG better at no extra cost, and the ladder of richer atoms keeps climbing to seven parameters. We also report, straight, where the gain does not transfer.</p>
+
+    <div class="research-gallery">
+      <figure>
+        <img loading="lazy" src="asymmetric-chirplet_g1.jpg" alt="Figure 2 of the paper: a bar chart ranking thirty chirplet atom families by held-out EEG reconstruction, the asymmetric Gaussian first" loading="lazy" />
+        <figcaption>Figure 2: thirty atom families ranked by held-out EEG reconstruction; the asymmetric-Gaussian families cluster at the top.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Abstract</h3>
+    <p class="research-abstract">The Adaptive Chirplet Transform (ACT) decomposes non-stationary signals into Gaussian-windowed chirps. Three decades of refinement have improved the optimiser but never questioned the atom: every version keeps Mann and Haykin's 1995 symmetric-Gaussian envelope and quadratic phase. We apply an LLM-guided evolutionary search, in the spirit of FunSearch, over a grammar of 30 envelope/phase atom families, and ask whether that atom is optimal for scalp EEG. An asymmetric-Gaussian envelope — a Gaussian with independent left and right widths — is the standout. Engineered to flagship grade with a closed-form analytic gradient and a diagonal-seeding trick that keeps the dictionary cost at baseline, the resulting transform (ACTv9Asym, 5 parameters) reduces held-out EEG reconstruction error by 4.6% (Wilcoxon p &lt; 10⁻¹³, better on 88% of epochs). The same pattern climbs: ACTv10 (6 params, +log phase) +6.3%, ACTv11 (7 params, also asymmetric chirp) +10.4% (p &lt; 10⁻¹⁵, 96% of epochs better), ACTv12 (8 params, also asymmetric log) only +10.7% — the ladder saturates at 7 parameters. The analytic gradient is what makes the ladder pay: without it, all higher-parameter variants reconstruct held-out EEG worse than the baseline by ≈20%. Two real downstream artifact tasks (jaw-vs-motion, rowing-vs-rest) are null — both are decided by coarse spectral structure that the baseline already captures — but a controlled synthetic shape-classification task picks up the reconstruction gain at every rung above v8 (+5.8 pts for v10, p = 0.003 on gradient boosting). The null is task-dependent, not transform-dependent.</p>
+
+    <h3>Authors</h3>
+    <p>Alexander Vicol, Steve Mann</p>
+
+    <h3>Links</h3>
+    <ul>
+      <li><a href="https://zenodo.org/records/20361445" target="_blank" rel="noopener">Paper in the Mersivity / WaterHCI 2026 Symposium Proceedings (Zenodo, open access)</a></li>
+      <li>Related project: <a href="../snow-chirplets/">Chirplets in the Snow</a></li>
+      <li>Related project: <a href="../gw-chirplet/">Chirplets for Gravitational Waves</a></li>
+      <li>Related project: <a href="https://www.mersivity.com/research/act-sleep-staging.htm">Chirplets for Sleep Staging</a></li>
+    </ul>
+
+    <p class="research-crumb"><a href="../#p-asymmetric-chirplet">&larr; All projects</a></p>
+</main>
+<footer>
+  <p>This page is the project's page on mersivity.com, <a href="https://www.mersivity.com/research/asymmetric-chirplet.htm">mersivity.com/research/asymmetric-chirplet.htm</a>, word for word and with its own pictures, read on 15 Dec 2026. <a href="../">All projects</a> · <a href="../../">Cyborg Collective</a></p>
+</footer>
+</body>
+</html>

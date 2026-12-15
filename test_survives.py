@@ -220,9 +220,10 @@ def file_checks():
         check(not leaks, "people/%s: a name somebody else typed is not on the page" % p["slug"], leaks)
         check("bpm" not in text or "not steady" in text or "steady" in text, "people/%s: a pulse is printed with its rule beside it" % p["slug"])
 
-    # projects: cards copied from the Publications page of mersivity.com, kept to one person's papers. The page is
-    # plain HTML with no script, every card's picture is in the repository, every card's paper names the person,
-    # and the page is the one the list gives
+    # projects (the site's portfolio): cards copied from the Publications page of mersivity.com, kept to one person's
+    # papers, and for each card the project's own page, copied from that site too. Plain HTML with no script; every
+    # picture is in the repository; every card's paper names the person; a card opens a page of this site, never
+    # another site; and the pages are the ones the lists give
     pj = json.loads(read("projects/cards.json"))
     cards = [c for g in pj["groups"] for c in g["cards"]]
     ptext = read("projects/index.html")
@@ -230,12 +231,52 @@ def file_checks():
     check(len(cards) >= 10 and not gone and "<script" not in ptext.lower(),
           "projects: a page with no script, and every card's picture is in the repository (%d cards)" % len(cards), gone[:3])
     check(all(pj["author"].split()[-1] in c["people"] for c in cards), "projects: every card's paper names %s among its authors" % pj["author"])
-    check(ptext.count('class="project-card"') == len(cards) and all('href="%s"' % c["link"] in ptext and html.escape(c["title"]) in ptext for c in cards),
-          "projects: the page is the one projects/cards.json gives (else run projects/build_projects.py)")
-    check('href="projects/"' in read("index.html").split("</nav>")[0], "home: the menu links to the projects")
+    opened = re.findall(r'<a class="project-card" id="p-([a-z0-9-]+)" data-type="[a-z ]+" href="([^"]+)"', ptext)
+    check(sorted(opened) == sorted((c["slug"], c["slug"] + "/") for c in cards) and all(html.escape(c["title"]) in ptext for c in cards),
+          "projects: every card opens the project's own page on this site, not another site (%d)" % len(opened),
+          [o for o in opened if o[1] != o[0] + "/"][:3])
+    copied = json.loads(read("projects/pages.json"))["pages"]
+    wrong = []
+    for c in cards:
+        rel = "projects/%s/index.html" % c["slug"]
+        if not os.path.exists(os.path.join(ROOT, *rel.split("/"))):
+            wrong.append(rel + ": not there")
+            continue
+        one = read(rel)
+        if "<script" in one.lower() or "<iframe" in one.lower():
+            wrong.append(rel + ": a script or a frame")
+        if one.count('<p class="research-crumb"><a href="../#p-%s">' % c["slug"]) != 2:
+            wrong.append(rel + ": no way back to its card, above and below")
+        h1 = re.search(r"<h1>(.*?)</h1>", one, re.S)                      # the title as read: tags off, entities read, spaces single
+        if not h1 or re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h1.group(1)))).strip() != c["full_title"]:
+            wrong.append(rel + ": the paper's title is not on it")
+        srcs = re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', one)
+        wrong += ["%s: a picture from elsewhere or not in the repository (%s)" % (rel, s) for s in srcs
+                  if "/" in s or not os.path.exists(os.path.join(ROOT, "projects", c["slug"], s))]
+        if sorted(set(srcs)) != sorted(copied[c["slug"]]["pictures"]):
+            wrong.append(rel + ": not the pictures pages.json names")
+        wrong += ["%s: a link to another project that leaves the site though that project has a page here (%s)" % (rel, s)
+                  for s in re.findall(r'href="https://www\.mersivity\.com/research/([a-z0-9-]+)\.htm"', one.split("<footer>")[0]) if s in copied]
+    check(len(copied) == len(cards) and not wrong,
+          "projects: each card's page is here with its pictures, no script, the paper's title, and the way back to its card (%d pages)" % len(copied), wrong[:4])
+    done = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(ROOT, "projects", "build_projects.py"), "--check"], capture_output=True, text=True)
+    check(done.returncode == 0, "projects: the pages are the ones cards.json, pages.json and own.json give (else run projects/build_projects.py)",
+          (done.stdout or done.stderr).strip()[-300:])
+    check('href="projects/"' in read("index.html").split("</nav>")[0] and ">Portfolio</a>" in read("index.html").split("</nav>")[0],
+          "home: the menu's Portfolio opens the projects")
+    # narrowing to one type of project: the types and each card's types are own.json's, and the row of plain radio
+    # buttons that does it (no script) has one for every type and one for all
+    own = json.loads(read("projects/own.json"))
+    kinds = [k["id"] for k in own["types"]]
+    every = [c["slug"] for c in cards] + [m["slug"] for m in own["projects"]]
+    untyped = [s for s in every if not own["type_of"].get(s, "").split() or [k for k in own["type_of"][s].split() if k not in kinds]]
+    check(len(kinds) >= 3 and not untyped and sorted(own["type_of"]) == sorted(every), "projects: every card has one or more of the types of project own.json names (%d types)" % len(kinds), untyped[:4])
+    check(re.findall(r'<input class="pf" type="radio" name="type" id="t-([a-z]+)"( checked)?>', ptext) == [("all", " checked")] + [(k, "") for k in kinds]
+          and all('<label for="t-%s">' % k in ptext for k in ["all"] + kinds)
+          and all('data-type="%s"' % own["type_of"][s] in ptext for s in every),
+          "projects: a plain radio button for every type and one for all, each with its label, and every card carries its types")
     # what the site adds itself (projects/own.json): a paragraph whose links land on cards of the page, the
     # conversations (a picture and words each), and projects with no page yet, drawn as cards that open nothing
-    own = json.loads(read("projects/own.json"))
     talks = own["conversations"]["items"]
     mine = own["projects"]
     lost = [x for x in [t["img"] for t in talks] + [m["slug"] + ".jpg" for m in mine] if not os.path.exists(os.path.join(ROOT, "projects", "img", x))]
@@ -244,38 +285,18 @@ def file_checks():
           "projects: the UCL picture says only that the call took place, and nothing of what was said on it", [t["said"] for t in ucl])
     check(len(talks) >= 3 and not lost and all('src="img/%s"' % t["img"] in ptext and html.escape(t["who"]) in ptext and t["alt"] and t["said"] for t in talks),
           "projects: every conversation has its picture in the repository, a name, words, and a description of the picture (%d)" % len(talks), lost[:3])
-    check(all('<div class="project-card own" id="p-%s">' % m["slug"] in ptext and not m["link"] for m in mine) and ptext.count('class="project-card own"') == len(mine),
+    check(all('<div class="project-card own" id="p-%s" data-type=' % m["slug"] in ptext and not m["link"] for m in mine) and ptext.count('class="project-card own"') == len(mine),
           "projects: a project with no page yet is a card that opens nothing (%d)" % len(mine))
     aims = re.findall(r'<p class="tag thread">.*?</p>', ptext, re.S)
     hrefs = [h for a in aims for h in re.findall(r'href="#(p-[a-z0-9-]+)"', a)]
     check(len(aims) == len(own["thread"]) and len(hrefs) >= 6 and all('id="%s"' % h in ptext for h in hrefs),
           "projects: every link in the paragraph on the thread lands on a card of the page (%d links)" % len(hrefs), [h for h in hrefs if 'id="%s"' % h not in ptext])
-    # portfolio: a short selection in pictures, written by portfolio/build_portfolio.py from portfolio/portfolio.json. A piece
-    # that names a paper takes its venue, authors and link from the cards, so it cannot disagree with the Projects page.
-    pf = json.loads(read("portfolio/portfolio.json"))
+    # portfolio/: the projects page is the portfolio. The address of the earlier page (it is in links given out)
+    # passes the visitor on to the cards, with a plain link beside the instruction to the browser, and no script
     ftext = read("portfolio/index.html")
-    pieces = [x for g in pf["groups"] for x in g["pieces"]]
-    lost = [x["img"] for x in pieces if not os.path.exists(os.path.join(ROOT, "portfolio", "img", x["img"] + ".jpg"))]
-    check("<script" not in ftext.split("<!-- /site-menu -->")[-1] and len(pieces) >= 12 and not lost,
-          "portfolio: a page with no script, and every piece's picture is in the repository (%d pieces)" % len(pieces), lost[:3])
-    by = {c["slug"]: c for c in cards}
-    named = [x for x in pieces if x.get("slug")]
-    check(all(x["slug"] in by and 'href="%s"' % html.escape(by[x["slug"]]["link"]) in ftext and html.escape(by[x["slug"]]["venue"]) in ftext for x in named),
-          "portfolio: a piece that names a paper carries that card's venue and opens its page (%d of %d pieces)" % (len(named), len(pieces)),
-          [x["slug"] for x in named if x["slug"] not in by][:3])
-    check(all(x["alt"] and x["words"] and x["title"] and 'id="w-%s"' % x["img"] in ftext for x in pieces), "portfolio: every piece has a title, words, and a description of its picture")
-    tiles = pf["tiles"]["items"]
-    check(len(tiles) == 4 and all('<b>%d</b><span>%s</span>' % (t["n"], html.escape(t["words"])) in ftext for t in tiles) and pf["tiles"].get("source"),
-          "portfolio: the four numbers under the name are the ones portfolio.json gives, and it says where they are from")
-    press = pf["press"]["items"]
-    check(len(press) >= 3 and all(i["href"].startswith("https://") and 'href="%s"' % html.escape(i["href"]) in ftext and html.escape(i["headline"]) in ftext for i in press),
-          "portfolio: every line of the press opens the outlet's own page (%d)" % len(press))
-    quiet = re.sub(r"<[^>]+>", " ", ftext).lower()
-    check(not re.search(r"\bapplication\b|\bapplying\b|\badmission", quiet) and "@" not in quiet.replace("@media", ""),
-          "portfolio: the page gives no e-mail address and says nothing of any application")
-    done = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "portfolio", "build_portfolio.py"), "--check"], capture_output=True, text=True)
-    check(done.returncode == 0, "portfolio: the page is the one portfolio.json and the cards give (else run portfolio/build_portfolio.py)", (done.stdout or done.stderr).strip()[-200:])
-    check('href="portfolio/"' in read("index.html").split("</nav>")[0], "home: the menu links to the portfolio")
+    check('<meta http-equiv="refresh" content="0; url=../projects/">' in ftext and '<a href="../projects/">' in ftext and "<script" not in ftext.lower()
+          and sorted(os.listdir(os.path.join(ROOT, "portfolio"))) == ["index.html"],
+          "portfolio/: the old address passes the visitor on to the projects, by a plain link too, and holds nothing else")
 
 
 # ------------------------------------------------------------------ the pages in a browser, layers taken away
@@ -557,7 +578,7 @@ def browser_checks(url, serve):
         pg.context.close()
 
         print("7. a phone: nothing slides sideways")
-        for path in ("", "record.html", "space/", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/", "projects/", "portfolio/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
+        for path in ("", "record.html", "space/", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/", "projects/", "projects/sixense/", "projects/eye-as-a-camera/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
             pg, _ = page(width=390, height=844)
             pg.goto(url + path, wait_until="load")
             if path == "":
@@ -624,7 +645,9 @@ def browser_checks(url, serve):
           return { cards: document.querySelectorAll('a.project-card').length, groups: document.querySelectorAll('main > section > h2').length,
             broken: [...document.images].filter(i => !i.naturalWidth).map(i => i.getAttribute('src')),
             across: tops.filter(t => t === tops[0]).length,
-            away: [...document.querySelectorAll('a.project-card')].filter(a => !a.href.startsWith('https://www.mersivity.com/research/')).length,
+            away: [...document.querySelectorAll('a.project-card')].filter(a => a.href !== new URL(a.id.slice(2) + '/', location.href).href).length,
+            shown: [...document.querySelectorAll('.project-card')].filter(c => c.getClientRects().length).length,
+            corners: [...new Set([...document.querySelectorAll('.project-card, .talk')].map(c => getComputedStyle(c).borderTopLeftRadius))],
             untitled: [...document.querySelectorAll('.project-card')].filter(a => !a.querySelector('.card-title').textContent.trim() || !a.querySelector('.card-venue').textContent.trim() || !a.querySelector('img').alt).length,
             own: document.querySelectorAll('div.project-card.own').length,
             talks: [...document.querySelectorAll('.talks .talk')].map(f => { const i = f.querySelector('img').getBoundingClientRect(), c = f.querySelector('figcaption').getBoundingClientRect();
@@ -633,7 +656,7 @@ def browser_checks(url, serve):
         pg, errors = page(js=False, width=1440)
         pg.goto(url + "projects/", wait_until="load")
         r = pg.evaluate(look)
-        check(r["cards"] == want and r["groups"] == sections and pg.inner_text("h1").strip() == "Projects" and not errors,
+        check(r["cards"] == want and r["groups"] == sections and pg.inner_text("h1").strip() == "Portfolio" and not errors,
               "projects/, scripts off: every card is on the page under its group's heading (%d cards, %d groups)" % (want, len(pj["groups"])), r)
         check(r["own"] == len(own["projects"]) and "cyborg psychology" in pg.inner_text("header").lower(),
               "projects/: the thread is named at the top, and the site's own project stands among the cards (%d)" % r["own"], r["own"])
@@ -648,9 +671,38 @@ def browser_checks(url, serve):
         except Exception:
             pass
         check(pg.evaluate(seen) and pg.url.endswith("#p-sixense"), "projects/: a link in the paragraph on the thread brings its card into view")
-        check(not r["broken"] and not r["untitled"] and not r["away"], "projects/: every card has its picture, a title, a venue, and opens its paper's page on mersivity.com", r)
+        check(not r["broken"] and not r["untitled"] and not r["away"], "projects/: every card has its picture, a title, a venue, and opens the project's page on this site", r)
+        check(r["corners"] == ["0px"], "projects/: the cards and the conversations have square corners, as on mersivity.com", r["corners"])
         check(r["across"] == 5, "projects/, a wide screen: five cards across", r["across"])
         check(pg.locator('.crumbs a[href="../"]').count() == 1 and pg.locator('header a[href="../people/alexander-vicol/"]').count() == 1, "projects/: the page leads back to the home page and to its author's page")
+        # narrowed to one type of project, still with scripts off: only that type's cards are left, and all come back
+        kind = own["type_of"]
+        for k in (own["types"][0]["id"], own["types"][-1]["id"]):
+            n = sum(1 for v in kind.values() if k in v.split())
+            pg.locator('.project-filter label[for="t-%s"]' % k).click()
+            f = pg.evaluate(look)
+            check(f["shown"] == n and 0 < n < len(kind) and not pg.locator("#conversations").is_visible(),
+                  "projects/, scripts off, narrowed to one type (%s): its %d cards are left and the rest are gone" % (k, n), f["shown"])
+        pg.locator('.project-filter label[for="t-all"]').click()
+        check(pg.evaluate(look)["shown"] == len(kind) and pg.locator("#conversations").is_visible(), "projects/: \"All\" brings every card back")
+        # a card opens the project's page on this site, with its pictures, and the page leads back to its card
+        pg.locator("#p-watermann").click()
+        pg.wait_for_load_state("load")
+        one = pg.evaluate("""async () => { for (const i of document.images) i.loading = 'eager';
+          await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+          return { h1: document.querySelector('h1').innerText, pictures: document.images.length, broken: [...document.images].filter(i => !i.naturalWidth).length,
+            sideways: document.documentElement.scrollWidth - innerWidth, back: document.querySelectorAll('.research-crumb a').length }; }""")
+        check(pg.url == url + "projects/watermann/" and one["h1"].startswith("Watermann") and one["pictures"] >= 2 and not one["broken"] and one["sideways"] <= 0 and one["back"] == 2 and not errors,
+              "projects/: a card opens the project's own page on this site, with its title and its pictures", (pg.url, one, errors[:2]))
+        pg.locator(".research-crumb a").first.click()
+        pg.wait_for_load_state("load")
+        check(pg.url == url + "projects/#p-watermann", "projects/watermann/: the line at the top leads back to its card", pg.url)
+        pg.goto(url + "portfolio/", wait_until="load")
+        try:
+            pg.wait_for_url(url + "projects/", timeout=15000)
+        except Exception:
+            pass
+        check(pg.url == url + "projects/", "portfolio/: the old address lands on the projects", pg.url)
         pg.context.close()
         pg, _ = page(width=390, height=844)
         pg.goto(url + "projects/", wait_until="load")
@@ -661,7 +713,7 @@ def browser_checks(url, serve):
         pg, _ = page(js=False)
         pg.goto(url, wait_until="load")
         link = pg.locator('nav a[href="projects/"]')
-        check(link.count() == 1 and link.is_visible() and link.inner_text().strip() == "Projects", "home, scripts off: the menu opens the projects")
+        check(link.count() == 1 and link.is_visible() and link.inner_text().strip() == "Portfolio", "home, scripts off: the menu's Portfolio opens the projects")
         pg.context.close()
         b.close()
 

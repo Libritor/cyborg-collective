@@ -1,5 +1,87 @@
 {
- "about": "What this page adds to the cards read from mersivity.com (cards.json): the thread through the work, the conversations, and projects the Mersivity page does not list yet. Written by hand; build_projects.py lays it out. In 'thread', [words](slug) links to that card on this page.",
+ "about": "What this page adds to the cards read from mersivity.com (cards.json): the types of project the cards can be narrowed to ('types', in the order shown) and each card's types ('type_of': one or more type ids, with spaces between), the thread through the work, the conversations, and projects the Mersivity page does not list yet. Written by hand; build_projects.py lays it out and stops if a card has no type. In 'thread', [words](slug) links to that card on this page.",
+ "types": [
+  {
+   "id": "brain",
+   "label": "Brain sensing"
+  },
+  {
+   "id": "xr",
+   "label": "Extended reality"
+  },
+  {
+   "id": "water",
+   "label": "Water"
+  },
+  {
+   "id": "health",
+   "label": "Health and access"
+  },
+  {
+   "id": "play",
+   "label": "Games and music"
+  },
+  {
+   "id": "built",
+   "label": "Devices and tools"
+  },
+  {
+   "id": "signals",
+   "label": "Signals and theory"
+  },
+  {
+   "id": "rights",
+   "label": "Rights and trust"
+  }
+ ],
+ "type_of": {
+  "cocaine-buzzkill": "brain xr play",
+  "watermann": "brain water play",
+  "state-of-float": "brain water",
+  "mind-over-music": "brain water play",
+  "brain-data-visualization": "brain xr",
+  "boardmusic": "water play",
+  "swiminalization": "water rights",
+  "submersivity": "water xr built",
+  "telekolympographic-swim": "water xr",
+  "state-of-flight": "brain",
+  "cold-plunge-mini-golf": "brain water health play",
+  "snow-chirplets": "brain signals",
+  "hbot-state-of-study": "brain health",
+  "hbot-state-of-sleep": "brain health",
+  "eeg-word-keyboard": "brain health",
+  "colour-sense-xr": "xr health",
+  "elevator-xr": "xr health",
+  "diashoe": "health built",
+  "xraudinary": "xr health",
+  "metaveillance-vehicle": "built rights",
+  "mindmesh": "brain built",
+  "neurow": "built",
+  "basin-master-plan": "water health",
+  "muse-flow": "brain play",
+  "social-xr": "brain xr rights",
+  "muselog": "brain built",
+  "xr-cooking": "xr built",
+  "tremblecv": "xr health",
+  "asymmetric-chirplet": "brain signals",
+  "gw-chirplet": "signals",
+  "safety-ai": "brain signals rights",
+  "trust-hri": "brain rights",
+  "proof-by-simulation": "signals",
+  "sixense": "brain rights",
+  "eye-as-a-camera": "brain xr",
+  "abc-vehicraft": "brain water built",
+  "mind-over-motor": "brain built",
+  "triple-spring-swim": "signals built",
+  "eye-exam": "brain xr health",
+  "ear-as-an-xphone": "brain signals",
+  "buzzkill-cold-plunge": "brain xr water play",
+  "state-of-strobe": "brain xr health",
+  "opentactile": "built",
+  "banning-bicycles": "rights health",
+  "mind-to-matter": "brain built",
+  "whonote": "xr"
+ },
  "thread": [
   "The thread is cyborg psychology: what happens to a person, in brain and body, when the sensing and the computing are worn. It is measured on the wearer, mostly outside the lab: wearable EEG while [floating on Lake Ontario](state-of-float), in [an aircraft cabin](state-of-flight), [moving through snow](snow-chirplets), [inside a hyperbaric chamber](hbot-state-of-study) and [straight after a cold plunge](buzzkill-cold-plunge); [music](mind-over-music), [a game](watermann) and [a small car](mind-over-motor) that the wearer's brain state plays into; and aids that put [captions where the sound comes from](xraudinary) or [read an eye exam from the brain](eye-exam).",
   "The other half is whom the worn technology answers to: [sharing a brain signal on the wearer's own terms](sixense), [a score shared between two people with no emotion recognition claimed](social-xr), [when a model on a headband should not adapt](safety-ai), and [whether one signal can stand in for trust in a robot](trust-hri)."
@@ -32,17 +114,6 @@
     "from": "the figure made for the interview notes, from a screenshot of the call of 25 Nov 2026"
    },
    {
-    "img": "talk-ucl.jpg",
-    "width": 1000,
-    "height": 542,
-    "who": "UCL",
-    "where": "University College London",
-    "when": "23 November 2026",
-    "said": "On a call with Suhan and Kio of UCL.",
-    "alt": "Two windows of a video call, labelled Suhan - UCL and kio - ucl: a man in headphones and a woman in front of bookshelves, both smiling",
-    "from": "a screenshot of the call of 23 Nov 2026, cut down to the two windows of the people from UCL; the others on the call are not shown"
-   },
-   {
     "img": "talk-htic.jpg",
     "width": 1000,
     "height": 539,
@@ -52,6 +123,17 @@
     "said": "On a call with the HTIC club at MIT.",
     "alt": "A video call with six people, each in their own window, smiling at the camera",
     "from": "mersivity.com/collaborations.htm, where it is published (figs/collaborations/htic_mit.jpg)"
+   },
+   {
+    "img": "talk-ucl.jpg",
+    "width": 1000,
+    "height": 542,
+    "who": "UCL",
+    "where": "University College London",
+    "when": "23 November 2026",
+    "said": "On a call with Suhan and Kio of UCL.",
+    "alt": "Two windows of a video call, labelled Suhan - UCL and kio - ucl: a man in headphones and a woman in front of bookshelves, both smiling",
+    "from": "a screenshot of the call of 23 Nov 2026, cut down to the two windows of the people from UCL; the others on the call are not shown"
    },
    {
     "img": "talk-mit-rap.jpg",

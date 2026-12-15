@@ -1,37 +1,52 @@
-"""The Projects page: the cards of www.mersivity.com/projects.htm that one person is an author of.
+"""The projects of one person, as mersivity.com shows them: a page of cards, and a page for each project.
 
-    python projects/build_projects.py --fetch     read mersivity.com again: rewrites cards.json and img/
-    python projects/build_projects.py             write index.html from cards.json
+    python projects/build_projects.py --fetch     read mersivity.com again: rewrites cards.json, pages.json and the pictures
+    python projects/build_projects.py             write the pages from cards.json, pages.json and own.json
+    python projects/build_projects.py --check     change nothing; fail if a page is not what those three give
 
-The Mersivity page lists every paper of the team as a card (picture, short title, venue, one line) in groups, and
-each card opens that paper's own page there, which names the authors. --fetch reads the page, then each paper's
-page, keeps the cards whose authors include AUTHOR, in the page's own order and groups, and copies their pictures
-here (the site loads nothing from another site). What a card says is copied word for word. Cards that are left out
-are listed in cards.json under "left_out", with the authors their pages give, so the choice can be checked.
+www.mersivity.com/projects.htm lists every paper of the team as a card (a square picture, a short title, the venue,
+one line), in groups, and each card opens that paper's own page there (research/<slug>.htm): the full title, the
+venue, pictures, a summary, the abstract, the authors and the links. --fetch reads the page, then each paper's page,
+and keeps the cards whose authors include AUTHOR, in the page's own order and groups. What a card says and what a
+paper's page says are copied word for word, and every picture is copied here (the site loads nothing from another
+site): a card's picture to img/<slug>.jpg, a page's pictures to <slug>/. Cards that are left out are listed in
+cards.json under "left_out", with the authors their pages give, so the choice can be checked.
 
-own.json, written by hand, is what this site adds to that: the paragraph on the thread through the work (it links
-to cards on the page), the conversations (a picture and a line each), and projects the Mersivity page does not list
-yet, which are drawn as the same card but open nothing. Their pictures sit in img/ beside the copied ones.
+The pages written are index.html (the cards: this is the site's portfolio) and <slug>/index.html for each card, so a
+card opens the project's page on this site, as it does on mersivity.com. Inside a project's page a link to another
+project goes to that project's page here if it has one, and to mersivity.com if not. ../portfolio/index.html, the
+address of an earlier page, is written as a plain page that passes the visitor on to the cards.
 
-Only the standard library is used. A page here has no script: it is plain HTML and one small stylesheet.
+own.json, written by hand, is what this site adds: the types of project the cards can be narrowed to and each
+card's types, the paragraph on the thread through the work (it links to cards on the page), the conversations (a
+picture and a line each), and projects the Mersivity page does not list yet, which are drawn as the same card but
+open nothing. Their pictures sit in img/ beside the copied ones.
+
+Only the standard library is used. No page here has a script: narrowing the cards to one type is done by the
+stylesheet, from a row of plain radio buttons.
 """
 import datetime
+import hashlib
 import html
 import http.client
+import importlib.util
 import json
 import os
 import re
+import shutil
 import sys
 import time
 import urllib.request
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
 SITE = "https://www.mersivity.com/"
 SOURCE = SITE + "projects.htm"
 AUTHOR = "Alexander Vicol"
 MATCH = "Vicol"                                   # how the author is looked for in a paper's author line
 PERSON_PAGE = "../people/alexander-vicol/"
+MENU_PLACE = "portfolio"                          # the entry of menu.json these pages stand under
 
 # What is said under each group's heading here. The headings themselves are the Mersivity page's.
 LEADS = {
@@ -63,10 +78,16 @@ def text(fragment):
 
 def write(path, data):
     """Whole file or nothing: written beside the target, then moved over it."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "wb") as f:
         f.write(data if isinstance(data, bytes) else data.encode("utf-8"))
     os.replace(tmp, path)
+
+
+def load(name):
+    with open(os.path.join(HERE, name), encoding="utf-8") as f:
+        return json.load(f)
 
 
 CARD = re.compile(
@@ -78,6 +99,24 @@ CARD = re.compile(
     r'<div class="card-venue">(?P<venue>.*?)</div>\s*'
     r'<div class="card-blurb">(?P<blurb>.*?)</div>', re.S)
 GROUP = re.compile(r'<h3 class="grid-group" id="group-(?P<id>[a-z0-9]+)">(?P<title>.*?)\s*<small>', re.S)
+CRUMB = re.compile(r'[ \t]*<p class="research-crumb">.*?</p>[ \t]*\n?', re.S)
+FIG = re.compile(r'src="\.\./figs/research2026/([A-Za-z0-9_.-]+?)(?:\?[^"]*)?"')
+PICTURE = (".jpg", ".jpeg", ".png", ".gif", ".webp")
+
+
+def body_of(paper, slug):
+    """What a paper's page says between its two "back to the list" lines: the title, the venue, the pictures, the
+    summary, the abstract, the authors and the links, as that page's own HTML."""
+    main = paper[paper.index("<main>") + len("<main>"):paper.index("</main>")]
+    crumbs = list(CRUMB.finditer(main))
+    if len(crumbs) != 2:
+        sys.exit("research/%s.htm has %d lines back to the list, not two: its markup has changed" % (slug, len(crumbs)))
+    body = main[crumbs[0].end():crumbs[1].start()].strip("\n")
+    rest = re.sub(r'src="\.\./figs/research2026/[^"]+"', "", body)
+    odd = re.findall(r'\bsrc="([^"]*)"', rest)
+    if odd or "<script" in body.lower() or "<iframe" in body.lower() or "<style" in body.lower():
+        sys.exit("research/%s.htm carries something this builder does not copy (%s): look at it first" % (slug, odd[:2] or "a script, a frame or a style"))
+    return body
 
 
 def fetch():
@@ -88,7 +127,7 @@ def fetch():
     said = grid.count('class="project-card"')
     if said != sum(1 for m in marks if m[1] == "card"):
         sys.exit("the page has %d cards but %d were read: its markup has changed" % (said, sum(1 for m in marks if m[1] == "card")))
-    groups, left_out = [], []
+    groups, left_out, pages = [], [], {}
     os.makedirs(os.path.join(HERE, "img"), exist_ok=True)
     for _, kind, m in sorted(marks, key=lambda t: t[0]):
         if kind == "group":
@@ -109,25 +148,40 @@ def fetch():
             "full_title": text(full.group(1)) if full else "",
             "people_label": text(who.group(1)) if who else "",
             "people": people,
-            "link": SITE + "research/%s.htm" % slug,
+            "link": slug + "/",                   # the project's page on this site
+            "source": SITE + "research/%s.htm" % slug,
         }
         if MATCH not in people:
             left_out.append({"slug": slug, "title": card["title"], "group": groups[-1]["id"], "people": people})
             print("  left out  %-30s %s" % (slug, people[:90] or "(the page names nobody)"))
             continue
         write(os.path.join(HERE, "img", slug + ".jpg"), get(SITE + m.group("img").split("?")[0], binary=True))
+        body = body_of(paper, slug)
+        names = []
+        for name in FIG.findall(body):            # the page's pictures, copied beside the page that will show them
+            if name not in names:
+                names.append(name)
+                write(os.path.join(HERE, slug, name), get(SITE + "figs/research2026/" + name, binary=True))
+        for name in os.listdir(os.path.join(HERE, slug)) if os.path.isdir(os.path.join(HERE, slug)) else []:
+            if name.lower().endswith(PICTURE) and name not in names:
+                os.remove(os.path.join(HERE, slug, name))          # a picture the page no longer shows
+        pages[slug] = {"body": FIG.sub(lambda f: 'src="%s"' % f.group(1), body), "pictures": names}
         groups[-1]["cards"].append(card)
-        print("  kept      %-30s %s" % (slug, card["venue"]))
+        print("  kept      %-30s %-28s %d pictures" % (slug, card["venue"], len(names)))
     kept = {c["slug"] for g in groups for c in g["cards"]}
-    own = json.load(open(os.path.join(HERE, "own.json"), encoding="utf-8"))
+    own = load("own.json")
     ours = {p["slug"] for p in own.get("projects", [])} | {t["img"][:-4] for t in (own.get("conversations") or {}).get("items", [])}
     for name in os.listdir(os.path.join(HERE, "img")):                  # a picture whose card is gone goes too
         if name.endswith(".jpg") and name[:-4] not in kept and name[:-4] not in ours:
             os.remove(os.path.join(HERE, "img", name))
-    data = {"source": SOURCE, "fetched": datetime.date.today().isoformat(), "author": AUTHOR,
-            "groups": [g for g in groups if g["cards"]], "left_out": left_out}
+    today = datetime.date.today().isoformat()
+    data = {"source": SOURCE, "fetched": today, "author": AUTHOR, "groups": [g for g in groups if g["cards"]], "left_out": left_out}
     write(os.path.join(HERE, "cards.json"), json.dumps(data, indent=1, ensure_ascii=False) + "\n")
-    print("%d cards kept in %d groups, %d left out" % (len(kept), len(data["groups"]), len(left_out)))
+    write(os.path.join(HERE, "pages.json"), json.dumps({
+        "about": "What each kept paper's page on mersivity.com says between its two lines back to the list, as that page's own HTML, with its pictures' addresses cut down to their file names (the files are in <slug>/). Written by build_projects.py --fetch; not by hand.",
+        "source": SITE + "research/", "fetched": today, "pages": pages}, indent=1, ensure_ascii=False) + "\n")
+    print("%d cards kept in %d groups, %d left out, %d pictures on the projects' pages" % (
+        len(kept), len(data["groups"]), len(left_out), sum(len(p["pictures"]) for p in pages.values())))
 
 
 def esc(s):
@@ -144,48 +198,118 @@ def threaded(paragraph, slugs):
     return "".join(re.sub(r"\[([^\]]+)\]\(([a-z0-9-]+)\)", link, p) if p.startswith("[") else esc(p) for p in parts)
 
 
-def build():
-    data = json.load(open(os.path.join(HERE, "cards.json"), encoding="utf-8"))
-    own = json.load(open(os.path.join(HERE, "own.json"), encoding="utf-8"))
+def look_version():
+    """The stylesheet's address changes when the stylesheet does, so no browser keeps an old look."""
+    with open(os.path.join(HERE, "projects.css"), "rb") as f:
+        return hashlib.sha1(f.read().replace(b"\r\n", b"\n")).hexdigest()[:8]
+
+
+def here_body(body, kept):
+    """A paper's page, as copied, made to stand on this site: a link to another project goes to that project's page
+    here if it has one and to mersivity.com if not, the first picture is fetched at once and the rest as they come
+    near, and a link that opens a new window does not hand the new page this one."""
+    def href(m):
+        v = m.group(1)
+        other = re.fullmatch(r"([a-z0-9-]+)\.htm(?:#.*)?", v)
+        if other:                                 # another project: its page here if it has one
+            return 'href="../%s/"' % other.group(1) if other.group(1) in kept else 'href="%sresearch/%s.htm"' % (SITE, other.group(1))
+        if v.startswith("../projects.htm"):
+            return 'href="../"'
+        if re.fullmatch(r"https?://(?:www\.)?6ense\.com/?", v):
+            return 'href="../../"'
+        if v.startswith("../"):                   # anything else of the Mersivity site stays there
+            return 'href="%s%s"' % (SITE, v[3:])
+        return m.group(0)
+    body = re.sub(r'href="([^"]*)"', href, body)
+    body = re.sub(r'(href="\.\./\.\./")\s+target="_blank"(?:\s+rel="noopener")?', r"\1", body)      # this site, in this window
+    body = re.sub(r'(<a\b[^>]*target="_blank")(?![^>]*\brel=)', r'\1 rel="noopener"', body)
+    seen = []
+
+    def picture(m):
+        seen.append(1)
+        return m.group(0) if len(seen) == 1 else m.group(0) + ' loading="lazy"'
+    return re.sub(r"<img\b", picture, body)
+
+
+def pages_of():
+    """Every page this builder writes, as {path from the site's root: text}, before the site's menu is put on."""
+    data, own, copied = load("cards.json"), load("own.json"), load("pages.json")
     groups = data["groups"]
     papers = sum(len(g["cards"]) for g in groups)
+    kept = {c["slug"] for g in groups for c in g["cards"]}
     for p in own.get("projects", []):                 # a project this site lists itself goes last in its group
         next(g for g in groups if g["id"] == p["group"])["cards"].append(dict(p, own=True, badge="", full_title=p["title"]))
-    total = sum(len(g["cards"]) for g in groups)
+    cards = [c for g in groups for c in g["cards"]]
+    total = len(cards)
     more = total - papers
-    slugs = {c["slug"] for g in groups for c in g["cards"]}
+    slugs = {c["slug"] for c in cards}
+    types = own["types"]
+    known = [t["id"] for t in types]
+    kind = own["type_of"]
+    for c in cards:                                   # every card says what type of project it is, in own.json's words
+        mine = kind.get(c["slug"], "").split()
+        if not mine or [t for t in mine if t not in known]:
+            sys.exit("own.json: type_of must give %s one or more of %s (it gives %r)" % (c["slug"], known, kind.get(c["slug"])))
+    stray = sorted(set(kind) - slugs)
+    if stray:
+        sys.exit("own.json: type_of names cards that are not on the page: %s" % stray)
+    count = {t: sum(1 for c in cards if t in kind[c["slug"]].split()) for t in known}
     talks = own.get("conversations") or {"items": []}
     when = datetime.date.fromisoformat(data["fetched"])
     stamp = "%d %s %d" % (when.day, when.strftime("%b"), when.year)
-    version = datetime.date.today().strftime("%Y%m%d")
+    version = look_version()
     jumps = [(g["id"], g["title"], len(g["cards"])) for g in groups]
     if talks["items"]:
         jumps.insert(0, (talks["id"], talks["title"], len(talks["items"])))
+
+    # ---- the cards
+    # Narrowing to one type of project with no script: a radio button for each type stands before the groups, and
+    # the rules below (one set per type) take away the cards that are not of the chosen type, and a group left empty.
+    rules = []
+    for t in known:
+        empty = [g["id"] for g in groups if not any(t in kind[c["slug"]].split() for c in g["cards"])]
+        rules.append('#t-%s:checked ~ section .project-card:not([data-type~="%s"])%s { display: none; }'
+                     % (t, t, "".join(", #t-%s:checked ~ #%s, #t-%s:checked ~ .project-groups a[href=\"#%s\"]" % (t, g, t, g) for g in empty)))
+    rules.append(", ".join('#t-%s:checked ~ .project-filter label[for="t-%s"]' % (t, t) for t in ["all"] + known)
+                 + " { background: var(--pj-on); color: var(--pj-on-ink); outline-color: var(--pj-on); }")
+    rules.append(", ".join('#t-%s:focus-visible ~ .project-filter label[for="t-%s"]' % (t, t) for t in ["all"] + known)
+                 + " { box-shadow: 0 0 0 3px var(--pj-ring); }")
     out = []
     out.append("""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Projects · Cyborg Collective</title>
-<meta name="description" content="The papers and projects %s is an author of, with Steve Mann and the Mersivity team at the University of Toronto: cyborg psychology, brain sensing, extended reality, wearables and water.">
+<title>Portfolio · Cyborg Collective</title>
+<meta name="description" content="The papers and projects %s is an author of, with Steve Mann and the Mersivity team at the University of Toronto: cyborg psychology, brain sensing, extended reality, wearables and water. Each has its own page.">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="projects.css?v=%s">
+<style>
+%s
+</style>
 </head>
 <body class="projects-page">
 <main>
 <header class="top">
   <p class="crumbs"><a href="../">Cyborg Collective</a></p>
-  <h1>Projects</h1>
-  <p class="tag">The %d papers and projects on mersivity.com that <a href="%s">%s</a>, who built this site, is an author of, with Steve Mann and the Mersivity team at the University of Toronto%s. Each card opens the project's own page on mersivity.com: a summary, the abstract, the authors and the link to the paper. A short selection, in pictures, is on the <a href="../portfolio/">Portfolio</a> page.</p>
+  <h1>Portfolio</h1>
+  <p class="tag">The %d papers and projects on mersivity.com that <a href="%s">%s</a>, who built this site, is an author of, with Steve Mann and the Mersivity team at the University of Toronto%s. Each card opens the project's own page: a summary, pictures, the abstract, the authors and the link to the paper.</p>
 %s
 </header>
+<input class="pf" type="radio" name="type" id="t-all" checked>
+%s
 <nav class="project-groups" aria-label="Groups on this page">
   %s
-</nav>""" % (esc(data["author"]), version, papers, PERSON_PAGE, esc(data["author"]),
+</nav>
+<div class="project-filter" role="group" aria-label="Show one type of project">
+  <span class="pf-cap">Type of project</span>
+  <label for="t-all">All <small>(%d)</small></label>%s
+</div>""" % (esc(data["author"]), version, "\n".join(rules), papers, PERSON_PAGE, esc(data["author"]),
              ", and %s more in progress" % ("one" if more == 1 else more) if more else "",
              "\n".join('  <p class="tag thread">%s</p>' % threaded(p, slugs) for p in own.get("thread", [])),
-             "".join('<a href="#%s">%s <small>(%d)</small></a>' % (i, esc(t), n) for i, t, n in jumps)))
+             "\n".join('<input class="pf" type="radio" name="type" id="t-%s">' % t for t in known),
+             "".join('<a href="#%s">%s <small>(%d)</small></a>' % (i, esc(t), n) for i, t, n in jumps),
+             total, "".join('<label for="t-%s">%s <small>(%d)</small></label>' % (t["id"], esc(t["label"]), count[t["id"]]) for t in types)))
     if talks["items"]:                                 # people the work was talked through with: a picture and a line each
         out.append('<section id="%s">' % talks["id"])
         out.append('  <h2>%s <small>(%d)</small></h2>' % (esc(talks["title"]), len(talks["items"])))
@@ -213,7 +337,7 @@ def build():
         mine = [c for c in g["cards"] if c.get("own")]
         if mine:                                  # said plainly: these cards are this site's, and open nothing yet
             one = len(mine) == 1
-            lead += " %s %s listed by this site and %s no page on mersivity.com yet." % (
+            lead += " %s %s listed by this site and %s no page yet." % (
                 " and ".join(c["title"] for c in mine), "is" if one else "are", "has" if one else "have")
         if lead:
             out.append('  <p class="sub">%s</p>' % esc(lead))
@@ -225,28 +349,140 @@ def build():
                          '<span class="card-badge">%s</span>' % esc(c["badge"]) if c["badge"] else "",
                          esc(c["title"]), esc(c["venue"]), esc(c["blurb"])))
             if c["link"]:
-                out.append('    <a class="project-card" id="p-%s" href="%s" title="%s">%s</a>' % (c["slug"], esc(c["link"]), esc(c["full_title"] or c["title"]), inside))
+                out.append('    <a class="project-card" id="p-%s" data-type="%s" href="%s" title="%s">%s</a>'
+                           % (c["slug"], kind[c["slug"]], esc(c["link"]), esc(c["full_title"] or c["title"]), inside))
             else:                                 # no page to open yet: the same card, not a link
-                out.append('    <div class="project-card own" id="p-%s">%s</div>' % (c["slug"], inside))
+                out.append('    <div class="project-card own" id="p-%s" data-type="%s">%s</div>' % (c["slug"], kind[c["slug"]], inside))
         out.append("  </div>")
         out.append("</section>")
         first = False
     out.append("""</main>
 <footer>
-  <p>The cards that open a page, with their pictures and their words, are those of <a href="%s">the Publications page of mersivity.com</a>, read on %s and kept to the ones whose authors include %s. The paragraph on the thread, the conversations and any card that opens nothing are this site's own (<code>projects/own.json</code>). Written by <code>projects/build_projects.py</code>. <a href="../">Cyborg Collective</a></p>
+  <p>The cards that open a page, with their pictures and their words, and the page each one opens, are those of <a href="%s">the Publications page of mersivity.com</a>, read on %s and kept to the ones whose authors include %s. The types of project, the paragraph on the thread, the conversations and any card that opens nothing are this site's own (<code>projects/own.json</code>). Written by <code>projects/build_projects.py</code>. <a href="../">Cyborg Collective</a></p>
 </footer>
 </body>
 </html>
 """ % (esc(data["source"]), stamp, esc(data["author"])))
-    write(os.path.join(HERE, "index.html"), "\n".join(out))
-    menu = os.path.join(os.path.dirname(HERE), "site_menu.py")      # the site's menu, written into the top of every page: this page gets it back
-    if os.path.exists(menu):
-        import subprocess
-        subprocess.run([sys.executable, menu], check=True)
-    print("index.html: %d cards in %d groups (%d of them this site's own), %d conversations" % (total, len(groups), more, len(talks["items"])))
+    made = {"projects/index.html": "\n".join(out)}
+
+    # ---- a page for each card that opens one: what its page on mersivity.com says, between two lines back to the cards
+    for c in cards:
+        if not c["link"]:
+            continue
+        slug = c["slug"]
+        if slug not in copied["pages"]:
+            sys.exit("pages.json has no page for %s: run build_projects.py --fetch" % slug)
+        back = '<p class="research-crumb"><a href="../#p-%s">&larr; All projects</a></p>' % slug
+        made["projects/%s/index.html" % slug] = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s · Cyborg Collective</title>
+<meta name="description" content="%s">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../projects.css?v=%s">
+</head>
+<body class="projects-page project-page">
+<main>
+    %s
+
+%s
+
+    %s
+</main>
+<footer>
+  <p>This page is the project's page on mersivity.com, <a href="%s">%s</a>, word for word and with its own pictures, read on %s. <a href="../">All projects</a> · <a href="../../">Cyborg Collective</a></p>
+</footer>
+</body>
+</html>
+""" % (esc(c["title"]), esc(c["blurb"]), version, back, here_body(copied["pages"][slug]["body"], kept), back,
+       esc(c["source"]), esc(c["source"].split("//", 1)[1].replace("www.", "")), stamp)
+
+    # ---- the address of the earlier portfolio page: a plain page that passes the visitor on to the cards
+    made["portfolio/index.html"] = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio · Cyborg Collective</title>
+<meta http-equiv="refresh" content="0; url=../projects/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<p>The portfolio is the page of projects: <a href="../projects/">6ense.com/projects/</a>.</p>
+</main>
+</body>
+</html>
+"""
+    return made, {"cards": total, "groups": len(groups), "own": more, "talks": len(talks["items"]), "pages": len(made) - 2}
+
+
+def site_menu():
+    spec = importlib.util.spec_from_file_location("site_menu", os.path.join(ROOT, "site_menu.py"))
+    sm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sm)
+    return sm
+
+
+def with_menu(made):
+    """The pages as they stand on the site: with the site's menu at the top, where menu.json gives a page one."""
+    if not os.path.exists(os.path.join(ROOT, "site_menu.py")):
+        return made
+    sm = site_menu()
+    menu = sm.load()
+    return {rel: (t if rel == "portfolio/index.html" else sm.stamp_text(t, {"path": rel, "here": MENU_PLACE}, menu)) for rel, t in made.items()}
+
+
+def old_folders(made):
+    """Folders of projects that are no longer on the page (a card that went): a page and its pictures, nothing else."""
+    keep = {rel.split("/")[1] for rel in made if rel.count("/") == 2 and rel.startswith("projects/")} | {"img"}
+    gone = []
+    for name in sorted(os.listdir(HERE)):
+        d = os.path.join(HERE, name)
+        if os.path.isdir(d) and name not in keep and not name.startswith((".", "_")):
+            inside = os.listdir(d)
+            if "index.html" in inside and all(f == "index.html" or f.lower().endswith(PICTURE) for f in inside):
+                gone.append(name)
+    return gone
+
+
+def build():
+    made, n = pages_of()
+    for rel, t in with_menu(made).items():
+        write(os.path.join(ROOT, *rel.split("/")), t)
+    for name in old_folders(made):
+        shutil.rmtree(os.path.join(HERE, name))
+        print("removed %s/: its card is no longer on the page" % name)
+    print("index.html: %d cards in %d groups (%d of them this site's own), %d conversations; %d project pages; ../portfolio/ passes on to it"
+          % (n["cards"], n["groups"], n["own"], n["talks"], n["pages"]))
+
+
+def check():
+    made, n = pages_of()
+    bad = []
+    for rel, t in with_menu(made).items():
+        path = os.path.join(ROOT, *rel.split("/"))
+        if not os.path.exists(path):
+            bad.append(rel + ": not there")
+        elif open(path, encoding="utf-8").read() != t:      # line endings aside: a checkout may have changed them
+            bad.append(rel + ": not what cards.json, pages.json and own.json give")
+    bad += ["projects/%s/: a project's folder whose card is no longer on the page" % name for name in old_folders(made)]
+    copied = load("pages.json")["pages"]
+    for slug, p in sorted(copied.items()):
+        for name in p["pictures"]:
+            if not os.path.exists(os.path.join(HERE, slug, name)):
+                bad.append("projects/%s/%s: a picture the page shows is not there" % (slug, name))
+    for b in bad[:12]:
+        print("FAIL", b)
+    print("%s: %d pages" % ("PASS" if not bad else "FAIL (run projects/build_projects.py)", len(made)))
+    sys.exit(1 if bad else 0)
 
 
 if __name__ == "__main__":
+    if "--check" in sys.argv:
+        check()
     if "--fetch" in sys.argv:
         fetch()
     build()

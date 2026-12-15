@@ -22,8 +22,8 @@
     {
       "key": "portfolio",
       "label": "Portfolio",
-      "href": "portfolio/",
-      "title": "A short selection of the work of Alexander Vicol, who built this site, in pictures: what was built, where it was measured, and the press"
+      "href": "projects/",
+      "title": "The papers and projects of Alexander Vicol, who built this site, as cards that each open the project's own page: what happens to a person, in brain and body, when the sensing and the computing are worn"
     },
     {
       "key": "people",
@@ -34,12 +34,6 @@
     {
       "group": "Research",
       "items": [
-        {
-          "key": "projects",
-          "label": "Projects",
-          "href": "projects/",
-          "title": "The papers and projects, as cards: what happens to a person, in brain and body, when the sensing and the computing are worn"
-        },
         {
           "key": "record",
           "label": "The record",
@@ -111,8 +105,8 @@
     {"path": "index.html", "here": "overview", "home": true},
     {"path": "record.html", "here": "record"},
     {"path": "mood.html", "here": "mood"},
-    {"path": "portfolio/index.html", "here": "portfolio"},
-    {"path": "projects/index.html", "here": "projects"},
+    {"path": "projects/index.html", "here": "portfolio"},
+    {"path": "projects/*/index.html", "here": "portfolio"},
     {"path": "people/index.html", "here": "people"},
     {"path": "people/*/index.html", "here": "people"},
     {"path": "face/index.html", "here": "face"},
@@ -127,6 +121,7 @@
     {"path": "music/listen.html", "here": "band"}
   ],
   "not_pages": [
+    "portfolio/index.html",
     "music/test_audio.html",
     "music/ui-demo.html"
   ]

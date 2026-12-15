@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social XR · Cyborg Collective</title>
+<meta name="description" content="Two headbands, one VR scene: a conservative, interpretable activation score shared between people, no emotion recognition claimed.">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../projects.css?v=72e94888">
+<link rel="stylesheet" href="../../menu.css?v=22ed2d2a" data-site-menu>
+</head>
+<body class="projects-page project-page">
+<!-- site-menu: written by site_menu.py from menu.json; change those, not these lines -->
+<div id="site-menu" data-here="portfolio">
+<a class="sm-skip" href="#sm-after">Skip the menu</a>
+<input class="sm-switch" id="sm-switch" type="checkbox" aria-label="Show the whole list of pages">
+<div class="sm-top"><a class="sm-brand" href="../../" title="The front page: what the Cyborg Collective is, and who is sharing now"><b>6ense™</b>Cyborg Collective</a><p class="sm-tag">A window the person opens, not a feed that is taken.</p><p class="sm-by">Built by <a href="../../people/alexander-vicol/" title="Alexander Vicol built this site, with Steve Mann and the Mersivity team at the University of Toronto; what others made is credited on its own page. This opens the page under that name: what was measured, the papers, and a model that answers from them">Alexander Vicol</a></p><label class="sm-open" for="sm-switch">Menu</label></div>
+<nav aria-label="The pages of this site"><ul>
+<li><a href="../../" title="What the Cyborg Collective is, who is sharing now, and a way into everything else">Overview</a></li>
+<li><a href="../../projects/" title="The papers and projects of Alexander Vicol, who built this site, as cards that each open the project&#x27;s own page: what happens to a person, in brain and body, when the sensing and the computing are worn" aria-current="page">Portfolio</a></li>
+<li><a href="../../#people" title="The people who put their names to their data, and the models that answer from their papers, each made with the person&#x27;s agreement and never passed off as the person">People</a></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g3">Research</span><ul aria-labelledby="sm-g3"><li><a href="../../#record" title="Every recording behind the site, the poor ones too: when, how long, how good the contact was, and what was measured">The record</a></li><li><a href="../../#trust" title="How the site is kept honest: for every kind of number here, what was checked and what was not">Trust</a></li></ul></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g4">Live</span><ul aria-labelledby="sm-g4"><li><a href="../../#live" title="Who is sharing a headband at this moment, each under a pseudonym and only as much as they chose">Sharing now</a></li><li><a href="../../face/" title="Try it yourself, with no headband: your pulse and expression read in your own browser. Nothing is sent anywhere">Pulse by camera</a></li><li><a href="../../mood.html" title="How the room is doing, as people rate it themselves, counted anonymously from the phones that chose to be counted">Room mood</a></li></ul></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g5">3-D and sound</span><ul aria-labelledby="sm-g5"><li><a href="../../head/" title="A head from a real CT scan, shown with the person&#x27;s agreement, to turn and to open">A head</a></li><li><a href="../../scans/" title="Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer">Scans</a></li><li><a href="../../space/" title="Rooms rebuilt from a headset&#x27;s pictures, to walk through in 3-D">Rooms</a></li><li><a href="../../music/listen.html?relay=1" title="Music made from brain waves: the whole instrument, with its desk and its keys">The band</a></li></ul></li>
+</ul></nav>
+<p class="sm-by2">Built by <a href="../../people/alexander-vicol/" title="Alexander Vicol built this site, with Steve Mann and the Mersivity team at the University of Toronto; what others made is credited on its own page. This opens the page under that name: what was measured, the papers, and a model that answers from them">Alexander Vicol</a></p>
+</div><span id="sm-after" tabindex="-1"></span>
+<!-- /site-menu -->
+<main>
+    <p class="research-crumb"><a href="../#p-social-xr">&larr; All projects</a></p>
+
+    <h1><tt><strong>Social XR: EEG-Driven Visualization in VR Using Multi-Headband EEG and Unsupervised ML</strong></tt></h1>
+
+    <p class="research-venue">
+      <strong>27th Annual Mersivity / WaterHCI Symposium, December 2025</strong><br />
+      Toronto and online, December 4 to 21, 2025 &middot; Published in the symposium proceedings (open access on Zenodo)
+    </p>
+
+    <img width="720" src="social-xr.jpg" alt="A lab with two large screens showing EEG frequency bands and scatter plots, people working at tables behind" /> <br />
+    <p><small>The pipeline on screen: band powers from two headbands, clustered into low, medium and high activation and smoothed into a score.</small></p>
+
+    <p>Social VR gives a strong sense of being together but hides the moment-to-moment states that make face-to-face company work. We asked whether a consumer headband could add a conservative shared cue: not emotion recognition, just a 0 to 10 activation score each person can choose to share. Band powers from Muse S and Muse 2 headbands go through k-means and a Gaussian mixture to a smooth score that drives a Unity visualisation. This is the ancestor of the Friends feature in 6ense.</p>
+
+    <div class="research-gallery">
+      <figure>
+        <img loading="lazy" src="social-xr_g1.jpg" alt="Two people in EEG headbands sitting in front of a blackboard with a Social XR heading and chirplet equations" loading="lazy" />
+        <figcaption>Two participants, two headbands, short sessions, no labels.</figcaption>
+      </figure>
+    </div>
+
+    <h3>Abstract</h3>
+    <p class="research-abstract">Social VR/XR environments create a strong sense of shared presence, yet they often conceal the moment-to-moment internal states that support co-awareness in face-to-face interaction. This project investigates whether lightweight, consumer-grade EEG can be transformed into an interpretable and conservatively framed shared signal for Social XR—one that supports awareness and comparison without implying clinical-grade emotion recognition. We use Muse-class headbands and an end-to-end pipeline that combines signal processing, unsupervised learning, and Unity visualization. Our experiments use Muse S and Muse 2 headsets with four dry EEG channels (TP9, AF7, AF8, TP10) sampled at 256 Hz. From short windows, we compute baseline-normalized bandpower features and adopt a three-stage modeling narrative: (i) a transparent band-ratio activation heuristic to provide an interpretable ordering reference, (ii) KMeans clustering to obtain a coarse low/medium/high partition, and (iii) a diagonal-covariance Gaussian Mixture Model (GMM) initialized from KMeans to yield smooth, soft posteriors. We map these posteriors into a continuous 0–10 score that drives Social XR visualizations (avatar color and intensity). We also introduce MuseLog, a mobile app we developed to collect raw EEG from multiple Muse headbands concurrently, enabling synchronized multi-user datasets with reduced setup friction. In addition to raw EEG, MuseLog records relative band metrics, accelerometer and gyroscope signals, and per-device battery/status; the app is also designed to accommodate optical streams (e.g., fNIRS) for newer devices such as Muse S Athena. Screenshots of the multi-device workflow and a two-person conversation pilot highlight how low-friction multi-user acquisition can support Social XR research.</p>
+
+    <h3>Authors</h3>
+    <p>Alexander Vicol, Shubham Panchal, Steve Mann</p>
+
+    <h3>Links</h3>
+    <ul>
+      <li><a href="https://zenodo.org/records/18042961" target="_blank" rel="noopener">Paper in the Mersivity / WaterHCI December-2025 Symposium Proceedings (Zenodo, open access)</a></li>
+      <li>Related project: <a href="../muselog/">MuseLog</a></li>
+      <li>Related project: <a href="../brain-data-visualization/">Brain Data Visualization in VR/XR</a></li>
+      <li>Related project: <a href="../sixense/">6ense</a></li>
+    </ul>
+
+    <p class="research-crumb"><a href="../#p-social-xr">&larr; All projects</a></p>
+</main>
+<footer>
+  <p>This page is the project's page on mersivity.com, <a href="https://www.mersivity.com/research/social-xr.htm">mersivity.com/research/social-xr.htm</a>, word for word and with its own pictures, read on 15 Dec 2026. <a href="../">All projects</a> · <a href="../../">Cyborg Collective</a></p>
+</footer>
+</body>
+</html>
