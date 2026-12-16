@@ -5,122 +5,122 @@
   "exposure_s": null
  },
  "what": "A photograph raised into relief. Colours: the photograph. Depth: a model's estimate from that one picture, scaled to a face mesh's proportions. Not a scan.",
- "built": "2026-11-28",
+ "built": "2026-12-16",
  "photo": {
-  "file": "SteveMannheadshot.jpg",
+  "file": "dsc2848-EDIT.jpg",
   "px": [
-   1200,
-   1500
+   1508,
+   1508
   ],
   "frame": [
    0,
    0,
-   1200
+   1508
   ]
  },
  "grid": 512,
  "height": {
   "unit": "frame widths",
-  "low": -0.20297,
-  "high": 0.11807,
+  "low": -0.12925,
+  "high": 0.09375,
   "packed": "red*256+green, 0..65535 from low to high; blue = how much of the person is there"
  },
  "face": {
-  "height": 0.5023,
-  "eyes_apart": 0.2672,
+  "height": 0.3701,
+  "eyes_apart": 0.2038,
   "nose": [
-   0.4414,
-   0.6068,
-   0.1169
+   0.482,
+   0.4299,
+   0.0937
   ],
   "chin": [
-   0.4556,
-   0.8287,
-   0.0725
+   0.4822,
+   0.6061,
+   0.0488
   ],
   "forehead": [
-   0.4645,
-   0.3265,
-   0.063
+   0.4829,
+   0.236,
+   0.0389
   ],
   "mouth": [
    [
-    0.3753,
-    0.6533,
-    -0.0203
+    0.4146,
+    0.493,
+    0.0319
    ],
    [
-    0.5596,
-    0.6633,
-    0.03
+    0.5536,
+    0.4909,
+    0.0409
    ],
    [
-    0.4525,
-    0.6617,
-    0.0247
+    0.4842,
+    0.4822,
+    0.0681
    ],
    [
-    0.4552,
-    0.719,
-    0.0365
+    0.4828,
+    0.5255,
+    0.0566
    ]
   ],
   "eyes": [
    [
-    0.3391,
-    0.4823,
-    -0.0001
+    0.3849,
+    0.3551,
+    0.031
    ],
    [
-    0.6063,
-    0.4808,
-    0.0394
+    0.5887,
+    0.3544,
+    0.0384
    ]
   ]
  },
  "sites": {
   "AF8": [
-   0.3441,
-   0.3719,
-   -0.0033
+   0.3905,
+   0.2691,
+   0.0073
   ],
   "AF7": [
-   0.5937,
-   0.3712,
-   0.0729
+   0.5846,
+   0.2647,
+   0.0232
   ],
   "TP10": [
-   0.3125,
-   0.5136,
-   0.0094
+   0.3398,
+   0.3945,
+   -0.0679
   ],
   "TP9": [
-   0.7106,
-   0.5188,
-   -0.0472
+   0.6555,
+   0.3939,
+   -0.0733
   ]
  },
  "back": {
   "file": "back.jpg",
   "mask": "back_mask.png",
   "dark": [
-   150,
-   151,
-   151
+   0,
+   0,
+   24
   ],
   "edge": [
-   176,
-   176,
-   176
+   76,
+   77,
+   157
   ],
   "px": [
-   1200,
-   1500
+   1508,
+   1508
   ],
   "frame": [
    0.0,
    0.0,
-   1200.0
+   1508.0
   ]
  },
  "models": {
@@ -128,14 +128,18 @@
   "face": "MediaPipe face landmarker (478 points)",
   "outline": "the depth map's near part; checked against MediaPipe's selfie segmenter"
  },
+ "depth_run": {
+  "run": "onnxruntime 1.19.2, the model's ONNX export",
+  "fine_px": 770
+ },
  "checks": {
-  "face_fit_r2": 0.472,
-  "face_fit_middle_miss": 0.0554,
-  "landmarks_used": 461,
-  "near_far_separation": 3.71,
-  "outline_agrees_with_segmenter": 0.973,
-  "person_share_of_frame": 0.45,
-  "nose_to_ear_over_face_height": 0.327,
+  "face_fit_r2": 0.845,
+  "face_fit_middle_miss": 0.0269,
+  "landmarks_used": 464,
+  "near_far_separation": 3.12,
+  "outline_agrees_with_segmenter": 0.723,
+  "person_share_of_frame": 0.446,
+  "nose_to_ear_over_face_height": 0.451,
   "chest_kept": 0.35
  }
 }
