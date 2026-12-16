@@ -446,6 +446,8 @@ ul.reading.listed { list-style: circle; }
 .person-card .door.person b, .person-card .door.person > span:not(.pc-pic) { grid-column: 2; }
 /* the chat (quotes.js): the visitor's words, the reply as paragraphs with small numbers, its citations underneath */
 .quote-box .answers { max-height: 540px; overflow-y: auto; overscroll-behavior: contain; margin: 8px 0 10px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 10px; }
+/* a chat that holds only its kept opening is shown whole, with nothing to scroll: the box is capped once the visitor has written */
+.quote-box .answers:has(> .answer.first:only-child) { max-height: none; overflow-y: visible; }
 .quote-box .answer { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; padding: 12px 0; }
 .quote-box .answer:last-child { border-bottom: 0; }
 .quote-box .asked { margin: 0 0 10px auto; width: fit-content; max-width: 85%; padding: 7px 12px; border-radius: 14px 14px 4px 14px; background: var(--soft); font-weight: 500; overflow-wrap: anywhere; }

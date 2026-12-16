@@ -220,6 +220,11 @@ def file_checks():
         check(not leaks, "people/%s: a name somebody else typed is not on the page" % p["slug"], leaks)
         check("bpm" not in text or "not steady" in text or "steady" in text, "people/%s: a pulse is printed with its rule beside it" % p["slug"])
 
+    # a person's chat opens with a kept reply (quotes.js: article.answer.first). While that is all the chat holds it
+    # is shown whole, with nothing to scroll; the box is capped, and scrolls, only once the visitor has written
+    check(".quote-box .answers:has(> .answer.first:only-child) { max-height: none; overflow-y: visible; }" in read("style.css")
+          and 'el("article", "answer first")' in read("quotes.js"),
+          "people: a chat that holds only its kept opening is shown whole, with nothing to scroll")
     # projects (the site's portfolio): cards copied from the Publications page of mersivity.com, kept to one person's
     # papers, and for each card the project's own page, copied from that site too. Plain HTML with no script; every
     # picture is in the repository; every card's paper names the person; a card opens a page of this site, never
