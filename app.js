@@ -687,7 +687,7 @@
         </div>
       </div>
       <h4 class="imu-title" hidden>Phone motion</h4><div class="imu" hidden></div>
-      <p class="status scan-note">A phone taking pictures for a 3-D scan. When the scan is finished the recording is sent as a ROS 2 bag, a computer with a graphics card trains a Gaussian splat from its pictures, and the splat is listed under <a href="#scans">Scans in 3-D</a>. Nothing here is a Gaussian yet: a phone has no depth sensor to place them with while it scans.</p>`;
+      <p class="status scan-note">A phone taking pictures for a 3-D scan. When the scan is finished the recording is sent as a ROS 2 bag, a computer with a graphics card trains a Gaussian splat from its pictures, and the splat is listed under <a href="#record">The record</a>. Nothing here is a Gaussian yet: a phone has no depth sensor to place them with while it scans.</p>`;
     el.querySelector(".name").textContent = p.name || p.pseudonym;
     el.querySelector(".dev").textContent = p.device || "";
     return el;
@@ -732,7 +732,7 @@
     fig.hidden = false;
   }
 
-  // ---------------- scans sent from phones (listed under Scans in 3-D) ----------------
+  // ---------------- scans sent from phones (listed at the foot of The record) ----------------
   // From the relay's scan box: what was sent, where it stands, and the splat
   // once a computer has made it. Never a picture: the relay hands those to
   // the computer that makes the splat and to nobody else.

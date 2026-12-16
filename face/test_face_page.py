@@ -351,7 +351,7 @@ def main():
         if OUT:
             pg.screenshot(path=os.path.join(OUT, "face_phone.png"), full_page=True)
         pg, seen, _ = open_page(b, site, path="")
-        check(pg.locator('nav a[href="face/"]').count() == 1 and pg.locator('#camera a.door[href="face/"]').count() == 1, "the home page opens this page from its menu and from a section of its own")
+        check(pg.locator('nav a[href="face/"]').count() == 1 and pg.locator("#camera").count() == 0, "the home page opens this page from its menu")
         b.close()
     shutil.rmtree(tmp, ignore_errors=True)         # the films are large: none is left behind
     if server:

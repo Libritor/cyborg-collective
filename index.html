@@ -19,7 +19,7 @@
 <li><a href="./" title="What the Cyborg Collective is, who is sharing now, and a way into everything else" aria-current="page">Overview</a></li>
 <li><a href="projects/" title="The papers and projects of Alexander Vicol, who built this site, as cards that each open the project&#x27;s own page: what happens to a person, in brain and body, when the sensing and the computing are worn">Portfolio</a></li>
 <li><a href="#people" title="The people who put their names to their data, and the models that answer from their papers, each made with the person&#x27;s agreement and never passed off as the person">People</a></li>
-<li class="sm-group"><span class="sm-cap" id="sm-g3">Research</span><ul aria-labelledby="sm-g3"><li><a href="#record" title="Every recording behind the site, the poor ones too: when, how long, how good the contact was, and what was measured">The record</a></li><li><a href="#trust" title="How the site is kept honest: for every kind of number here, what was checked and what was not">Trust</a></li></ul></li>
+<li class="sm-group"><span class="sm-cap" id="sm-g3">Research</span><ul aria-labelledby="sm-g3"><li><a href="#record" title="Every recording behind the site, the poor ones too: when, how long, how good the contact was, and what was measured">The record</a></li></ul></li>
 <li class="sm-group"><span class="sm-cap" id="sm-g4">Live</span><ul aria-labelledby="sm-g4"><li><a href="#live" title="Who is sharing a headband at this moment, each under a pseudonym and only as much as they chose">Sharing now</a></li><li><a href="face/" title="Try it yourself, with no headband: your pulse and expression read in your own browser. Nothing is sent anywhere">Pulse by camera</a></li><li><a href="mood.html" title="How the room is doing, as people rate it themselves, counted anonymously from the phones that chose to be counted">Room mood</a></li></ul></li>
 <li class="sm-group"><span class="sm-cap" id="sm-g5">3-D and sound</span><ul aria-labelledby="sm-g5"><li><a href="head/" title="A head from a real CT scan, shown with the person&#x27;s agreement, to turn and to open">A head</a></li><li><a href="scans/" title="Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer">Scans</a></li><li><a href="space/" title="Rooms rebuilt from a headset&#x27;s pictures, to walk through in 3-D">Rooms</a></li><li><a href="music/listen.html?relay=1" title="Music made from brain waves: the whole instrument, with its desk and its keys">The band</a></li></ul></li>
 </ul></nav>
@@ -78,90 +78,6 @@
   </div>
 </section>
 
-<section id="camera">
-  <h2>No headband: your own pulse, from a camera</h2>
-  <p class="sub">Everything else on this page comes from people wearing a headband. This needs none: the camera in front of you, read in your own browser. A heartbeat changes the colour of the skin of the face by a fraction of a percent, and a camera can measure that. Nothing the camera sees is sent anywhere, to this site or to any other.</p>
-  <div class="doors">
-    <a class="card door" href="face/"><b>Read your pulse and your expression</b><span>Start the camera and sit still: a pulse from the colour of the skin of your face, the expression on it, and how often your eyes close. A number stays grey until it has earned being called steady.</span></a>
-    <a class="card door" href="face/#how"><b>How each number is made</b><span>Every step from the picture to the numbers, each one a plain file to open, with what was checked and what was not.</span></a>
-    <a class="card door" href="face/#not"><b>What it does not do</b><span>No score for lying, guilt or trust; no recognising who you are; nothing kept; not a medical device.</span></a>
-  </div>
-</section>
-
-<section id="scans">
-  <h2>Scans in 3-D</h2>
-  <p class="sub">What a person wearing a headset looks at, rebuilt in 3-D: drawn as Gaussians while they look, trained into a Gaussian splat minutes later, and for an object made into a solid that can be printed and held. Each result says whether a headset saw it or whether it is a test of the method against a shape that is known.</p>
-  <div class="doors lead">
-    <a class="card door" href="scans/"><img src="scans/cover.jpg" width="1400" height="525" alt="The most recent scan, drawn from its Gaussian splat"><b>The scans</b><span>Each one opens in 3-D, to turn round or to look round from where it was photographed, with its numbers and its files.</span></a>
-    <a class="card door" href="scans/live.html"><b>Live Gaussian splatting</b><span>What a headset is scanning now, drawn as Gaussians while it scans. When nobody is scanning, the most recent finished scan.</span></a>
-    <a class="card door" href="scans/how.html"><b>How a scan is made</b><span>The chain from headset to print file, what has been checked and what has not, and every tool as a plain file.</span></a>
-  </div>
-  <div id="phone-scans" class="needs-js" hidden>
-    <h3>Scans from phones</h3>
-    <p class="sub">A head, or a place, photographed with a phone in MuseLog's <i>Scan in 3-D</i> and sent here by the person who made it, as a ROS 2 bag: the pictures, the phone's motion, and brain waves if a headband was on. A computer with a graphics card trains a Gaussian splat from the pictures; until it has, the scan is listed as waiting. The pictures themselves are not published, and the person can remove their scan from their phone.</p>
-    <ul class="phone-scans" id="phone-scan-rows"></ul>
-  </div>
-</section>
-
-<section id="trust">
-  <h2>Trust</h2>
-  <p class="sub">The rule this page runs on, shown twice. First a benchmark from the author's work on AI that proposes and exact checks that dispose: the interface may say <i>verified</i> only when a check fired. Then that rule applied to every kind of number on this page, with what was checked and what was not.</p>
-  <div class="doors">
-    <div class="card door" id="receipt">
-      <a href="trust/reality_gates_preprint_2026.pdf" title="Reality Gates: Un-Foolable Exact Certificates for AI-Proposed Scientific Hypotheses (preprint, 2026, PDF)"><img class="figure" src="trust/danger_curve.svg" width="1058" height="686" alt="A slope chart: the false-acceptance rate of four language models rises from near zero on normal exact claims to between one and twenty-seven percent on hard ones, while the exact gate stays at zero on both"></a>
-      <p class="cap">False acceptance of false exact claims, normal against hard, for four frontier models and the exact gate (the project's difficulty curve, drawn from the results in Table 2 of the preprint; n = 240, Gemini Pro's hard tier n = 80).</p>
-      <b>AI with a receipt</b>
-      <span>A model proposes. An exact check disposes. The answer carries a tier, and the tier <i>verified</i> can only come from a check that fired: in the preprint that is a theorem about the software, not a policy. On 240 claims in four domains (unit fractions, modular arithmetic, hadron quantum numbers, ground-state energies) the gate admitted no false claim at full coverage. Every model did.</span>
-      <div class="table-scroll"><table class="numbers">
-        <thead><tr><th>Judge of hard exact claims</th><th>False acceptance <small>[95% interval]</small></th></tr></thead>
-        <tbody>
-          <tr><td>Exact gate</td><td class="n">0.000, at full coverage</td></tr>
-          <tr><td>Claude Sonnet</td><td class="n">0.010 [0.002, 0.055]</td></tr>
-          <tr><td>GPT-5.6 Sol</td><td class="n">0.075 [0.040, 0.136]</td></tr>
-          <tr><td>Gemini 2.5 Pro</td><td class="n">0.256 [0.146, 0.411]</td></tr>
-          <tr><td>Gemini 2.5 Flash</td><td class="n">0.271 [0.196, 0.362]</td></tr>
-        </tbody>
-      </table></div>
-      <span>Asked to check its own answers, GPT-4o-mini admitted a quarter of its false ones (0.250, interval 0.112 to 0.469). A model cannot certify its own claims; a check outside it can.</span>
-      <p class="links"><a href="trust/reality_gates_preprint_2026.pdf">The preprint (PDF, 2026)</a><a href="https://gitlab.com/logical-truth-finding/axiomatic-universe">The benchmark and the gates</a><a href="https://newaxiomai.com/">New Axiom, the chat that wears the tier</a></p>
-    </div>
-    <div class="card door" id="tiers">
-      <b>The same tiers, on a head</b>
-      <span><i>Verified</i> means an exact check fired. <i>Measured</i> means an instrument reading, shown with its quality. <i>Estimated</i> means a model's number against the person's own baseline. <i>Self-reported</i> is what the person typed. <i>Refused</i> means a gate said no. Nothing on this page is promoted past its evidence.</span>
-      <div class="table-scroll"><table class="tiers">
-        <thead><tr><th>The claim</th><th>What is checked</th><th>Tier</th></tr></thead>
-        <tbody>
-          <tr><td>“97 is prime”</td><td>Exact arithmetic, in <a href="https://newaxiomai.com/">New Axiom</a>.</td><td><span class="tier tier-verified">Verified</span></td></tr>
-          <tr><td>“This page contains the word you searched for”</td><td>The page was fetched and read before it was listed (the <a href="https://gitlab.com/logical-truth-finding/canos/-/tree/verified-search">verified search</a> in the CanOS browser).</td><td><span class="tier tier-verified">Verified</span></td></tr>
-          <tr><td>Electrode contact on a live headband</td><td>The headband's own quality signal per electrode; with fewer than 3 of 4 in contact the app sends <i>no claim</i>.</td><td><span class="tier tier-measured">Measured</span></td></tr>
-          <tr><td>A two-second epoch in the record</td><td>Counted clean only when its peak-to-peak swing stays under 200 µV.</td><td><span class="tier tier-measured">Measured</span></td></tr>
-          <tr><td>The activation estimate on a card or in the game</td><td>A z-score against the person's own baseline, with an EMG guard and contact gating; never called emotion.</td><td><span class="tier tier-estimated">Estimated</span></td></tr>
-          <tr><td>A mood on a card or in a check-in</td><td>Typed by the person; never inferred from the signal.</td><td><span class="tier tier-self">Self-reported</span></td></tr>
-          <tr><td>“Adapt the EEG model to this person”</td><td>An <a href="https://www.mersivity.com/research/safety-ai.htm">audit of eight adaptation methods</a> found their failures land on corrupted windows, so the model holds there.</td><td><span class="tier tier-refused">Refused</span></td></tr>
-        </tbody>
-      </table></div>
-    </div>
-    <div class="card door wide" id="anticipation">
-      <a href="trust/anticipation/"><img class="figure" src="trust/anticipation/skill_by_horizon.svg" width="1440" height="1080" alt="Four panels of forecast skill against horizon for three pools of headband recordings, within a session and across sessions, against persistence and against the session mean"></a>
-      <div>
-        <b>How far ahead can a headband be read?</b>
-        <span>A pre-registered test on the recordings on the owner's laptop, with this page's gate deciding which recordings count (13 of 115). Ridge on the last 16 s of the activation index removes 0.29 to 0.46 of the error of “it stays where it is” 2 to 16 s ahead, on held-out time and held-out sessions. The session's own mean removes 0.25 to 0.42 by itself, so most of that is drift back to the level. Beyond the level, the past adds a few hundredths at 2 s and nothing by 16 s. A model trained on other heads reads the owner's as well as one trained on his own. No plunge is in it: no before-or-after-plunge recording passed the gate.</span>
-        <p class="cap">Ridge on the lags, trained on other sessions: pooled skill with its 95 % interval.</p>
-        <div class="table-scroll"><table class="numbers">
-          <thead><tr><th>Pool</th><th>vs. persistence, 2 s</th><th>16 s</th><th>vs. the session mean, 2 s</th><th>16 s</th></tr></thead>
-          <tbody>
-          <tr><td>the owner's head (6 sessions)</td><td class='n'>+0.38 [+0.27, +0.44]</td><td class='n'>+0.38 [+0.26, +0.42]</td><td class='n'>+0.03 [-0.07, +0.15]</td><td class='n'>-0.05 [-0.20, +0.03]</td></tr>
-          <tr><td>cold periods (6)</td><td class='n'>+0.33 [+0.25, +0.38]</td><td class='n'>+0.40 [+0.29, +0.46]</td><td class='n'>+0.16 [+0.06, +0.22]</td><td class='n'>-0.03 [-0.20, +0.01]</td></tr>
-          <tr><td>all (13)</td><td class='n'>+0.36 [+0.33, +0.41]</td><td class='n'>+0.36 [+0.32, +0.42]</td><td class='n'>+0.46 [+0.04, +0.59]</td><td class='n'>+0.40 [-0.07, +0.52]</td></tr>
-          </tbody>
-        </table></div>
-        <span>A local language model (9 billion parameters, on the laptop) proposed 24 claims about the same tables. The gate let 8 through as empirical, refuted 2 textbook ones, found 5 inconclusive, abstained on 2 and rejected 7 as malformed; shown the forecast numbers it proposed them back, shown none it proposed no forecast at all.</span>
-        <p class="links"><a href="trust/anticipation/">The whole reading, the pre-registration, every number, the model's ledgers</a><a href="trust/anticipation/code.zip">The code (zip)</a></p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section id="record">
   <h2>The record</h2>
   <p class="sub">Every recording the phone's recorder has made, and every live share a person chose to keep, summarised: when, how long, which headband, how well the electrodes held, what the bands and the pulse did. Numbers and previews only; the raw samples stay with their owner, or, for a kept share, with the relay until the person removes it. One exception, listed in full in <a href="music/eeg/index.json"><code>music/eeg/</code></a>: the minute of one electrode that the band's waves are drawn from. The whole list is also on <a href="record.html">a plain page</a> that needs no script.</p>
@@ -215,6 +131,12 @@
   </table>
   </div>
   <p class="status more needs-js" id="bag-note">loading…</p>
+
+  <div id="phone-scans" class="needs-js" hidden>
+    <h3>Scans from phones</h3>
+    <p class="sub">A head, or a place, photographed with a phone in MuseLog's <i>Scan in 3-D</i> and sent here by the person who made it, as a ROS 2 bag: the pictures, the phone's motion, and brain waves if a headband was on. A computer with a graphics card trains a Gaussian splat from the pictures; until it has, the scan is listed as waiting. The pictures themselves are not published, and the person can remove their scan from their phone.</p>
+    <ul class="phone-scans" id="phone-scan-rows"></ul>
+  </div>
 </section>
 
 
@@ -229,7 +151,6 @@
     <li>Scans: each one says whether a headset saw it or whether it is a test of the method, drawn on a computer from a shape that is known so that the result can be measured. What is published of a scan was computed from its pictures (the splat, the solid, renders, print files); the camera pictures themselves are not here. The live Gaussians on <a href="scans/live.html">the live page</a> are placed from depth, not trained. A scan from a phone is a splat trained afterwards from the phone's pictures on a computer, never on the phone or the relay; a head scan shows a face, and is here because the person it belongs to sent it.</li>
     <li>Camera: <a href="face/">the camera page</a> reads the visitor's own camera in the visitor's own browser. No picture and no number from it reaches this site, the relay or anyone else: a rule at the top of that page, kept by the browser, lets it talk to no other site, and its test fails if it tries. Its pulse is an estimate by a published method, shown with its signal quality, left out when that is low, and called steady only when the same rhythm has held for eight seconds; it was checked against films of a face made to pulse at a known rate and against hours of made-up colour with no pulse in it, not against a sensor on a person. Its expression is a rule over the shape of the face: it names expressions, not feelings. It scores nothing about lying or guilt.</li>
     <li>People: a named page exists only for someone who agreed to it, and says what the agreement covers. A live share is on a person's page because that name was typed on the phone that sent it and the keeper of this site accepted it; a lab file because its own name carried the person's first name. The comparison on each page is with the rest of this record, which is one lab's recordings and not a sample of people. A pulse is printed under a name only where the optical reading was steady. The model of the person is kept apart from the measurements: it cannot read them, and nothing it says is counted as data.</li>
-    <li>Trust: the two cards under Trust keep the same rule as the rest of the page. The benchmark numbers are copied from the preprint linked there (its Tables 2 and 3) and the figure was drawn from the same results; the tier table says, for each kind of number on this page, what was checked and what was not; the third card's numbers come from a pre-registered run whose design, every cell and the language model's own claims and reasons are published beside it, and whose raw recordings are not.</li>
     <li>The relay keeps a stream only when the person switched “keep this share” on; it then holds what was streamed, lists the session under The record, and removes all of it when the person asks from their phone. Published check-ins work the same way. Raw recordings stay with the person who made them.</li>
     <li>The band's waves: the dots in the brain-wave panel at the top of the page are samples, not decoration, drawn in microvolts against seconds. With nobody live, and while the band is silent, they are one minute of one electrode of the session the day's piece is made from, published exactly as the recording stores it by the person who recorded it (<a href="music/eeg/index.json"><code>music/eeg/</code></a> lists every session this is done for; nothing else of any recording is here). With a live sharer who opened their headband to the music and sends the raw trace, they are that trace as it arrives. Where there are only band powers, the waves show those, and the note under the menu says which of the three you are looking at.</li>
     <li>The chains: under the brain-wave panel, while the music plays, are the two chains the band runs on, drawn for the bar that is sounding from that bar and the numbers it was generated from: the chord walk (which step of which progression, and the generator's own reason for it) and the signal chain (what sets the concentration C, which devices C opens, which voices sound). Nothing in the drawing is decided by the drawing; <a href="music/listen.html?relay=1">the desk</a> shows the same chains with every rule beside them.</li>
@@ -237,7 +158,7 @@
 </footer>
 <script src="video-rtc.js?v=1797047292"></script>
 <script src="splat-view.js?v=1797047292"></script>
-<script src="app.js?v=1797047292"></script>
+<script src="app.js?v=1797440838"></script>
 <script src="quotes.js?v=1797047292"></script>
 <script>
 // The head. Three layers, each standing where the one above it is missing:

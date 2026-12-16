@@ -131,10 +131,8 @@ def browser_checks(url, listed, shots):
             ctx.close()
         pg, errors, outside = page(js=False)
         pg.goto(url, wait_until="load")
-        doors = [pg.locator('#scans a[href="%s"]' % h).count() for h in ("scans/", "scans/live.html", "scans/how.html")]
-        check(doors == [1, 1, 1] and pg.locator('nav a[href="scans/"]').count() == 1 and pg.locator('#scans img[src="scans/cover.jpg"]').count() == 1,
-              "the home page has a section that opens the scans, the live page and how a scan is made, and its menu has the scans", doors)
-        check(pg.context.request.get(url + "scans/cover.jpg").status == 200, "the picture the home page shows for the scans answers")
+        check(pg.locator('nav a[href="scans/"]').count() == 1 and pg.locator("#scans").count() == 0, "the home page opens the scans from its menu")
+        check(pg.context.request.get(url + "scans/cover.jpg").status == 200, "the picture other pages show for the scans answers")
         for path in ("scans/", "scans/how.html"):
             pg.goto(url + path, wait_until="load")
             # the scans pages' own row of links; the site's menu above it (#site-menu) is checked by test_survives.py

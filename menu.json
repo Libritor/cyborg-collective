@@ -33,12 +33,6 @@
           "label": "The record",
           "href": "#record",
           "title": "Every recording behind the site, the poor ones too: when, how long, how good the contact was, and what was measured"
-        },
-        {
-          "key": "trust",
-          "label": "Trust",
-          "href": "#trust",
-          "title": "How the site is kept honest: for every kind of number here, what was checked and what was not"
         }
       ]
     },
@@ -111,7 +105,7 @@
     {"path": "space/index.html", "here": "space", "fixed": true},
     {"path": "head/index.html", "here": "head", "fixed": true},
     {"path": "avatar/index.html", "here": "people", "fixed": true},
-    {"path": "trust/anticipation/index.html", "here": "trust"},
+    {"path": "trust/anticipation/index.html", "here": "record"},
     {"path": "music/listen.html", "here": "band"}
   ],
   "not_pages": [

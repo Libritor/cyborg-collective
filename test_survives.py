@@ -161,22 +161,17 @@ def file_checks():
                if re.search(r"[A-Za-z]:[\\/]+Users[\\/]+\w", open(os.path.join(ROOT, "scans", "tools", t), encoding="utf-8", errors="replace").read())]
     check("<script" not in how.lower() and len(named) >= 15 and not gone and not private,
           "how a scan is made: a page with no script, with the %d tools it names beside it and no private folder named in them" % len(named), (gone, private))
-    # the receipt card under Trust: every number on it is in the preprint it links (PyMuPDF reads the PDF)
-    pdf = os.path.join(ROOT, "trust", "reality_gates_preprint_2026.pdf")
-    try:
-        import fitz
-    except ImportError:
-        fitz = None
+    # the home page holds three sections: Live now, People and The record. The camera's, Scans in 3-D and Trust were
+    # taken off it on 16 Dec 2026 and stay off; their pages keep their addresses. The list of scans sent from phones,
+    # which stood inside Scans in 3-D, is at the foot of The record
     home = read("index.html")
-    card = home[home.index('id="receipt"'):home.index('id="tiers"')]
-    nums = sorted(set(re.findall(r"0\.\d{3}", card)))
-    check(len(nums) >= 12 and os.path.exists(pdf), "the receipt card carries its numbers and the preprint it links is in the repository", (len(nums), os.path.exists(pdf)))
-    if fitz is not None and os.path.exists(pdf):
-        text = " ".join(page.get_text() for page in fitz.open(pdf))
-        missing = [n for n in nums if n not in text and n.lstrip("0") not in text]
-        check(not missing, "every number on the receipt card is in the preprint it links (%d numbers)" % len(nums), missing)
-    else:
-        print("  (PyMuPDF not importable: the receipt card's numbers were not read against the preprint)")
+    back = [k for k in ('id="camera"', 'id="scans"', 'id="trust"', 'id="receipt"', 'id="tiers"', 'id="anticipation"', "#trust", "#scans", "#camera") if k in home]
+    rec = home[home.index('<section id="record">'):]
+    rec = rec[:rec.index("</section>")]
+    check(not back and re.findall(r'<section id="(\w+)">', home) == ["live", "people", "record"] and 'id="phone-scans"' in rec and 'id="phone-scan-rows"' in rec,
+          "the home page: its sections are Live now, People and The record, and the list of scans from phones stands in The record", back)
+    check(not re.search(r'href="#(?:scans|trust|camera)"', read("app.js")), "the home page's script points at no section that is gone")
+    check(os.path.exists(os.path.join(ROOT, "trust", "reality_gates_preprint_2026.pdf")), "the preprint keeps its address (trust/reality_gates_preprint_2026.pdf)")
 
     # the camera page: its face library and model are kept beside it, unchanged from their publishers' copies
     import hashlib
@@ -374,25 +369,14 @@ def browser_checks(url, serve):
         check(pg.locator("table.sessions:visible").count() == 0 and pg.locator("#listen:visible").count() == 0, "home, scripts off: no empty tables, no dead button")
         check(pg.locator('nav a[href="space/"]').count() == 1, "home: the menu links to the rooms")
         check(pg.locator('nav a[href="scans/"]').count() == 1, "home: the menu links to the scans")
-        check(all(pg.locator('#scans a.door[href="%s"]' % h).is_visible() for h in ("scans/", "scans/live.html", "scans/how.html")),
-              "home, scripts off: a section opens the scans, the live page and how a scan is made")
-        check(pg.locator('nav a[href="#trust"]').count() == 1, "home: the menu links to the trust cards")
-        check(pg.locator("#trust").is_visible() and pg.locator("#trust .door").count() == 3 and pg.locator("#receipt").is_visible() and pg.locator("#tiers").is_visible(),
-              "home, scripts off: the three trust cards stand (the receipt, the tiers, the anticipation)")
-        check(pg.locator('#receipt a[href="trust/reality_gates_preprint_2026.pdf"]').count() == 2 and pg.locator('#receipt img.figure[src^="trust/danger_curve.svg"]').count() == 1,
-              "home: the receipt card shows the difficulty curve and links the preprint, from the picture and by name")
+        check(pg.locator("#camera, #scans, #trust, #receipt, #tiers, #anticipation").count() == 0
+              and pg.locator('a[href="#trust"], a[href="#scans"], a[href="#camera"]').count() == 0,
+              "home, scripts off: the camera, scans and Trust sections are off the page, and nothing points at them")
+        heads = [h.strip() for h in pg.locator("main h2").all_inner_texts()]
+        check(heads == ["Live now", "People", "The record"], "home, scripts off: its sections are Live now, People and The record", heads)
         for f, kind in (("trust/reality_gates_preprint_2026.pdf", "application/pdf"), ("trust/danger_curve.svg", "image/svg+xml")):
             r = pg.context.request.get(url + f)
             check(r.status == 200 and kind in r.headers.get("content-type", ""), "trust: %s answers as %s" % (f, kind), (r.status, r.headers.get("content-type")))
-        tiers = [t.strip() for t in pg.evaluate("() => [...document.querySelectorAll('#tiers table.tiers tbody .tier')].map((n) => n.textContent)")]
-        rows = pg.locator("#tiers table.tiers tbody tr").count()
-        check(rows == 7 and tiers.count("Verified") == 2 and tiers.count("Measured") == 2 and tiers.count("Refused") == 1 and "Estimated" in tiers and "Self-reported" in tiers,
-              "home, scripts off: the tier table names a check for each kind of number on the page (%d rows)" % rows, tiers)
-        check(pg.locator('#tiers a[href="https://www.mersivity.com/research/safety-ai.htm"]').count() == 1, "home: the refused row links the audit it rests on")
-        check(pg.locator("#anticipation").is_visible() and pg.locator('#anticipation a[href="trust/anticipation/"]').count() == 2
-              and pg.locator('#anticipation img.figure[src^="trust/anticipation/skill_by_horizon.svg"]').count() == 1
-              and pg.locator("#anticipation table.numbers tbody tr").count() == 3,
-              "home, scripts off: the anticipation card stands, with its figure, its three rows and its two links to the page")
         pg.goto(url + "trust/anticipation/", wait_until="load")
         body = pg.inner_text("body")
         check("How far ahead can a headband be read?" in body and "What this does not show" in body and pg.locator("table.numbers").count() >= 5,
@@ -404,6 +388,7 @@ def browser_checks(url, serve):
         check(all(pg.locator('a[href="%s"]' % h).count() >= 1 for h in ("PREDICTIONS.md", "FORECAST.md", "PROPOSALS.md", "PROPOSALS_BLIND.md", "code.zip")),
               "anticipation page: the pre-registration, every cell, both ledgers and the code are offered as files")
         check("ChanBefore" not in body and "SARAH" not in body and "tagged SM" not in body, "anticipation page: no other wearer is named")
+        check(pg.locator('a[href*="#trust"]').count() == 0, "anticipation page: nothing on it points at the Trust section, which is off the home page")
         pg.goto(url, wait_until="load")
         pg.goto(url + "scans/", wait_until="load")
         listed = json.loads(read("scans/scans.json"))["scans"]
@@ -433,8 +418,7 @@ def browser_checks(url, serve):
             r = pg.context.request.get(url + "space/" + films.nth(i).get_attribute("href"), headers={"Range": "bytes=0-1023"})
             check(r.status in (200, 206) and "video/mp4" in r.headers.get("content-type", ""), "rooms: %s is a video file that answers" % films.nth(i).get_attribute("href"), r.status)
         pg.goto(url, wait_until="load")
-        check(pg.locator('nav a[href="face/"]').count() == 1 and all(pg.locator('#camera a.door[href="%s"]' % h).is_visible() for h in ("face/", "face/#how", "face/#not")),
-              "home, scripts off: the menu and a section open the camera page, how its numbers are made and what it does not do")
+        check(pg.locator('nav a[href="face/"]').count() == 1, "home, scripts off: the menu opens the camera page")
         pg.goto(url + "face/", wait_until="load")
         check(pg.locator("#plain").is_visible() and pg.locator("#start").is_hidden() and pg.locator("table.face-how tbody tr").count() == 10 and "does not score lying" in pg.inner_text("#not"),
               "the camera page, scripts off: it says the camera part is left out, shows no dead button, and still tells how each number is made and what it does not do")
