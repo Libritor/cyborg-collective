@@ -68,10 +68,11 @@
 .pf:not(#t-all):checked ~ section > h2 small { display: none; }            /* a group's count is of all its cards */
 
 /* Conversations: a picture from the call and a line on what it was about, in the same square box as a card. Three
-   across (two rows of three); on a phone each is a small picture with its words beside it, so the list stays short. */
+   across (two rows of three); on a phone each is a small picture with its words beside it, so the list stays short.
+   Where the call itself can be watched, the picture is the poster of a plain <video> (class "plays"). */
 .talks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 12px 0 20px; }
 .talk { margin: 0; overflow: hidden; background: var(--pj-card); outline: solid 2px var(--pj-edge); }
-.talk img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: contain; background: #0b0e14; }
+.talk img, .talk video { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: contain; background: #0b0e14; }
 .talk figcaption { display: block; padding: 8px 10px 10px; font-size: 0.82rem; line-height: 1.6; color: var(--pj-ink); }
 .talk figcaption b { display: block; font-size: 0.95rem; line-height: 1.25; }
 .talk .talk-where { display: block; margin-top: 2px; font-size: 0.8rem; color: var(--pj-sub); }
@@ -80,6 +81,7 @@
   .talks { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .talk { display: grid; grid-template-columns: 42% minmax(0, 1fr); align-items: start; }
   .talk img { height: 100%; aspect-ratio: auto; min-height: 84px; object-fit: cover; }
+  .talk.plays { display: block; }                    /* a conversation that plays keeps the full width: a player needs it */
 }
 
 /* The publication list under the cards: a heading and a numbered list for each group, in the same type, with the

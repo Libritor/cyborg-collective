@@ -367,11 +367,22 @@ def pages_of():
         out.append('  <p class="sub">%s</p>' % esc(talks["lead"]))
         out.append('  <div class="talks">')
         for t in talks["items"]:
+            where = [x for x in (t["where"], t["when"]) if x]
+            v = t.get("video")
+            if v:                                      # the picture plays: the call itself, from where the talk begins.
+                # A plain <video> with the browser's own controls and no script; nothing is fetched until it is played.
+                if not os.path.exists(os.path.join(HERE, v["file"])):
+                    sys.exit("own.json: %s has a video, %s, that is not in projects/" % (t["who"], v["file"]))
+                pic = ('<video controls playsinline preload="none" poster="img/%s" width="%d" height="%d" aria-label="%s">'
+                       '<source src="%s" type="video/mp4"><a href="%s">%s</a></video>'
+                       % (esc(t["img"]), v["width"], v["height"], esc(v["label"]), esc(v["file"]), esc(v["file"]), esc(v["label"])))
+                where.append("video, %d min" % v["minutes"])
+            else:
+                pic = '<img src="img/%s" width="%d" height="%d" loading="lazy" alt="%s">' % (esc(t["img"]), t["width"], t["height"], esc(t["alt"]))
             out.append(
-                '    <figure class="talk"><img src="img/%s" width="%d" height="%d" loading="lazy" alt="%s">'
+                '    <figure class="talk%s">%s'
                 '<figcaption><b>%s</b><span class="talk-where">%s</span><span class="talk-said">%s</span></figcaption></figure>'
-                % (esc(t["img"]), t["width"], t["height"], esc(t["alt"]), esc(t["who"]),
-                   esc(" · ".join(x for x in (t["where"], t["when"]) if x)), esc(t["said"])))
+                % (" plays" if v else "", pic, esc(t["who"]), esc(" · ".join(where)), esc(t["said"])))
         out.append("  </div>")
         out.append("</section>")
     first = True

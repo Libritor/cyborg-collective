@@ -283,8 +283,35 @@ def file_checks():
     ucl = [t for t in talks if t["who"] == "UCL"]
     check(len(ucl) == 1 and ucl[0]["said"] == "On a call with Suhan and Kio of UCL.",
           "projects: the UCL picture says only that the call took place, and nothing of what was said on it", [t["said"] for t in ucl])
-    check(len(talks) >= 3 and not lost and all('src="img/%s"' % t["img"] in ptext and html.escape(t["who"]) in ptext and t["alt"] and t["said"] for t in talks),
+    check(len(talks) >= 3 and not lost and all('%s="img/%s"' % ("poster" if t.get("video") else "src", t["img"]) in ptext and html.escape(t["who"]) in ptext and t["alt"] and t["said"] for t in talks),
           "projects: every conversation has its picture in the repository, a name, words, and a description of the picture (%d)" % len(talks), lost[:3])
+    # a conversation that plays: a plain <video> with the browser's own controls, whose file is in the repository and
+    # under the size GitHub takes; nothing of it is fetched until it is played, it never starts by itself, and it is
+    # the only kind of <video> on the page
+    plays = [t for t in talks if t.get("video")]
+    wrong = []
+    for t in plays:
+        v = t["video"]
+        f = os.path.join(ROOT, "projects", v["file"])
+        tag = '<video controls playsinline preload="none" poster="img/%s" width="%d" height="%d" aria-label="%s"><source src="%s" type="video/mp4">' % (
+            t["img"], v["width"], v["height"], html.escape(v["label"]), v["file"])
+        if not os.path.exists(f) or not 1e6 < os.path.getsize(f) < 95e6:
+            wrong.append(v["file"] + ": not there, or not between 1 and 95 MB")
+        else:
+            head = open(f, "rb").read(1 << 20)                      # its index is at the front, so that it plays as it arrives
+            at = head.find(b"mvhd")
+            if head[4:8] != b"ftyp" or at < 0:
+                wrong.append(v["file"] + ": not an MP4 with its index at the front")
+            else:
+                wide = head[at + 4] == 1                           # version 1 keeps its times in 64 bits
+                scale = int.from_bytes(head[at + (24 if wide else 16):at + (28 if wide else 20)], "big")
+                ticks = int.from_bytes(head[at + (28 if wide else 20):at + (36 if wide else 24)], "big")
+                if not scale or abs(ticks / scale / 60 - v["minutes"]) > 1:
+                    wrong.append("%s: %.1f minutes long, and own.json says %d" % (v["file"], ticks / scale / 60 if scale else 0, v["minutes"]))
+        if tag not in ptext:
+            wrong.append(t["who"] + ": the player is not on the page as the builder writes it")
+    check(not wrong and ptext.count("<video") == len(plays) and "autoplay" not in ptext and not re.search(r'<(?:video|source)[^>]+(?:src|poster)="(?:[a-z]+:)?//', ptext),
+          "projects: a conversation that plays is a plain player over its picture, its file here, fetched only when played (%d)" % len(plays), wrong)
     check(all('<div class="project-card own" id="p-%s" data-type=' % m["slug"] in ptext and not m["link"] for m in mine) and ptext.count('class="project-card own"') == len(mine),
           "projects: a project with no page yet is a card that opens nothing (%d)" % len(mine))
     aims = re.findall(r'<p class="tag thread">.*?</p>', ptext, re.S)
@@ -650,8 +677,9 @@ def browser_checks(url, serve):
             corners: [...new Set([...document.querySelectorAll('.project-card, .talk')].map(c => getComputedStyle(c).borderTopLeftRadius))],
             untitled: [...document.querySelectorAll('.project-card')].filter(a => !a.querySelector('.card-title').textContent.trim() || !a.querySelector('.card-venue').textContent.trim() || !a.querySelector('img').alt).length,
             own: document.querySelectorAll('div.project-card.own').length,
-            talks: [...document.querySelectorAll('.talks .talk')].map(f => { const i = f.querySelector('img').getBoundingClientRect(), c = f.querySelector('figcaption').getBoundingClientRect();
-              return { top: Math.round(f.getBoundingClientRect().top), beside: c.left >= i.right - 1, words: f.querySelector('figcaption').innerText.trim().length }; }),
+            talks: [...document.querySelectorAll('.talks .talk')].map(f => { const m = f.querySelector('img, video'), i = m.getBoundingClientRect(), c = f.querySelector('figcaption').getBoundingClientRect();
+              return { top: Math.round(f.getBoundingClientRect().top), beside: c.left >= i.right - 1, words: f.querySelector('figcaption').innerText.trim().length,
+                plays: m.tagName === 'VIDEO', controls: m.tagName === 'VIDEO' && m.controls && m.preload === 'none' && !m.autoplay && m.paused, wide: Math.round(i.width), high: Math.round(i.height) }; }),
             sideways: document.documentElement.scrollWidth - innerWidth }; }"""
         pg, errors = page(js=False, width=1440)
         pg.goto(url + "projects/", wait_until="load")
@@ -664,6 +692,9 @@ def browser_checks(url, serve):
         check(len(tk) == len(own["conversations"]["items"]) and all(t["words"] > 30 and not t["beside"] for t in tk)
               and [t["top"] == tk[0]["top"] for t in tk] == [i < 3 for i in range(len(tk))] and len({t["top"] for t in tk}) == -(-len(tk) // 3),
               "projects/, a wide screen: the conversations stand three across, each picture over its words (%d)" % len(tk), tk)
+        playing = [t for t in tk if t["plays"]]
+        check(len(playing) == len([t for t in own["conversations"]["items"] if t.get("video")]) and all(t["controls"] and t["high"] == tk[-1]["high"] for t in playing),
+              "projects/, scripts off: a conversation that plays shows the browser's own controls over its picture, as tall as the other pictures, and waits to be played (%d)" % len(playing), playing)
         pg.locator('header .tag.thread a[href="#p-sixense"]').click()
         seen = "() => { const r = document.getElementById('p-sixense').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }"
         try:
@@ -708,7 +739,8 @@ def browser_checks(url, serve):
         pg.goto(url + "projects/", wait_until="load")
         r = pg.evaluate(look)
         check(r["across"] == 2 and not r["broken"], "projects/, a phone: two cards across, every picture there", r)
-        check(all(t["beside"] for t in r["talks"]) and r["sideways"] <= 0, "projects/, a phone: each conversation is a small picture with its words beside it, nothing sideways", r["talks"])
+        check(all(t["beside"] != t["plays"] for t in r["talks"]) and all(t["wide"] > 300 for t in r["talks"] if t["plays"]) and r["sideways"] <= 0,
+              "projects/, a phone: each conversation is a small picture with its words beside it, one that plays is the full width over its words, nothing sideways", r["talks"])
         pg.context.close()
         pg, _ = page(js=False)
         pg.goto(url, wait_until="load")

@@ -89,7 +89,7 @@
  "conversations": {
   "id": "conversations",
   "title": "Conversations",
-  "lead": "Calls and a visit, late 2026. The pictures are from the calls themselves.",
+  "lead": "Calls and a visit, late 2026. The pictures are from the calls themselves. The first two play.",
   "items": [
    {
     "img": "talk-picard.jpg",
@@ -100,7 +100,15 @@
     "when": "20 November 2026",
     "said": "An interview on cyborg rights (the person extended, as against rights for machines), privacy as something negotiated, and how on-body affective sensing began.",
     "alt": "Rosalind Picard on a video call, smiling, in front of shelves of books",
-    "from": "a frame, nine minutes in, of the recording of the call of 20 Nov 2026"
+    "from": "a frame, nine minutes in, of the recording of the call of 20 Nov 2026",
+    "video": {
+     "file": "talks/picard-2026-11-20.mp4",
+     "width": 1280,
+     "height": 698,
+     "minutes": 33,
+     "label": "Rosalind Picard, the interview of 20 November 2026 (video, 33 minutes)",
+     "from": "the recording of the call, from the first question to the goodbye"
+    }
    },
    {
     "img": "talk-kliot.jpg",
@@ -111,7 +119,15 @@
     "when": "25 November 2026",
     "said": "With Steve Mann: flow states, vagus nerve stimulation, AI with a person in the loop, and nerve interfaces.",
     "alt": "A video call in three windows: Alexander Vicol in a headband, Steve Mann in a brain-shaped cap and an eyeglass, and Michel Kliot",
-    "from": "the figure made for the interview notes, from a screenshot of the call of 25 Nov 2026"
+    "from": "the figure made for the interview notes, from a screenshot of the call of 25 Nov 2026",
+    "video": {
+     "file": "talks/kliot-2026-11-25.mp4",
+     "width": 1280,
+     "height": 520,
+     "minutes": 35,
+     "label": "Michel Kliot with Steve Mann and Alexander Vicol, the call of 25 November 2026 (video, 35 minutes)",
+     "from": "the recording of the call, from the greeting to the goodbye, cut above the name labels; asides about people who were not on the call are left out"
+    }
    },
    {
     "img": "talk-htic.jpg",
