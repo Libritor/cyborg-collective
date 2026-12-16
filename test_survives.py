@@ -226,15 +226,20 @@ def file_checks():
     # another site; and the pages are the ones the lists give
     pj = json.loads(read("projects/cards.json"))
     cards = [c for g in pj["groups"] for c in g["cards"]]
+    own = json.loads(read("projects/own.json"))
+    hidden = own.get("not_shown", [])                  # cards own.json keeps off the page; a project's own page stays
+    shown = [c for c in cards if c["slug"] not in hidden]
     ptext = read("projects/index.html")
     gone = [c["slug"] for c in cards if not os.path.exists(os.path.join(ROOT, "projects", "img", c["slug"] + ".jpg"))]
     check(len(cards) >= 10 and not gone and "<script" not in ptext.lower(),
           "projects: a page with no script, and every card's picture is in the repository (%d cards)" % len(cards), gone[:3])
     check(all(pj["author"].split()[-1] in c["people"] for c in cards), "projects: every card's paper names %s among its authors" % pj["author"])
     opened = re.findall(r'<a class="project-card" id="p-([a-z0-9-]+)" data-type="[a-z ]+" href="([^"]+)"', ptext)
-    check(sorted(opened) == sorted((c["slug"], c["slug"] + "/") for c in cards) and all(html.escape(c["title"]) in ptext for c in cards),
+    check(sorted(opened) == sorted((c["slug"], c["slug"] + "/") for c in shown) and all(html.escape(c["title"]) in ptext for c in shown),
           "projects: every card opens the project's own page on this site, not another site (%d)" % len(opened),
           [o for o in opened if o[1] != o[0] + "/"][:3])
+    check(not [s for s in hidden if 'id="p-%s"' % s in ptext] and len(shown) >= 10,
+          "projects: a card own.json keeps off the page is not on it (%d kept off)" % len(hidden), [s for s in hidden if 'id="p-%s"' % s in ptext])
     copied = json.loads(read("projects/pages.json"))["pages"]
     wrong = []
     for c in cards:
@@ -245,8 +250,8 @@ def file_checks():
         one = read(rel)
         if "<script" in one.lower() or "<iframe" in one.lower():
             wrong.append(rel + ": a script or a frame")
-        if one.count('<p class="research-crumb"><a href="../#p-%s">' % c["slug"]) != 2:
-            wrong.append(rel + ": no way back to its card, above and below")
+        if one.count('<p class="research-crumb"><a href="../%s">' % ("" if c["slug"] in hidden else "#p-" + c["slug"])) != 2:
+            wrong.append(rel + ": no way back to its card (or to the page, if its card is kept off it), above and below")
         h1 = re.search(r"<h1>(.*?)</h1>", one, re.S)                      # the title as read: tags off, entities read, spaces single
         if not h1 or re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h1.group(1)))).strip() != c["full_title"]:
             wrong.append(rel + ": the paper's title is not on it")
@@ -266,20 +271,19 @@ def file_checks():
           "home: the menu's Portfolio opens the projects")
     # narrowing to one type of project: the types and each card's types are own.json's, and the row of plain radio
     # buttons that does it (no script) has one for every type and one for all
-    own = json.loads(read("projects/own.json"))
     kinds = [k["id"] for k in own["types"]]
     every = [c["slug"] for c in cards] + [m["slug"] for m in own["projects"]]
     untyped = [s for s in every if not own["type_of"].get(s, "").split() or [k for k in own["type_of"][s].split() if k not in kinds]]
     check(len(kinds) >= 3 and not untyped and sorted(own["type_of"]) == sorted(every), "projects: every card has one or more of the types of project own.json names (%d types)" % len(kinds), untyped[:4])
     check(re.findall(r'<input class="pf" type="radio" name="type" id="t-([a-z]+)"( checked)?>', ptext) == [("all", " checked")] + [(k, "") for k in kinds]
           and all('<label for="t-%s">' % k in ptext for k in ["all"] + kinds)
-          and all('data-type="%s"' % own["type_of"][s] in ptext for s in every),
+          and all('data-type="%s"' % own["type_of"][s] in ptext for s in every if s not in hidden),
           "projects: a plain radio button for every type and one for all, each with its label, and every card carries its types")
     # what the site adds itself (projects/own.json): a paragraph whose links land on cards of the page, the
     # conversations (a picture and words each), and projects with no page yet, drawn as cards that open nothing
     talks = own["conversations"]["items"]
-    mine = own["projects"]
-    lost = [x for x in [t["img"] for t in talks] + [m["slug"] + ".jpg" for m in mine] if not os.path.exists(os.path.join(ROOT, "projects", "img", x))]
+    mine = [m for m in own["projects"] if m["slug"] not in hidden]
+    lost = [x for x in [t["img"] for t in talks] + [m["slug"] + ".jpg" for m in own["projects"]] if not os.path.exists(os.path.join(ROOT, "projects", "img", x))]
     ucl = [t for t in talks if t["who"] == "UCL"]
     check(len(ucl) == 1 and ucl[0]["said"] == "On a call with Suhan and Kio of UCL.",
           "projects: the UCL picture says only that the call took place, and nothing of what was said on it", [t["said"] for t in ucl])
@@ -316,8 +320,10 @@ def file_checks():
           "projects: a project with no page yet is a card that opens nothing (%d)" % len(mine))
     aims = re.findall(r'<p class="tag thread">.*?</p>', ptext, re.S)
     hrefs = [h for a in aims for h in re.findall(r'href="#(p-[a-z0-9-]+)"', a)]
-    check(len(aims) == len(own["thread"]) and len(hrefs) >= 6 and all('id="%s"' % h in ptext for h in hrefs),
-          "projects: every link in the paragraph on the thread lands on a card of the page (%d links)" % len(hrefs), [h for h in hrefs if 'id="%s"' % h not in ptext])
+    words = len(re.sub(r"<[^>]+>", " ", ptext.split('<header class="top">')[1].split("</header>")[0]).split())
+    check(len(aims) == len(own["thread"]) >= 1 and all('id="%s"' % h in ptext for h in hrefs) and words <= 80,
+          "projects: the words at the top are few (%d, no more than 80), the thread among them, and a link in it lands on a card of the page (%d links)" % (words, len(hrefs)),
+          [h for h in hrefs if 'id="%s"' % h not in ptext])
     # portfolio/: the projects page is the portfolio. The address of the earlier page (it is in links given out)
     # passes the visitor on to the cards, with a plain link beside the instruction to the browser, and no script
     ftext = read("portfolio/index.html")
@@ -664,8 +670,10 @@ def browser_checks(url, serve):
         print("9. projects: the cards stand with scripts off, five across on a wide screen and two on a phone")
         pj = json.loads(read("projects/cards.json"))
         own = json.loads(read("projects/own.json"))
-        want = sum(len(g["cards"]) for g in pj["groups"])
-        sections = len(pj["groups"]) + 1                                    # the groups, and the conversations before them
+        hidden = own.get("not_shown", [])                                   # cards kept off the page
+        left = [[c for c in g["cards"] if c["slug"] not in hidden] for g in pj["groups"]]
+        want = sum(len(g) for g in left)
+        sections = len([g for g in left if g]) + 1                          # the groups with a card on the page, and the conversations before them
         look = """async () => { for (const i of document.images) i.loading = 'eager';
           await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
           const tops = [...document.querySelector('.project-grid').children].map(c => Math.round(c.getBoundingClientRect().top));
@@ -685,9 +693,15 @@ def browser_checks(url, serve):
         pg.goto(url + "projects/", wait_until="load")
         r = pg.evaluate(look)
         check(r["cards"] == want and r["groups"] == sections and pg.inner_text("h1").strip() == "Portfolio" and not errors,
-              "projects/, scripts off: every card is on the page under its group's heading (%d cards, %d groups)" % (want, len(pj["groups"])), r)
-        check(r["own"] == len(own["projects"]) and "cyborg psychology" in pg.inner_text("header").lower(),
-              "projects/: the thread is named at the top, and the site's own project stands among the cards (%d)" % r["own"], r["own"])
+              "projects/, scripts off: every card is on the page under its group's heading (%d cards, %d groups)" % (want, sections - 1), r)
+        mine = [m for m in own["projects"] if m["slug"] not in hidden]
+        check(r["own"] == len(mine) and "cyborg psychology" in pg.inner_text("header").lower(),
+              "projects/: the thread is named at the top, and any project of the site's own stands among the cards (%d)" % r["own"], r["own"])
+        top = pg.evaluate("""() => { const ps = [...document.querySelectorAll('header.top .tag')];
+          return { wide: Math.max(...ps.map(p => Math.round(p.getBoundingClientRect().width / parseFloat(getComputedStyle(p).fontSize) / 0.6))),
+                   size: Math.min(...ps.map(p => parseFloat(getComputedStyle(p).fontSize))), lines: ps.reduce((n, p) => n + Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)), 0) }; }""")
+        check(top["wide"] <= 76 and top["size"] >= 16 and top["lines"] <= 8,
+              "projects/, a wide screen: the words at the top are in lines of no more than 76 letters, no smaller than 16 px, eight lines at most", top)
         tk = r["talks"]
         check(len(tk) == len(own["conversations"]["items"]) and all(t["words"] > 30 and not t["beside"] for t in tk)
               and [t["top"] == tk[0]["top"] for t in tk] == [i < 3 for i in range(len(tk))] and len({t["top"] for t in tk}) == -(-len(tk) // 3),
@@ -695,19 +709,21 @@ def browser_checks(url, serve):
         playing = [t for t in tk if t["plays"]]
         check(len(playing) == len([t for t in own["conversations"]["items"] if t.get("video")]) and all(t["controls"] and t["high"] == tk[-1]["high"] for t in playing),
               "projects/, scripts off: a conversation that plays shows the browser's own controls over its picture, as tall as the other pictures, and waits to be played (%d)" % len(playing), playing)
-        pg.locator('header .tag.thread a[href="#p-sixense"]').click()
-        seen = "() => { const r = document.getElementById('p-sixense').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }"
-        try:
-            pg.wait_for_function(seen, timeout=8000)                        # the page scrolls there smoothly
-        except Exception:
-            pass
-        check(pg.evaluate(seen) and pg.url.endswith("#p-sixense"), "projects/: a link in the paragraph on the thread brings its card into view")
+        aim = re.search(r"\]\(([a-z0-9-]+)\)", " ".join(own["thread"]))    # the thread may link to cards; if it does, the first one is tried
+        if aim:
+            pg.locator('header .tag.thread a[href="#p-%s"]' % aim.group(1)).click()
+            seen = "() => { const r = document.getElementById('p-%s').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }" % aim.group(1)
+            try:
+                pg.wait_for_function(seen, timeout=8000)                    # the page scrolls there smoothly
+            except Exception:
+                pass
+            check(pg.evaluate(seen) and pg.url.endswith("#p-" + aim.group(1)), "projects/: a link in the paragraph on the thread brings its card into view")
         check(not r["broken"] and not r["untitled"] and not r["away"], "projects/: every card has its picture, a title, a venue, and opens the project's page on this site", r)
         check(r["corners"] == ["0px"], "projects/: the cards and the conversations have square corners, as on mersivity.com", r["corners"])
         check(r["across"] == 5, "projects/, a wide screen: five cards across", r["across"])
         check(pg.locator('.crumbs a[href="../"]').count() == 1 and pg.locator('header a[href="../people/alexander-vicol/"]').count() == 1, "projects/: the page leads back to the home page and to its author's page")
         # narrowed to one type of project, still with scripts off: only that type's cards are left, and all come back
-        kind = own["type_of"]
+        kind = {s: v for s, v in own["type_of"].items() if s not in hidden}
         for k in (own["types"][0]["id"], own["types"][-1]["id"]):
             n = sum(1 for v in kind.values() if k in v.split())
             pg.locator('.project-filter label[for="t-%s"]' % k).click()
@@ -764,7 +780,7 @@ def menu_file_checks():
     menu = sm.load()
     bad = sm.problems(menu)
     check(not bad, "every page carries the current menu, every page is listed in menu.json, and the menu points only at what is there", bad[:4])
-    hrefs = [leaf["href"] for leaf in sm.leaves(menu)] + [menu["by"]["href"]]
+    hrefs = [leaf["href"] for leaf in sm.leaves(menu)] + ([menu["by"]["href"]] if menu.get("by") else [])
     check(not any("//" in h or h.startswith("/") for h in hrefs), "the menu's links are all inside the site and relative", hrefs)
     plain = [p["path"] for p, _ in sm.pages(menu) if not p.get("fixed")]
     block = re.compile(r"<!-- site-menu:.*?<!-- /site-menu -->", re.S)
@@ -833,10 +849,11 @@ def menu_checks(url):
             pg.goto(address(q), wait_until="load", timeout=90000)
             pg.wait_for_timeout(300)
             r = pg.evaluate(MENU_LOOK)
-            # the three full-window pages carry a one-line strip (the name and the pages): "Built by" is left to the other pages
-            by = 0 if q.get("fixed") else 1
+            # a line saying who built the site is shown only if menu.json has "by" (taken out on 15 Dec 2026), and never
+            # on the three full-window pages, which carry a one-line strip (the name and the pages)
+            by = 1 if menu.get("by") and not q.get("fixed") else 0
             ok = bool(r) and r["shown"] and r["top"] == 0 and r["bottom"] <= 130 and r["labels"] == want and r["seen"] == len(want) and r["brand"] and r["by"] == by and r["spill"] <= 0
-            check(ok, "%s: the menu is at the top, every page in it in sight, with whose site it is" % q["path"], r and {k: r[k] for k in ("top", "bottom", "seen", "links", "by", "spill")})
+            check(ok, "%s: the menu is at the top, every page in it in sight, and no line on who built the site unless menu.json has one" % q["path"], r and {k: r[k] for k in ("top", "bottom", "seen", "links", "by", "spill")})
             check(bool(r) and r["here"] == [label[q["here"]]], "%s: the menu marks where the visitor is (%s)" % (q["path"], label[q["here"]]), r and r["here"])
             if q["path"] not in OWN_LOOK:
                 bar = pg.evaluate("() => getComputedStyle(document.documentElement).scrollbarColor")
@@ -885,7 +902,7 @@ def menu_checks(url):
                 pg.click("#site-menu .sm-open")
                 pg.wait_for_timeout(200)
                 r2 = pg.evaluate(MENU_LOOK)
-                check(strip and r2["seen"] == len(want) and r2["by"] == 1 and r2["spill"] <= 0,
+                check(strip and r2["seen"] == len(want) and r2["by"] == (1 if menu.get("by") else 0) and r2["spill"] <= 0,
                       ("/%s, a phone%s: the name and Menu on one line, no taller than 50 px; Menu shows every page" if rel == "head/" else
                        "/%s, a phone%s: a line of the pages under the name, no taller than 90 px; Menu shows every page") % (rel, how),
                       {"before": r and {k: r[k] for k in ("seen", "open", "bottom", "spill")}, "after": r2 and {k: r2[k] for k in ("seen", "by", "spill")}})

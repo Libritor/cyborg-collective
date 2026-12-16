@@ -18,7 +18,7 @@ project goes to that project's page here if it has one, and to mersivity.com if 
 address of an earlier page, is written as a plain page that passes the visitor on to the cards.
 
 own.json, written by hand, is what this site adds: the types of project the cards can be narrowed to and each
-card's types, the paragraph on the thread through the work (it links to cards on the page), the conversations (a
+card's types, cards kept off the page ('not_shown': their own pages stay), the line on the thread through the work, the conversations (a
 picture and a line each), and projects the Mersivity page does not list yet, which are drawn as the same card but
 open nothing. Their pictures sit in img/ beside the copied ones.
 
@@ -285,24 +285,30 @@ def pages_of():
     """Every page this builder writes, as {path from the site's root: text}, before the site's menu is put on."""
     data, own, copied = load("cards.json"), load("own.json"), load("pages.json")
     groups = data["groups"]
-    papers = sum(len(g["cards"]) for g in groups)
     kept = {c["slug"] for g in groups for c in g["cards"]}
     for p in own.get("projects", []):                 # a project this site lists itself goes last in its group
         next(g for g in groups if g["id"] == p["group"])["cards"].append(dict(p, own=True, badge="", full_title=p["title"]))
+    every = [c for g in groups for c in g["cards"]]   # every card there is, on the page or kept off it
+    hidden = own.get("not_shown", [])                 # cards kept off the page: a project's own page stays at its address
+    lost = [s for s in hidden if s not in {c["slug"] for c in every}]
+    if lost:
+        sys.exit("own.json: not_shown names cards that are not there: %s" % lost)
+    groups = [dict(g, cards=[c for c in g["cards"] if c["slug"] not in hidden]) for g in groups]
+    groups = [g for g in groups if g["cards"]]        # a group with no card left on the page is not drawn
     cards = [c for g in groups for c in g["cards"]]
     total = len(cards)
-    more = total - papers
+    more = sum(1 for c in cards if c.get("own"))
     slugs = {c["slug"] for c in cards}
     types = own["types"]
     known = [t["id"] for t in types]
     kind = own["type_of"]
-    for c in cards:                                   # every card says what type of project it is, in own.json's words
+    for c in every:                                   # every card says what type of project it is, in own.json's words
         mine = kind.get(c["slug"], "").split()
         if not mine or [t for t in mine if t not in known]:
             sys.exit("own.json: type_of must give %s one or more of %s (it gives %r)" % (c["slug"], known, kind.get(c["slug"])))
-    stray = sorted(set(kind) - slugs)
+    stray = sorted(set(kind) - {c["slug"] for c in every})
     if stray:
-        sys.exit("own.json: type_of names cards that are not on the page: %s" % stray)
+        sys.exit("own.json: type_of names cards that are not there: %s" % stray)
     count = {t: sum(1 for c in cards if t in kind[c["slug"]].split()) for t in known}
     talks = own.get("conversations") or {"items": []}
     when = datetime.date.fromisoformat(data["fetched"])
@@ -343,7 +349,7 @@ def pages_of():
 <header class="top">
   <p class="crumbs"><a href="../">Cyborg Collective</a></p>
   <h1>Portfolio</h1>
-  <p class="tag">The %d papers and projects on mersivity.com that <a href="%s">%s</a>, who built this site, is an author of, with Steve Mann and the Mersivity team at the University of Toronto%s. Each card opens the project's own page: a summary, pictures, the abstract, the authors and the link to the paper.</p>
+  <p class="tag">Papers and projects by <a href="%s">%s</a>, with Steve Mann and the Mersivity team at the University of Toronto. Each card opens its own page.</p>
 %s
 </header>
 <input class="pf" type="radio" name="type" id="t-all" checked>
@@ -354,8 +360,7 @@ def pages_of():
 <div class="project-filter" role="group" aria-label="Show one type of project">
   <span class="pf-cap">Type of project</span>
   <label for="t-all">All <small>(%d)</small></label>%s
-</div>""" % (esc(data["author"]), version, "\n".join(rules), papers, PERSON_PAGE, esc(data["author"]),
-             ", and %s more in progress" % ("one" if more == 1 else more) if more else "",
+</div>""" % (esc(data["author"]), version, "\n".join(rules), PERSON_PAGE, esc(data["author"]),
              "\n".join('  <p class="tag thread">%s</p>' % threaded(p, slugs) for p in own.get("thread", [])),
              "\n".join('<input class="pf" type="radio" name="type" id="t-%s">' % t for t in known),
              "".join('<a href="#%s">%s <small>(%d)</small></a>' % (i, esc(t), n) for i, t, n in jumps)
@@ -418,7 +423,7 @@ def pages_of():
         out.append("  </div>")
         out.append("</section>")
         first = False
-    out += publications({c["slug"] for c in cards if c["link"]})
+    out += publications({c["slug"] for c in every if c["link"]})
     out.append("""</main>
 <footer>
   <p>The cards that open a page, with their pictures and their words, and the page each one opens, are those of <a href="%s">the Publications page of mersivity.com</a>, read on %s and kept to the ones whose authors include %s. The types of project, the paragraph on the thread, the conversations and any card that opens nothing are this site's own (<code>projects/own.json</code>), and so is the publication list (<code>projects/publications.json</code>). Written by <code>projects/build_projects.py</code>. <a href="../">Cyborg Collective</a></p>
@@ -429,13 +434,14 @@ def pages_of():
     made = {"projects/index.html": "\n".join(out)}
 
     # ---- a page for each card that opens one: what its page on mersivity.com says, between two lines back to the cards
-    for c in cards:
+    for c in every:
         if not c["link"]:
             continue
         slug = c["slug"]
         if slug not in copied["pages"]:
             sys.exit("pages.json has no page for %s: run build_projects.py --fetch" % slug)
-        back = '<p class="research-crumb"><a href="../#p-%s">&larr; All projects</a></p>' % slug
+        # the way back lands on the project's card; a project kept off the page has no card, so it lands on the page
+        back = '<p class="research-crumb"><a href="../%s">&larr; All projects</a></p>' % ("" if slug in hidden else "#p-" + slug)
         made["projects/%s/index.html" % slug] = """<!doctype html>
 <html lang="en">
 <head>

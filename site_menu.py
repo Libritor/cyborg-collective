@@ -88,20 +88,20 @@ def block(menu, page, nl="\n"):
                         % (cap, esc(it["group"]), cap, inner))
         else:
             rows.append("<li>%s</li>" % link(it))
-    b, by = menu["brand"], menu["by"]
-    by_html = '%s <a href="%s" title="%s">%s</a>' % (esc(by["text"]), esc(href_for(by["href"], root, home)), esc(by["title"]), esc(by["name"]))
+    b, by = menu["brand"], menu.get("by")             # "by" (a line saying who built the site) is there only if menu.json has it
+    by_html = '%s <a href="%s" title="%s">%s</a>' % (esc(by["text"]), esc(href_for(by["href"], root, home)), esc(by["title"]), esc(by["name"])) if by else ""
     lines = [
         START,
         '<div id="site-menu" data-here="%s"%s>' % (esc(here), " data-fixed" if page.get("fixed") else ""),
         '<a class="sm-skip" href="#sm-after">Skip the menu</a>',
         '<input class="sm-switch" id="sm-switch" type="checkbox" aria-label="Show the whole list of pages">',
-        '<div class="sm-top"><a class="sm-brand" href="%s" title="%s"><b>%s</b>%s</a><p class="sm-tag">%s</p><p class="sm-by">%s</p>'
+        '<div class="sm-top"><a class="sm-brand" href="%s" title="%s"><b>%s</b>%s</a><p class="sm-tag">%s</p>%s'
         '<label class="sm-open" for="sm-switch">Menu</label></div>'
-        % (esc(href_for("", root, home)), esc(b["title"]), esc(b["mark"]), esc(b["name"]), esc(menu["tag"]), by_html),
+        % (esc(href_for("", root, home)), esc(b["title"]), esc(b["mark"]), esc(b["name"]), esc(menu["tag"]), '<p class="sm-by">%s</p>' % by_html if by else ""),
         '<nav aria-label="The pages of this site"><ul>',
     ] + rows + [
         "</ul></nav>",
-        '<p class="sm-by2">%s</p>' % by_html,
+    ] + (['<p class="sm-by2">%s</p>' % by_html] if by else []) + [
         '</div><span id="sm-after" tabindex="-1"></span>',
     ] + ([SCRIPT] if page.get("fixed") else []) + [END]
     return nl.join(lines) + nl
@@ -197,7 +197,7 @@ def problems(menu):
     for page, _ in pages(menu):
         if page.get("here") not in keys:
             bad.append("%s: its place in the menu (%r) is not an entry" % (page["path"], page.get("here")))
-    for leaf in list(leaves(menu)) + [dict(menu["by"], label="the name")]:
+    for leaf in list(leaves(menu)) + ([dict(menu["by"], label="the name")] if menu.get("by") else []):
         target = leaf["href"]
         if target.startswith("#"):
             if not re.search(r'\bid="%s"' % re.escape(target[1:]), home):

@@ -26,7 +26,8 @@
 .projects-page main > header.top { padding-top: 14px; }
 .projects-page header.top .crumbs { font-size: 0.95rem; }
 .projects-page header.top h1 { font-size: 1.4rem; color: var(--pj-head); letter-spacing: 1px; margin: 0 0 0.5rem; }
-.projects-page header.top .tag { max-width: 110ch; font-size: 1rem; color: var(--pj-ink); margin: 0.5rem 0 0; }
+/* the words at the top: few, in a line short enough to read (Courier is wide), a little larger than the cards' words */
+.projects-page header.top .tag { max-width: 72ch; font-size: 1.1rem; line-height: 1.55; color: var(--pj-ink); margin: 0.6rem 0 0; }
 .projects-page nav.project-groups { padding: 14px 0 0; gap: 6px 18px; font-size: 0.95rem; }
 .projects-page nav.project-groups small, .projects-page section > h2 small { font-weight: normal; color: var(--pj-faint); }
 .projects-page section { margin: 0; }

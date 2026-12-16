@@ -6,16 +6,16 @@
 <title>Portfolio · Cyborg Collective</title>
 <meta name="description" content="The papers and projects Alexander Vicol is an author of, with Steve Mann and the Mersivity team at the University of Toronto: cyborg psychology, brain sensing, extended reality, wearables and water. Each has its own page.">
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="projects.css?v=920a8b29">
+<link rel="stylesheet" href="projects.css?v=62070a00">
 <style>
 #t-brain:checked ~ section .project-card:not([data-type~="brain"]) { display: none; }
 #t-xr:checked ~ section .project-card:not([data-type~="xr"]) { display: none; }
-#t-water:checked ~ section .project-card:not([data-type~="water"]), #t-water:checked ~ #current, #t-water:checked ~ .project-groups a[href="#current"] { display: none; }
-#t-health:checked ~ section .project-card:not([data-type~="health"]), #t-health:checked ~ #current, #t-health:checked ~ .project-groups a[href="#current"] { display: none; }
-#t-play:checked ~ section .project-card:not([data-type~="play"]), #t-play:checked ~ #current, #t-play:checked ~ .project-groups a[href="#current"] { display: none; }
+#t-water:checked ~ section .project-card:not([data-type~="water"]) { display: none; }
+#t-health:checked ~ section .project-card:not([data-type~="health"]) { display: none; }
+#t-play:checked ~ section .project-card:not([data-type~="play"]) { display: none; }
 #t-built:checked ~ section .project-card:not([data-type~="built"]) { display: none; }
-#t-signals:checked ~ section .project-card:not([data-type~="signals"]), #t-signals:checked ~ #current, #t-signals:checked ~ .project-groups a[href="#current"] { display: none; }
-#t-rights:checked ~ section .project-card:not([data-type~="rights"]), #t-rights:checked ~ #current, #t-rights:checked ~ .project-groups a[href="#current"] { display: none; }
+#t-signals:checked ~ section .project-card:not([data-type~="signals"]) { display: none; }
+#t-rights:checked ~ section .project-card:not([data-type~="rights"]) { display: none; }
 #t-all:checked ~ .project-filter label[for="t-all"], #t-brain:checked ~ .project-filter label[for="t-brain"], #t-xr:checked ~ .project-filter label[for="t-xr"], #t-water:checked ~ .project-filter label[for="t-water"], #t-health:checked ~ .project-filter label[for="t-health"], #t-play:checked ~ .project-filter label[for="t-play"], #t-built:checked ~ .project-filter label[for="t-built"], #t-signals:checked ~ .project-filter label[for="t-signals"], #t-rights:checked ~ .project-filter label[for="t-rights"] { background: var(--pj-on); color: var(--pj-on-ink); outline-color: var(--pj-on); }
 #t-all:focus-visible ~ .project-filter label[for="t-all"], #t-brain:focus-visible ~ .project-filter label[for="t-brain"], #t-xr:focus-visible ~ .project-filter label[for="t-xr"], #t-water:focus-visible ~ .project-filter label[for="t-water"], #t-health:focus-visible ~ .project-filter label[for="t-health"], #t-play:focus-visible ~ .project-filter label[for="t-play"], #t-built:focus-visible ~ .project-filter label[for="t-built"], #t-signals:focus-visible ~ .project-filter label[for="t-signals"], #t-rights:focus-visible ~ .project-filter label[for="t-rights"] { box-shadow: 0 0 0 3px var(--pj-ring); }
 </style>
@@ -26,7 +26,7 @@
 <div id="site-menu" data-here="portfolio">
 <a class="sm-skip" href="#sm-after">Skip the menu</a>
 <input class="sm-switch" id="sm-switch" type="checkbox" aria-label="Show the whole list of pages">
-<div class="sm-top"><a class="sm-brand" href="../" title="The front page: what the Cyborg Collective is, and who is sharing now"><b>6ense™</b>Cyborg Collective</a><p class="sm-tag">A window the person opens, not a feed that is taken.</p><p class="sm-by">Built by <a href="../people/alexander-vicol/" title="Alexander Vicol built this site, with Steve Mann and the Mersivity team at the University of Toronto; what others made is credited on its own page. This opens the page under that name: what was measured, the papers, and a model that answers from them">Alexander Vicol</a></p><label class="sm-open" for="sm-switch">Menu</label></div>
+<div class="sm-top"><a class="sm-brand" href="../" title="The front page: what the Cyborg Collective is, and who is sharing now"><b>6ense™</b>Cyborg Collective</a><p class="sm-tag">A window the person opens, not a feed that is taken.</p><label class="sm-open" for="sm-switch">Menu</label></div>
 <nav aria-label="The pages of this site"><ul>
 <li><a href="../" title="What the Cyborg Collective is, who is sharing now, and a way into everything else">Overview</a></li>
 <li><a href="../projects/" title="The papers and projects of Alexander Vicol, who built this site, as cards that each open the project&#x27;s own page: what happens to a person, in brain and body, when the sensing and the computing are worn" aria-current="page">Portfolio</a></li>
@@ -35,16 +35,14 @@
 <li class="sm-group"><span class="sm-cap" id="sm-g4">Live</span><ul aria-labelledby="sm-g4"><li><a href="../#live" title="Who is sharing a headband at this moment, each under a pseudonym and only as much as they chose">Sharing now</a></li><li><a href="../face/" title="Try it yourself, with no headband: your pulse and expression read in your own browser. Nothing is sent anywhere">Pulse by camera</a></li><li><a href="../mood.html" title="How the room is doing, as people rate it themselves, counted anonymously from the phones that chose to be counted">Room mood</a></li></ul></li>
 <li class="sm-group"><span class="sm-cap" id="sm-g5">3-D and sound</span><ul aria-labelledby="sm-g5"><li><a href="../head/" title="A head from a real CT scan, shown with the person&#x27;s agreement, to turn and to open">A head</a></li><li><a href="../scans/" title="Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer">Scans</a></li><li><a href="../space/" title="Rooms rebuilt from a headset&#x27;s pictures, to walk through in 3-D">Rooms</a></li><li><a href="../music/listen.html?relay=1" title="Music made from brain waves: the whole instrument, with its desk and its keys">The band</a></li></ul></li>
 </ul></nav>
-<p class="sm-by2">Built by <a href="../people/alexander-vicol/" title="Alexander Vicol built this site, with Steve Mann and the Mersivity team at the University of Toronto; what others made is credited on its own page. This opens the page under that name: what was measured, the papers, and a model that answers from them">Alexander Vicol</a></p>
 </div><span id="sm-after" tabindex="-1"></span>
 <!-- /site-menu -->
 <main>
 <header class="top">
   <p class="crumbs"><a href="../">Cyborg Collective</a></p>
   <h1>Portfolio</h1>
-  <p class="tag">The 45 papers and projects on mersivity.com that <a href="../people/alexander-vicol/">Alexander Vicol</a>, who built this site, is an author of, with Steve Mann and the Mersivity team at the University of Toronto, and one more in progress. Each card opens the project's own page: a summary, pictures, the abstract, the authors and the link to the paper.</p>
-  <p class="tag thread">The thread is cyborg psychology: what happens to a person, in brain and body, when the sensing and the computing are worn. It is measured on the wearer, mostly outside the lab: wearable EEG while <a href="#p-state-of-float">floating on Lake Ontario</a>, in <a href="#p-state-of-flight">an aircraft cabin</a>, <a href="#p-snow-chirplets">moving through snow</a>, <a href="#p-hbot-state-of-study">inside a hyperbaric chamber</a> and <a href="#p-buzzkill-cold-plunge">straight after a cold plunge</a>; <a href="#p-mind-over-music">music</a>, <a href="#p-watermann">a game</a> and <a href="#p-mind-over-motor">a small car</a> that the wearer&#x27;s brain state plays into; and aids that put <a href="#p-xraudinary">captions where the sound comes from</a> or <a href="#p-eye-exam">read an eye exam from the brain</a>.</p>
-  <p class="tag thread">The other half is whom the worn technology answers to: <a href="#p-sixense">sharing a brain signal on the wearer&#x27;s own terms</a>, <a href="#p-social-xr">a score shared between two people with no emotion recognition claimed</a>, <a href="#p-safety-ai">when a model on a headband should not adapt</a>, and <a href="#p-trust-hri">whether one signal can stand in for trust in a robot</a>.</p>
+  <p class="tag">Papers and projects by <a href="../people/alexander-vicol/">Alexander Vicol</a>, with Steve Mann and the Mersivity team at the University of Toronto. Each card opens its own page.</p>
+  <p class="tag thread">The thread is cyborg psychology: what happens to a person, in brain and body, when sensing and computing are worn, and whom that technology answers to.</p>
 </header>
 <input class="pf" type="radio" name="type" id="t-all" checked>
 <input class="pf" type="radio" name="type" id="t-brain">
@@ -56,11 +54,11 @@
 <input class="pf" type="radio" name="type" id="t-signals">
 <input class="pf" type="radio" name="type" id="t-rights">
 <nav class="project-groups" aria-label="Groups on this page">
-  <a href="#conversations">Conversations <small>(6)</small></a><a href="#ieee2026">Published at IEEE conferences in 2026 <small>(20)</small></a><a href="#symposium">From the Mersivity Symposium Proceedings <small>(13)</small></a><a href="#icce2027">Accepted at IEEE ICCE 2027 <small>(11)</small></a><a href="#current">Current projects <small>(2)</small></a><a href="#publications">Publications</a>
+  <a href="#conversations">Conversations <small>(6)</small></a><a href="#ieee2026">Published at IEEE conferences in 2026 <small>(20)</small></a><a href="#symposium">From the Mersivity Symposium Proceedings <small>(13)</small></a><a href="#icce2027">Accepted at IEEE ICCE 2027 <small>(11)</small></a><a href="#publications">Publications</a>
 </nav>
 <div class="project-filter" role="group" aria-label="Show one type of project">
   <span class="pf-cap">Type of project</span>
-  <label for="t-all">All <small>(46)</small></label><label for="t-brain">Brain sensing <small>(27)</small></label><label for="t-xr">Extended reality <small>(15)</small></label><label for="t-water">Water <small>(11)</small></label><label for="t-health">Health and access <small>(13)</small></label><label for="t-play">Games and music <small>(7)</small></label><label for="t-built">Devices and tools <small>(12)</small></label><label for="t-signals">Signals and theory <small>(7)</small></label><label for="t-rights">Rights and trust <small>(7)</small></label>
+  <label for="t-all">All <small>(44)</small></label><label for="t-brain">Brain sensing <small>(26)</small></label><label for="t-xr">Extended reality <small>(14)</small></label><label for="t-water">Water <small>(11)</small></label><label for="t-health">Health and access <small>(13)</small></label><label for="t-play">Games and music <small>(7)</small></label><label for="t-built">Devices and tools <small>(11)</small></label><label for="t-signals">Signals and theory <small>(7)</small></label><label for="t-rights">Rights and trust <small>(7)</small></label>
 </div>
 <section id="conversations">
   <h2>Conversations <small>(6)</small></h2>
@@ -134,14 +132,6 @@
     <a class="project-card" id="p-state-of-strobe" data-type="brain xr health" href="state-of-strobe/" title="State of Strobe: What a Consumer EEG Headband Sees of Drowsiness, Eye Strain and Fatigue Under Flicker in a VR Headset"><img src="img/state-of-strobe.jpg" width="600" height="600" loading="lazy" alt="A person wearing a white Meta Quest 3S headset over a Muse headband, seen from the front"><span class="card-body"><b class="card-title">State of Strobe</b><span class="card-venue">Accepted at IEEE ICCE 2027</span><span class="card-blurb">Does minutes of flicker in a headset make you sleepy or just tire your eyes? Twenty-three sessions say which.</span></span></a>
     <a class="project-card" id="p-opentactile" data-type="built" href="opentactile/" title="OpenTactile: Low-Cost Open-Source Wearable Tactile Sensing Glove with STM32 Edge Telemetry and Real-Time Multi-Region Force Visualization"><img src="img/opentactile.jpg" width="600" height="600" loading="lazy" alt="A yellow work glove with a small microcontroller board and blue wires sewn to its back"><span class="card-body"><b class="card-title">OpenTactile Glove</b><span class="card-venue">Accepted at IEEE ICCE 2027</span><span class="card-blurb">A tactile sensing glove you can build yourself: pressure pads, bend sensors, an STM32 and a live force map.</span></span></a>
     <a class="project-card" id="p-banning-bicycles" data-type="rights health" href="banning-bicycles/" title="Banning Bicycles and Smartglasses is Beyond Bad: We’re Waging War on the Weak and Vulnerable"><img src="img/banning-bicycles.jpg" width="600" height="600" loading="lazy" alt="Two signs on a metal gate across a boardwalk path: No bicycles allowed on boardwalk, and No quadracycles"><span class="card-body"><b class="card-title">Banning Bicycles and Smartglasses is Beyond Bad</b><span class="card-venue">Accepted at IEEE ICCE 2027</span><span class="card-blurb">Bans on bicycles, mobility scooters and smartglasses fall on the elderly and people with disabilities: the case for “little cyborg”.</span></span></a>
-  </div>
-</section>
-<section id="current">
-  <h2>Current projects <small>(2)</small></h2>
-  <p class="sub">Work in progress whose papers are not yet published. WhoNote is listed by this site and has no page yet.</p>
-  <div class="project-grid">
-    <a class="project-card" id="p-mind-to-matter" data-type="brain built" href="mind-to-matter/" title="Mind to Matter: 3-D Printing What the Brain Saw"><img src="img/mind-to-matter.jpg" width="600" height="600" loading="lazy" alt="Concept sheet: the chart the eye saw, the image the brain gave back, a render of the lithophane print, and the print held up to a lamp"><span class="card-badge">★ Featured</span><span class="card-body"><b class="card-title">Mind to Matter</b><span class="card-venue">In progress, 2026</span><span class="card-blurb">Hold what your brain saw: eye-camera readings turned into lithophanes, tactile plaques and a painted brain.</span></span></a>
-    <div class="project-card own" id="p-whonote" data-type="xr"><img src="img/whonote.jpg" width="600" height="600" loading="lazy" alt="The name WhoNote on a plain tile with a drawn pair of glasses: the project has no picture here yet"><span class="card-body"><b class="card-title">WhoNote</b><span class="card-venue">In progress, 2026</span><span class="card-blurb">The latest photo from Ray-Ban Meta glasses or an iPhone, and an AI&#x27;s reply to it.</span></span></div>
   </div>
 </section>
 <div class="pubs" id="publications">
