@@ -4,8 +4,8 @@
 // every page plays Muse Harmony.
 
 export const STYLES = Object.freeze([
-  { key: "chains", name: "The Chains of Mar(G)off", line: "a goth band whose chords walk a Markov chain, steered by the headband" },
   { key: "harmony", name: "Muse Harmony", line: "five voices, one for each brain-wave band, over a drone" },
+  { key: "chains", name: "The Chains of Mar(G)off", line: "a goth band whose chords walk a Markov chain, steered by the headband" },
 ]);
 const STORE = "collective.music.engine";
 const known = (key) => STYLES.some((s) => s.key === key);

@@ -80,7 +80,7 @@ with sync_playwright() as p:
     ctx, page = page_at(BASE)
     page.wait_for_selector("#music-style .style-option", timeout=30000)
     opts = page.eval_on_selector_all("#music-style .style-option", "els => els.map(e => [e.dataset.engine, e.querySelector('b').textContent])")
-    check(opts == [["chains", "The Chains of Mar(G)off"], ["harmony", "Muse Harmony"]], "Music style offers both, each with its name", opts)
+    check(opts == [["harmony", "Muse Harmony"], ["chains", "The Chains of Mar(G)off"]], "Music style offers both, each with its name, Muse Harmony first (on the left)", opts)
     check(page.text_content("#music-style .ms-label") == "Music style", "under a visible label")
     check(page.evaluate("document.getElementById('music-style').nextElementSibling.id === 'chains' && document.querySelector('.band-col').contains(document.getElementById('music-style'))"), "in the music's column, right above the panel of the music it picks")
     page.wait_for_function("window.__player && window.__player.playing", timeout=30000)
