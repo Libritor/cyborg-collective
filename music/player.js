@@ -390,16 +390,15 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   /** The note, for Muse Harmony: the same layout, its own words. */
   function harmonyWords(base, live) {
     const from = live
-      ? `the ${live === 1 ? "person" : `${live} people`} sharing live (each band's share of the power, calibrated over the first ten seconds)`
-      : recordCal ? `the stored minute of session ${state.piece}: its band power every quarter second, read against the minute's own median`
+      ? `the ${live === 1 ? "person" : `${live} people`} sharing now`
+      : recordCal ? `a stored minute of session ${state.piece}`
         : "the band powers of the day's session";
     return {
       ...base,
       title: "Muse Harmony",
-      what: `Five voices, one for each band of brain waves, delta lowest and gamma highest, over a drone on the key's root. It is playing ${from}. Nothing here is a recording.`,
-      how: "When a band rises above its calibration, its voice steps up the scale (B♭ major pentatonic), once it is well past the halfway point "
-        + "and the note has been held for two seconds; the activity all five bands share is taken out first. Muse Harmony 2.1.3, rebuilt for the browser.",
-      more: { text: "The other music, the chains, has a desk that shows every rule", href: base.more.href },
+      what: `Five voices, one per brain-wave band, over a drone, made as it plays from ${from}.`,
+      how: "When a band rises, its voice steps up the scale.",
+      more: { text: "The other music shows every rule", href: base.more.href },
     };
   }
   waves.setStill(recordSource);                    // while the band is silent the panel shows the start of the stored minute, still

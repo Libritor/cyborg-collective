@@ -110,26 +110,28 @@ console.log("the note");
   check(/hi-hat/.test(record.how) && /harmony/.test(record.how) && /drum fills/.test(record.how), "it says what the signal steers");
   check(record.more.href === "music/listen.html?relay=1", "it links to the desk, where every rule is shown");
 
-  check(Array.isArray(record.waves) && record.waves.length === 2 && /in the panel/.test(record.waves[0]), "it explains the waves in two halves around the band names");
-  check(/in microvolts against seconds/.test(record.waves[1]) && /in microvolts against seconds/.test(hearingNote({ live: 1, waves: { kind: "live", electrode: "TP9" } }).waves[1]),
-    "where the dots are samples it says what the two axes are");
-  check(/that session's own EEG: one minute from the electrode behind the right ear, split into its five bands/.test(record.waves[0])
-    && /Every dot is one stored sample/.test(record.waves[1]),
+  check(Array.isArray(record.waves) && record.waves.length === 2 && /^The waves are /.test(record.waves[0]) && /:$/.test(record.waves[0]),
+    "it explains the waves in two halves around the band names");
+  check(record.waves[0] === "The waves are that session's own EEG (one minute, behind the right ear):"
+    && record.waves[1] === "Every dot is one stored sample, drawn as in Steve Mann's SWIM.",
     "a stored minute: it says the waves are the session's own EEG, how much of it, which electrode, and that a dot is a sample");
-  check(/45 seconds from the electrode on the left forehead/.test(hearingNote({ piece, waves: { kind: "record", electrode: "AF7", seconds: 45 } }).waves[0]),
+  check(/\(45 seconds, on the left forehead\)/.test(hearingNote({ piece, waves: { kind: "record", electrode: "AF7", seconds: 45 } }).waves[0]),
     "a stretch that is not a minute is given in seconds");
+  check(hearingNote({ piece, waves: { kind: "record", electrode: "Fz", seconds: 60 } }).waves[0] === "The waves are that session's own EEG (one minute):",
+    "an electrode it has no words for is left out, not guessed");
   const raw = hearingNote({ live: 1, waves: { kind: "live", electrode: "TP9" } });
-  check(/one sharer's raw trace as it arrives, from the electrode behind the left ear/.test(raw.waves[0]) && !/stored/.test(raw.waves.join(" ")),
+  check(raw.waves[0] === "The waves are one sharer's raw trace as it arrives (behind the left ear):" && /^Every dot is one sample,/.test(raw.waves[1])
+    && !/stored/.test(raw.waves.join(" ")),
     "a live raw trace: it says so, and does not call the samples stored");
   const powersLive = hearingNote({ live: 2, waves: { kind: "powers" } });
   const powersRecord = hearingNote({ live: 0, piece, waves: { kind: "powers" } });
-  check(/how strong each of the five bands is for the people sharing/.test(powersLive.waves[0]) && /in that summary/.test(powersRecord.waves[0])
-    && [powersLive, powersRecord].every((n) => /band powers, not from a raw trace/.test(n.waves[1]) && !/sample/.test(n.waves.join(" "))),
+  check(/how strong each band is for the people sharing/.test(powersLive.waves[0]) && /in that summary/.test(powersRecord.waves[0])
+    && [powersLive, powersRecord].every((n) => /band powers, not a raw trace/.test(n.waves[1]) && !/sample/.test(n.waves.join(" "))),
     "band powers only: it says the waves are not a raw trace, and never speaks of samples");
-  check([record, raw, powersLive].every((n) => /Steve Mann's SWIM \(Sequential Wave Imprinting Machine\)/.test(n.waves[1])), "it names the SWIM the drawing follows");
+  check([record, raw, powersLive].every((n) => /Steve Mann's SWIM\.$/.test(n.waves[1])), "it names the SWIM the drawing follows");
   check(hearingNote({ live: 0, piece: null, waves: null }).waves === null, "with the waves off it says nothing about them");
   const words = [record.what, record.how, ...record.waves].join(" ").split(/\s+/).length;
-  check(words <= 120, `it stays short (${words} words)`);
+  check(words <= 75, `it stays short (${words} words)`);
 }
 
 console.log("the line over the panel");

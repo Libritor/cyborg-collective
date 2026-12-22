@@ -342,9 +342,8 @@ with sync_playwright() as p:
     check(not s["noteHidden"] and not s["floating"] and s["noteBegins"] and s["notePos"] == "relative", "the note is shown under the menu, beginning in sight", json.dumps({k: s[k] for k in ("noteHidden", "floating", "noteBegins", "notePos")}))
     check(s["statusInView"] and "stops it" in s["status"], "the menu's own line, in sight whole, says why there is music and how to stop it", s["status"])
     check("What you are hearing" in s["noteText"] and "not a recording" in s["noteText"] and "summary of one session" in s["noteText"], "the note says what the music is", s["noteText"][:200])
-    check("that session's own EEG: one minute from the electrode" in s["noteText"] and "Every dot is one stored sample, in microvolts against seconds" in s["noteText"]
-          and "SWIM (Sequential Wave Imprinting Machine)" in s["noteText"],
-          "the note says the waves are the session's own EEG, sample by sample, in microvolts against seconds, drawn as a SWIM draws", s["noteText"][-360:])
+    check("The waves are that session's own EEG (one minute, " in s["noteText"] and "Every dot is one stored sample, drawn as in Steve Mann's SWIM." in s["noteText"],
+          "the note says the waves are the session's own EEG, sample by sample, drawn as a SWIM draws", s["noteText"][-360:])
     check(all(name in s["noteText"] for name in ("delta", "theta", "alpha", "beta", "gamma")), "the note names the five bands")
     c = s["chains"]
     check(not c["hidden"] and c["state"]["shown"] and "how this bar of music was made" in c["text"] and "bar " in c["state"]["bar"] and "bpm" in c["state"]["bar"],
@@ -418,8 +417,8 @@ with sync_playwright() as p:
     sh = s["shares"] or {}
     check(abs(sh.get("alpha", 0) - 0.45) < 0.03 and abs(sh.get("beta", 0) - 0.2) < 0.03 and abs(sh.get("delta", 0) - 0.2) < 0.03, "the band shares are the live head's", json.dumps(sh))
     check(s["drawn"] and s["drawn"]["kind"] == "powers" and s["waves"]["source"] == "powers", "no raw trace is coming, so the waves are drawn from band powers", json.dumps(s["drawn"]) + " " + str(s["waves"]["source"]))
-    check("following 1 person" in s["noteText"] and "how strong each of the five bands is for the people sharing" in s["noteText"]
-          and "band powers, not from a raw trace" in s["noteText"] and "sample" not in s["noteText"] and "summary of one session" not in s["noteText"],
+    check("following 1 person" in s["noteText"] and "how strong each band is for the people sharing" in s["noteText"]
+          and "band powers, not a raw trace" in s["noteText"] and "sample" not in s["noteText"] and "summary of one session" not in s["noteText"],
           "the note says the band is following them, and that the waves are band powers, not samples", s["noteText"])
     check(s["caption"] == "band powers of the people sharing live · no raw trace to draw", "and so does the line over the panel", s["caption"])
     c = s["chains"]
@@ -432,7 +431,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(7500)
     s = page.evaluate(STATE)
     check(s["drawn"] and s["drawn"]["kind"] == "live" and s["drawn"]["electrode"] == "TP9" and s["waves"]["source"] == "live", "the waves are now the raw trace as it arrives", json.dumps(s["drawn"]) + " " + str(s["waves"]["source"]))
-    check("one sharer's raw trace as it arrives, from the electrode behind the left ear" in s["noteText"] and "stored" not in s["noteText"]
+    check("one sharer's raw trace as it arrives (behind the left ear)" in s["noteText"] and "stored" not in s["noteText"]
           and s["caption"] == "brain waves, live · electrode TP9, behind the left ear", "the note and the line over the panel say so", s["noteText"] + " | " + s["caption"])
     tall = page.evaluate(SWINGS)
     scale = s["waves"]["pxPerUv"]
@@ -501,7 +500,7 @@ with sync_playwright() as p:
     # `before` may differ from `one`: the request for a tap leaves the line over the panel when the sound comes in, and the
     # still picture is laid out again in the room that frees. What must not happen is movement while the music plays.
     check(s["playing"] and s["waves"]["reduced"] and s["waves"]["dots"] == 0 and s["waves"]["still"] and one == two, "music plays, and the picture on the panel does not move", json.dumps(s["waves"]) + f" {before} {one} {two}")
-    check(not s["noteHidden"] and "waves in the panel" not in s["noteText"] and "What you are hearing" in s["noteText"] and "held still" in s["caption"],
+    check(not s["noteHidden"] and "The waves " not in s["noteText"] and "What you are hearing" in s["noteText"] and "held still" in s["caption"],
           "the note leaves the wand out, and the line over the panel says the picture is held still", s["noteText"][-200:] + " | " + s["caption"])
     check(not errors, "no script errors on the page", "; ".join(errors)[:300])
     page.context.close()

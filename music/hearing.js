@@ -135,39 +135,37 @@ export function dayOf(stamp) {
 export function hearingNote({ live = 0, piece = null, waves = null } = {}) {
   let what;
   if (live > 0) {
-    what = `Music made from brain waves as they happen: the band is following ${live} ${live === 1 ? "person" : "people"} `
-      + "sharing their headband right now. Nothing here is a recording.";
+    what = `Music made as it plays, following ${live} ${live === 1 ? "person" : "people"} sharing now.`;
   } else if (piece) {
     const day = dayOf(piece.date);
     const minutes = finite(piece.minutes) ? `${Math.round(piece.minutes * 10) / 10} min` : "";
     const which = [day, minutes].filter(Boolean).join(", ");
-    what = "Music made from brain-wave measurements, not a recording. Nobody is sharing live right now, so today's piece is "
-      + `generated from the summary of one session in the record${which ? ` (${which})` : ""}.`;
+    what = `Nobody is sharing now, so today's piece is generated from the summary of one session in the record${which ? ` (${which})` : ""}. `
+      + "It is not a recording.";
   } else {
-    what = "Nobody is sharing live right now, so the band holds a resting pattern until someone opens their headband to the music.";
+    what = "Nobody is sharing now, so the band holds a resting pattern.";
   }
 
   // the page prints the five band names, each with its colour, between the two halves
   let drawn = null;
-  const swim = "a sweeping wand of lights, as in Steve Mann's SWIM (Sequential Wave Imprinting Machine)";
+  const swim = "drawn as in Steve Mann's SWIM";
   if (waves && (waves.kind === "record" || waves.kind === "live")) {
-    const where = SITES[waves.electrode] ? ` ${SITES[waves.electrode]}` : "";
+    const where = SITES[waves.electrode] || "";
+    const span = finite(waves.seconds) && waves.seconds !== 60 ? `${waves.seconds} seconds` : "one minute";
     const source = waves.kind === "record"
-      ? `The waves in the panel are that session's own EEG: ${finite(waves.seconds) && waves.seconds !== 60 ? `${waves.seconds} seconds` : "one minute"} `
-        + `from the electrode${where}, split into its five bands:`
-      : `The waves in the panel are one sharer's raw trace as it arrives, from the electrode${where}, split into its five bands:`;
-    drawn = [source, `Every dot is one ${waves.kind === "record" ? "stored " : ""}sample, in microvolts against seconds, laid down by ${swim}.`];
+      ? `The waves are that session's own EEG (${span}${where ? `, ${where}` : ""}):`
+      : `The waves are one sharer's raw trace as it arrives${where ? ` (${where})` : ""}:`;
+    drawn = [source, `Every dot is one ${waves.kind === "record" ? "stored " : ""}sample, ${swim}.`];
   } else if (waves) {
     const whose = live > 0 ? "for the people sharing" : (piece ? "in that summary" : "at rest");
-    drawn = [`The waves in the panel show how strong each of the five bands is ${whose}:`,
-      `They are drawn from band powers, not from a raw trace, by ${swim}.`];
+    drawn = [`The waves show how strong each band is ${whose}:`,
+      `They are band powers, not a raw trace, ${swim}.`];
   }
 
   return {
     title: "What you are hearing",
     what,
-    how: "A higher concentration score opens up the harmony and speeds the hi-hats, more alpha opens the hi-hat, and head "
-      + "movement changes the drum fills.",
+    how: "Concentration opens the harmony and speeds the hi-hats, alpha opens the hi-hat, head movement changes the drum fills.",
     waves: drawn,
     more: { text: "The desk shows every rule", href: "music/listen.html?relay=1" },
   };
