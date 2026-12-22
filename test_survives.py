@@ -364,7 +364,7 @@ def browser_checks(url, serve):
         check("How this page is honest" in text and "no claim" in text, "home, scripts off: the honesty list is there")
         note = pg.locator(".noscript-note")
         check(note.count() == 1 and note.is_visible() and note.locator('a[href="record.html"]').count() == 1, "home, scripts off: a note points to the record as a plain page")
-        stale = [w for w in ("connecting…", "loading…", "loading the band", "Nobody is sharing right now") if pg.get_by_text(w, exact=False).first.is_visible()] if True else []
+        stale = [w for w in ("connecting…", "loading…", "loading the band", "Nobody is sharing a headband right now") if pg.get_by_text(w, exact=False).first.is_visible()] if True else []
         check(not stale, "home, scripts off: nothing claims to be loading, connecting or empty", stale)
         check(pg.locator("table.sessions:visible").count() == 0 and pg.locator("#listen:visible").count() == 0, "home, scripts off: no empty tables, no dead button")
         check(pg.locator('nav a[href="space/"]').count() == 1, "home: the menu links to the rooms")

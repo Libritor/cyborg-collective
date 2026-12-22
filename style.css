@@ -221,6 +221,32 @@ camera-stream video { display: block; width: 100%; height: 100%; object-fit: con
 .scan-ring .arc { stroke: #16a34a; stroke-linecap: round; stroke-dasharray: 0 315; transition: stroke-dasharray .4s; }
 .scan-ring .scan-n { font-size: 26px; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .scan-ring .scan-l { font-size: 11px; color: var(--muted); max-width: 84px; }
+/* water: Digital Waters' sensors, one card, kept last in the grid */
+.card.water { order: 99; }
+.card.water .sensor + .sensor { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.sensor-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 8px 0 10px; }
+.sensor-name { font-size: 14px; }
+.sensor-when { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sensor-row { display: flex; gap: 16px; align-items: flex-start; }
+.sensor-pic { margin: 0; flex: 0 0 132px; }
+.sensor-pic img { display: block; width: 132px; height: 132px; object-fit: cover; border-radius: 8px; background: #0b0e14; }
+.sensor-pic figcaption { font-size: 11px; color: var(--muted); margin-top: 3px; max-width: 132px; }
+.sensor-nums { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+.sensor-num { min-width: 0; }
+.sensor-num .v { display: block; font-size: 22px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.sensor-num .l, .sensor-colour .l { font-size: 12px; color: var(--muted); }
+.sensor-num .range { display: block; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sensor.late .sensor-num .v { color: var(--muted); }
+.spark { position: relative; height: 44px; margin: 6px 0 3px; cursor: crosshair; touch-action: pan-y; }
+.spark svg { display: block; width: 100%; height: 44px; overflow: visible; }
+.spark path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.spark .dot, .spark .pick { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--card); pointer-events: none; }
+.spark .rule { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; background: var(--muted); opacity: .55; pointer-events: none; }
+.spark .tip { position: absolute; bottom: calc(100% + 3px); transform: translateX(-50%); white-space: nowrap; font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--ink); color: var(--bg); pointer-events: none; font-variant-numeric: tabular-nums; z-index: 2; }
+.sensor-colour { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.sensor-colour .swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
+.card.water .water-note { margin: 12px 0 0; }
+@media (max-width: 520px) { .sensor-row { flex-direction: column; } }
 ul.phone-scans { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 ul.phone-scans li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
 ul.phone-scans li small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }

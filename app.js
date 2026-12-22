@@ -769,6 +769,161 @@
     box.hidden = false;
   }
 
+  // ---------------- water: Digital Waters' sensors, passed on by the relay ----------------
+  // The relay asks Digital Waters' open feed (this page asks no other site for anything) and sends what it holds:
+  // in the snapshot, and again whenever a sensor has a new reading. Per sensor: the newest reading, the last day's
+  // readings for the two small lines, and where the relay serves the sensor's newest picture from. One card for
+  // all the sensors, kept last in the grid; it stays while the relay is away, and says how old its readings are.
+  const WATER_DAY_S = 24 * 3600;
+  const WATER_LATE_MS = 20 * 60000;            // a reading older than this is said to be late, and is not counted
+  const WATER_BREAK_S = 20 * 60;               // a gap this long between two readings breaks the line
+  const SPARK_W = 300, SPARK_H = 44, SPARK_PAD = 6;
+  let water = null, waterEl = null, waterSkew = 0;
+  const relayHttp = path => liveUrl.replace(/^ws/, "http").replace(/\/live\/?$/, "/" + path);
+  const clock = ms => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const agoWords = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`; };
+  function waterCard() {
+    const el = document.createElement("section");
+    el.className = "card water";
+    el.innerHTML = `
+      <h3 style="margin:0 0 4px;font-size:16px"><span class="name">Water</span><span class="badge tier">Digital Waters</span></h3>
+      <div class="facts"><span class="fact heard"></span></div>
+      <div class="sensors"></div>
+      <p class="status water-note">From <a href="https://dashboard.digitalwaters.org/">Digital Waters</a>’ sensors, about one reading every five minutes, passed on by the relay with their permission. Turbidity is their model’s estimate, not a calibrated sensor. Nothing here says whether the water is safe.</p>`;
+    return el;
+  }
+  function sensorBlock(id) {
+    const el = document.createElement("div");
+    el.className = "sensor"; el.dataset.id = id;
+    el.innerHTML = `
+      <div class="sensor-head"><b class="sensor-name"></b><span class="sensor-when"></span></div>
+      <div class="sensor-row">
+        <figure class="sensor-pic" hidden><img alt="What this sensor’s camera sees under water" width="1080" height="1080" decoding="async"><figcaption>the sensor’s own picture, under water</figcaption></figure>
+        <div class="sensor-nums">
+          <div class="sensor-num" data-k="temp"><b class="v"></b><span class="l">water temperature</span><div class="spark" role="img"></div><span class="range"></span></div>
+          <div class="sensor-num" data-k="turbidity"><b class="v"></b><span class="l">turbidity, estimated</span><div class="spark" role="img"></div><span class="range"></span></div>
+          <div class="sensor-colour" hidden><i class="swatch"></i><span class="l"></span></div>
+        </div>
+      </div>`;
+    const fig = el.querySelector(".sensor-pic"), img = fig.querySelector("img");
+    img.addEventListener("load", () => { fig.hidden = false; });
+    img.addEventListener("error", () => { fig.hidden = true; });
+    for (const box of el.querySelectorAll(".spark")) wireSpark(box);
+    return el;
+  }
+  // a small line over the last day, now at its right edge: no axes, the range written under it, a point to read
+  // off under the pointer. The scale never zooms in further than `span`, so that a sensor's last digit flickering
+  // does not look like weather.
+  function drawSpark(box, range, pts, o, nowS) {
+    pts = pts.filter(q => Number.isFinite(q[1]) && q[0] >= nowS - WATER_DAY_S && q[0] <= nowS + 600);
+    const stamp = `${pts.length}:${pts.length ? pts[pts.length - 1][0] : 0}:${Math.floor(nowS / 300)}`;
+    if (box.dataset.stamp === stamp) return;
+    box.dataset.stamp = stamp;
+    box._pts = [];
+    if (pts.length < 2) { box.hidden = true; range.textContent = ""; return; }
+    let lo = Infinity, hi = -Infinity;
+    for (const q of pts) { if (q[1] < lo) lo = q[1]; if (q[1] > hi) hi = q[1]; }
+    const span = Math.max(hi - lo, o.span) * 1.1, base = (lo + hi) / 2 - span / 2;
+    const X = t => Math.min(SPARK_W, Math.max(0, (t - (nowS - WATER_DAY_S)) / WATER_DAY_S * SPARK_W));
+    const Y = v => SPARK_PAD + (1 - (v - base) / span) * (SPARK_H - 2 * SPARK_PAD);
+    let d = "", prev = null;
+    for (const q of pts) {
+      const x = X(q[0]), y = Y(q[1]);
+      d += `${prev === null || q[0] - prev > WATER_BREAK_S ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
+      prev = q[0];
+      box._pts.push({ x, y, t: q[0], v: q[1] });
+    }
+    const last = box._pts[box._pts.length - 1];
+    box.querySelector("path").setAttribute("d", d);
+    const dot = box.querySelector(".dot");
+    dot.style.left = `${last.x / SPARK_W * 100}%`; dot.style.top = `${last.y}px`;
+    box._o = o;
+    box.hidden = false;
+    hideSparkPick(box);
+    const hours = Math.max(1, Math.round((pts[pts.length - 1][0] - pts[0][0]) / 3600));
+    range.textContent = `${hours >= 23 ? "24 h" : `${hours} h`}: ${lo.toFixed(o.digits)} to ${hi.toFixed(o.digits)} ${o.unit}`;
+    box.setAttribute("aria-label", `${o.what} over the last ${hours >= 23 ? 24 : hours} hours: ${lo.toFixed(o.digits)} to ${hi.toFixed(o.digits)} ${o.unit}, now ${last.v.toFixed(o.digits)} ${o.unit}`);
+  }
+  function hideSparkPick(box) { for (const c of box.querySelectorAll(".rule, .pick, .tip")) c.hidden = true; }
+  function wireSpark(box) {
+    box.innerHTML = `<svg viewBox="0 0 ${SPARK_W} ${SPARK_H}" preserveAspectRatio="none" aria-hidden="true"><path d=""/></svg><i class="dot"></i><i class="rule" hidden></i><i class="pick" hidden></i><span class="tip" hidden></span>`;
+    const show = ev => {
+      const pts = box._pts || [];
+      if (!pts.length) return;
+      const r = box.getBoundingClientRect();
+      const x = (ev.clientX - r.left) / Math.max(1, r.width) * SPARK_W;
+      let best = pts[0];
+      for (const q of pts) if (Math.abs(q.x - x) < Math.abs(best.x - x)) best = q;
+      const left = best.x / SPARK_W * 100;
+      const rule = box.querySelector(".rule"), pick = box.querySelector(".pick"), tip = box.querySelector(".tip");
+      rule.style.left = `${left}%`;
+      pick.style.left = `${left}%`; pick.style.top = `${best.y}px`;
+      tip.textContent = `${clock(best.t * 1000)} · ${best.v.toFixed(box._o.digits)} ${box._o.unit}`;
+      tip.style.left = `${Math.min(78, Math.max(22, left))}%`;
+      rule.hidden = pick.hidden = tip.hidden = false;
+    };
+    box.addEventListener("pointermove", show);
+    box.addEventListener("pointerdown", show);
+    box.addEventListener("pointerleave", () => hideSparkPick(box));
+  }
+  function fillSensor(el, s, now) {
+    el.querySelector(".sensor-name").textContent = String(s.name || "Sensor").slice(0, 80);
+    const age = now - s.t * 1000, late = age > WATER_LATE_MS;
+    el.classList.toggle("late", late);
+    el.querySelector(".sensor-when").textContent = `${late ? "last reading" : "reading of"} ${clock(s.t * 1000)} · ${agoWords(age)}`;
+    const series = (Array.isArray(s.series) ? s.series : []).filter(q => Array.isArray(q) && Number.isFinite(q[0]));
+    const number = (k, col, v, words, o) => {
+      const blk = el.querySelector(`.sensor-num[data-k="${k}"]`), has = Number.isFinite(v);
+      blk.hidden = !has;
+      if (!has) return;
+      blk.querySelector(".v").textContent = words(v);
+      drawSpark(blk.querySelector(".spark"), blk.querySelector(".range"), series.map(q => [q[0], q[col]]), o, now / 1000);
+    };
+    number("temp", 1, s.temp, v => `${v.toFixed(1)} °C`, { unit: "°C", span: 1, digits: 2, what: "Water temperature" });
+    number("turbidity", 2, s.turbidity, v => `${Math.round(v)} NTU`, { unit: "NTU", span: 10, digits: 1, what: "Estimated turbidity" });
+    const col = el.querySelector(".sensor-colour"), c = s.colour;
+    const rgb = Array.isArray(c) && c.length === 3 && c.every(n => Number.isInteger(n) && n >= 0 && n <= 255);
+    col.hidden = !rgb;
+    if (rgb) {
+      col.querySelector(".swatch").style.background = `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+      col.querySelector(".l").textContent = "the water’s colour in the picture" + (Number.isInteger(s.clarity) ? ` · clarity ${s.clarity} of 255` : "");
+    }
+    // the picture: only what the relay itself serves, asked for once per reading, and not while the tab is hidden
+    const fig = el.querySelector(".sensor-pic"), img = fig.querySelector("img");
+    const path = typeof s.picture === "string" && /^water\/picture\/\d{1,9}\?c=\d{1,12}$/.test(s.picture) ? s.picture : "";
+    if (!path) { fig.hidden = true; img.removeAttribute("src"); el.dataset.picture = ""; }
+    else if (el.dataset.picture !== path && !document.hidden && liveUrl) { el.dataset.picture = path; img.src = relayHttp(path); }
+  }
+  function drawWater() {
+    if (!water) return;
+    const now = Date.now() + waterSkew;
+    const list = water.sensors.filter(s => s && Number.isFinite(s.t) && now - s.t * 1000 < WATER_DAY_S * 1000).slice(0, 12);
+    if ($("waters")) $("waters").textContent = list.filter(s => now - s.t * 1000 <= WATER_LATE_MS).length;
+    if (!list.length) { if (waterEl) { waterEl.remove(); waterEl = null; } return; }
+    if (!waterEl) { waterEl = waterCard(); grid.appendChild(waterEl); }
+    waterEl.querySelector(".heard").textContent = water.ok === false ? "the feed is not answering now; these are its last readings" : "";
+    const box = waterEl.querySelector(".sensors"), seen = new Set();
+    const late = s => now - s.t * 1000 > WATER_LATE_MS;
+    list.sort((a, b) => late(a) - late(b) || String(a.name).localeCompare(String(b.name)));   // the ones reporting first
+    list.forEach((s, i) => {
+      const id = String(s.id);
+      seen.add(id);
+      let el = [...box.children].find(c => c.dataset.id === id);
+      if (!el) el = sensorBlock(id);
+      if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+      fillSensor(el, s, now);
+    });
+    for (const c of [...box.children]) if (!seen.has(c.dataset.id)) c.remove();
+  }
+  function setWater(m) {
+    if (!m || !Array.isArray(m.sensors)) return;
+    water = m;
+    if (Number.isFinite(m.now)) waterSkew = m.now * 1000 - Date.now();   // ages go by the relay's clock, not this device's
+    drawWater();
+  }
+  setInterval(drawWater, 30000);                                          // "4 min ago" moves on between readings
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) drawWater(); });
+
   function aggregate(a) {
     // the relay served this page with a stamp of its script and stylesheet;
     // when the relay reports a different one, the page has changed: reload
@@ -800,7 +955,9 @@
           if (p.last?.checkin) setCheckin(q, p.last.checkin);
           for (const [src, w] of Object.entries(p.last?.wearables || {})) setWearable(q, { ...w, source: src });
         }
+        if (msg.water) setWater(msg.water);
         break;
+      case "water": setWater(msg); break;
       case "wearable": setWearable(ensure(msg), msg); break;
       case "camera": setCamera(ensureCamera(msg), msg); break;
       case "splat": setSplat(ensureCamera(msg), msg); break;

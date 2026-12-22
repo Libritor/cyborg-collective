@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cyborg Collective</title>
 <meta name="description" content="A window the person opens, not a feed that is taken: live brain-sensing shared on the person's own terms, and the record of a year of wearable EEG experiments.">
-<link rel="stylesheet" href="style.css?v=1797387071">
+<link rel="stylesheet" href="style.css?v=1797907052">
 <noscript><style>.needs-js { display: none !important; }</style></noscript>
 <link rel="stylesheet" href="menu.css?v=22ed2d2a" data-site-menu>
 </head>
@@ -54,7 +54,7 @@
 
 <section id="live">
   <h2>Live now</h2>
-  <p class="sub">People sharing their headband at this moment, each under a fresh pseudonym and only at the tier they chose: a name, activity and mood if they typed them; the headband model and battery; contact per electrode; band powers per channel; head motion; the gated activation estimate; heart rate and HRV; the optical channels; the raw trace. Cameras appear here too, when the computer they hang off opens its gateway: the picture comes from that computer to this browser, not through the relay. A headset can appear here as well, as a cloud of splats from its depth sensing, drawn in 3-D. <span id="link" class="status needs-js">connecting…</span></p>
+  <p class="sub">People sharing their headband at this moment, each under a fresh pseudonym and only at the tier they chose: a name, activity and mood if they typed them; the headband model and battery; contact per electrode; band powers per channel; head motion; the gated activation estimate; heart rate and HRV; the optical channels; the raw trace. Cameras appear here too, when the computer they hang off opens its gateway: the picture comes from that computer to this browser, not through the relay. A headset can appear here as well, as a cloud of splats from its depth sensing, drawn in 3-D. Water is here too: <a href="https://dashboard.digitalwaters.org/">Digital Waters</a>, who watch Toronto’s water, let the relay pass on their sensors’ newest readings. <span id="link" class="status needs-js">connecting…</span></p>
   <div class="tiles needs-js">
     <div class="tile"><b id="n">0</b><span>people sharing now</span></div>
     <div class="tile"><b id="usable">—</b><span>with usable contact</span></div>
@@ -62,9 +62,10 @@
     <div class="tile"><b id="arousal">—</b><span>pooled activation estimate (usable only)</span></div>
     <div class="tile"><b id="cams">0</b><span>cameras live</span></div>
     <div class="tile"><b id="scanners">0</b><span>phones scanning</span></div>
+    <div class="tile"><b id="waters">0</b><span>water sensors reporting</span></div>
   </div>
   <div class="grid needs-js" id="grid"></div>
-  <div class="empty needs-js" id="empty">Nobody is sharing right now. The record below is always here.</div>
+  <div class="empty needs-js" id="empty">Nobody is sharing a headband right now. The record below is always here.</div>
   <p class="status more">The relay keeps nothing of the signal unless the person left “keep this share” on in the app; then what they streamed, at the tier they chose, is kept and listed under The record below with its summary (when, how long, activity, moods stated, contact, bands, pulse), and they can remove it from their phone. A name, an activity and a mood on a card are what that person typed; the mood is their own rating on the affect grid, never read from the signal. This page listens to the Collective's relay (<code>cyborg-collective-relay.onrender.com</code>); to point it at another, add <code>?relay=wss://host/live</code> to the address once; it is remembered in this browser only.</p>
 </section>
 
@@ -158,7 +159,7 @@
 </footer>
 <script src="video-rtc.js?v=1797047292"></script>
 <script src="splat-view.js?v=1797047292"></script>
-<script src="app.js?v=1797440838"></script>
+<script src="app.js?v=1797907052"></script>
 <script src="quotes.js?v=1797047292"></script>
 <script>
 // The head. Three layers, each standing where the one above it is missing:
