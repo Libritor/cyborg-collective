@@ -64,6 +64,19 @@ FEED = """(people) => {
   }
 }"""
 LEAVE = """(who) => { for (const w of who) { clearInterval(window.__pretend[w]); delete window.__pretend[w]; window.__band.relay.ingest({ t: 'leave', pseudonym: w }); } }"""
+# what reaches the loudspeaker: everything the page connects to the context's destination passes this ear first
+SPEAKER = """(() => {
+  const d = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'destination');
+  Object.defineProperty(BaseAudioContext.prototype, 'destination', { configurable: true, get() {
+    if (!this.__spk) {
+      const real = d.get.call(this);
+      const g = this.createGain(); g.connect(real);
+      const a = this.createAnalyser(); a.fftSize = 4096; g.connect(a);
+      this.__spk = g; window.__speaker = a;
+    }
+    return this.__spk;
+  } });
+})();"""
 # how loud two points of the page are: the choir's output, and the one head's
 EARS = """() => {
   const ctx = window.__band.ctx;
@@ -72,9 +85,9 @@ EARS = """() => {
 }"""
 HEAR = """async () => {
   const rms = (a) => { const b = new Float32Array(a.fftSize); a.getFloatTimeDomainData(b); let s = 0; for (const v of b) s += v * v; return Math.sqrt(s / b.length); };
-  let choir = 0, one = 0;
-  for (let i = 0; i < 12; i += 1) { choir = Math.max(choir, rms(window.__ears.choir)); one = Math.max(one, rms(window.__ears.one)); await new Promise((r) => setTimeout(r, 120)); }
-  return { choir, one };
+  let choir = 0, one = 0, speaker = 0;
+  for (let i = 0; i < 12; i += 1) { choir = Math.max(choir, rms(window.__ears.choir)); one = Math.max(one, rms(window.__ears.one)); speaker = Math.max(speaker, rms(window.__speaker)); await new Promise((r) => setTimeout(r, 120)); }
+  return { choir, one, speaker };
 }"""
 
 with sync_playwright() as p:
@@ -83,6 +96,9 @@ with sync_playwright() as p:
     ctx = browser.new_context(viewport={"width": 1366, "height": 900})
     # the real relay is not asked: whoever happens to be sharing there must not walk into this check
     ctx.route("**/*", lambda route: route.abort() if "onrender.com" in route.request.url else route.continue_())
+    ctx.add_init_script(SPEAKER)
+    # and no socket opens at all (a route does not catch sockets): somebody may really be sharing while this runs
+    ctx.add_init_script("window.WebSocket = class { constructor() { this.readyState = 0; } close() {} send() {} addEventListener() {} removeEventListener() {} };")
     page = ctx.new_page()
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(URL, wait_until="load")
@@ -97,6 +113,7 @@ with sync_playwright() as p:
     heard = page.evaluate(HEAR)
     check(page.evaluate("window.__choir.state.running") is False and page.evaluate("window.__player.singers") == 0, "one person alone: the choir does not sing")
     check(heard["one"] > 0.01 and heard["choir"] < 1e-4, "the one head sounds as before, and the choir is silent", heard)
+    check(heard["speaker"] > 0.01, "and it reaches the loudspeaker", heard)
     note = page.inner_text("#listen-note")
     check("Five voices, one per brain-wave band, over a drone" in note and "the person sharing now" in note, "the note says what it said before", note[:200])
 
@@ -109,6 +126,7 @@ with sync_playwright() as p:
     check([s["name"] for s in singers] == ["Ada", "Bo", "wren-elk-33"] and all(s["state"] == "singing" for s in singers), "each under their name (or pseudonym), all singing after their ten seconds", singers)
     heard = page.evaluate(HEAR)
     check(heard["choir"] > 0.01 and heard["one"] < 1e-3, "the choir sounds, and the one head made of their average is silent", heard)
+    check(heard["speaker"] > 0.01, "and the choir reaches the loudspeaker, not only the drawing of the waves", heard)
     lines = set()
     for _ in range(14):
         lines.add(page.evaluate("document.querySelector('#harmony').innerText"))
@@ -132,7 +150,7 @@ with sync_playwright() as p:
     page.wait_for_function("window.__player.singers === 0 && window.__choir.state.running === false", timeout=10000)
     time.sleep(3)
     heard = page.evaluate(HEAR)
-    check(heard["one"] > 0.01 and heard["choir"] < 1e-3, "when they leave, the one head sounds again and the choir falls silent", heard)
+    check(heard["one"] > 0.01 and heard["choir"] < 1e-3 and heard["speaker"] > 0.01, "when they leave, the one head sounds again, at the loudspeaker, and the choir falls silent", heard)
     check("3 people" not in page.evaluate("document.querySelector('#harmony').innerText"), "and the panel is the one person's again")
 
     print("the other music", flush=True)

@@ -318,7 +318,8 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   harmony.output.connect(tap);
   window.__harmony = harmony;
   // several people at once: each keeps five voices of their own (choir.js); one person, or nobody, plays as before
-  const choir = createChoir({ ctx, destination: tap, key: presetKey(10, "Major pentatonic") });
+  const choir = createChoir({ ctx, key: presetKey(10, "Major pentatonic") });   // to the loudspeaker, as the one head goes
+  choir.output.connect(tap);                                                    // and to the waves
   window.__choir = choir;
   const recordSeries = recordSource ? bandPowerSeries({ read: recordSource.read, length: recordSource.length, fs: recordSource.fs }) : null;
   const recordCal = recordSeries && recordSeries.values.length ? calibrationOf(recordSeries.values) : null;
