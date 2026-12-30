@@ -14,6 +14,11 @@
 // A person whose headband has lost contact keeps their last notes, quieter, and their reading stands still until
 // the contact is back. Nobody is averaged with anybody.
 //
+// Nobody waits in silence. A singer is heard from their first moment: for their first ten seconds, while their
+// reading is being taken, their voices hold the middle of their ranges (as one head alone does while it is being
+// read). A singer whose stream stops for a moment is held in the same way, and let go only after twenty seconds;
+// if they come back later, their reading is still there.
+//
 // The first half of this file is pure (node tests it, test_choir.js); createChoir makes the sound.
 
 import { createHarmony } from "./harmonysynth.js?v=1";
@@ -25,8 +30,10 @@ export const CHOIR = Object.freeze({
   calibrateS: DEFAULTS.calibrateS,
   driftS: 900,             // how slowly a singer's reading follows the person
   minSpread: DEFAULTS.minSpread,
-  heldGain: 0.4,           // how loud a singer is while their headband has no contact
+  heldGain: 0.4,           // how loud a singer is while their headband has no contact, or their stream has stopped
   width: 0.7,              // the singers stand between -width and +width, left to right
+  graceS: 20,              // a singer whose stream stops keeps their place, held, this long before they are let go
+  rememberS: 1800,         // and their reading is kept this long, so that coming back is not starting again
 });
 
 const median = (xs) => {
@@ -113,6 +120,7 @@ export function createReading({ calibrateS = CHOIR.calibrateS, driftS = CHOIR.dr
 export function createChoir({
   ctx, destination = null, key = makeKey(10, "Major pentatonic"), level, most = CHOIR.most,
   calibrateS = CHOIR.calibrateS, driftS = CHOIR.driftS, minSpread = CHOIR.minSpread, heldGain = CHOIR.heldGain, width = CHOIR.width,
+  graceS = CHOIR.graceS, rememberS = CHOIR.rememberS,
 } = {}) {
   const out = ctx.createGain();
   out.gain.value = 1;
@@ -132,56 +140,77 @@ export function createChoir({
   const NONE = [false, false, false, false, false];
   const drone = createHarmony({ ctx, destination: bus, key, level, mapper: still });   // no band voice ever sounds on this one
   const singers = new Map();
+  const remembered = new Map();                        // id -> the reading of a singer who was let go, for a while
   let running = false;
+  let lastNow = 0;
   const state = { running: false, singers: 0, ticks: 0 };
+  const MIDDLE = [0, 0, 0, 0, 0];                      // every band at its own reading: the middle of each range
 
-  function join(person) {
+  function join(person, now) {
     const pan = ctx.createStereoPanner();
     pan.pan.value = 0;
     pan.connect(bus);
     const harmony = createHarmony({ ctx, destination: pan, key, level, mapper: still, drone: 0 });
-    const s = { id: person.id, name: person.name, harmony, pan, reading: createReading({ calibrateS, driftS, minSpread }), z: null, state: "calibrating", since: null };
+    const s = { id: person.id, name: person.name, harmony, pan, reading: createReading({ calibrateS, driftS, minSpread }), z: null, state: "calibrating", since: null, missing: null };
+    const before = remembered.get(person.id);
+    if (before && now - before.at <= rememberS) {      // somebody who was here a moment ago: their reading stands
+      s.reading = before.reading;
+      s.reading.hold(now);
+      s.z = before.z;
+    }
+    remembered.delete(person.id);
     if (running) harmony.start();
     singers.set(person.id, s);
     return s;
   }
   function leave(s, fadeS = 0.8) {
     singers.delete(s.id);
+    if (s.reading.state.center) remembered.set(s.id, { reading: s.reading, z: s.z, at: lastNow });
     s.harmony.stop(fadeS);
     setTimeout(() => { try { s.pan.disconnect(); } catch { /* already gone */ } }, (fadeS + 0.3) * 1000);
   }
 
   function feed(people, now, { gain = 1 } = {}) {
+    lastNow = now;
     const list = (Array.isArray(people) ? people : []).filter((p) => p && typeof p.id === "string").slice(0, Math.max(1, most));
-    const here = new Set(list.map((p) => p.id));
-    for (const s of [...singers.values()]) if (!here.has(s.id)) leave(s);
-    const at = places(list.length, width);
+    const here = new Map(list.map((p) => [p.id, p]));
+    // a singer whose stream has stopped keeps their place for a while; only then are they let go
+    for (const s of [...singers.values()]) {
+      if (here.has(s.id)) { s.missing = null; continue; }
+      if (s.missing === null) s.missing = now;
+      if (now - s.missing > graceS) leave(s);
+    }
+    for (const [id, was] of remembered) if (now - was.at > rememberS) remembered.delete(id);
+    const ids = [...new Set([...here.keys(), ...singers.keys()])].sort().slice(0, Math.max(1, most));
+    const at = places(ids.length, width);
     const t = ctx.currentTime;
-    bus.gain.setTargetAtTime(0.85 / Math.sqrt(Math.max(1, list.length)), t, 0.3);
+    bus.gain.setTargetAtTime(0.85 / Math.sqrt(Math.max(1, ids.length)), t, 0.3);
     const told = [];
-    list.forEach((p, i) => {
-      const s = singers.get(p.id) || join(p);
-      s.name = p.name;
+    ids.forEach((id, i) => {
+      const p = here.get(id) || null;
+      const s = singers.get(id) || join(p, now);
+      if (p) s.name = p.name;
       s.pan.pan.setTargetAtTime(at[i], t, 0.5);
-      let z = null;
-      if (p.contact !== false && five(p.logp)) z = s.reading.step(p.logp, now);
-      else s.reading.hold(now);
-      let st = s.harmony.state;
+      const reading = !!p && p.contact !== false && five(p.logp);
+      const z = reading ? s.reading.step(p.logp, now) : null;
+      if (!reading) s.reading.hold(now);
+      let st;
       if (z) {
         s.z = z;
         if (s.state !== "singing") { s.state = "singing"; s.since = now; }
         st = s.harmony.feed(z, now, { gain, fade: 0.25 });
-      } else if (s.z) {                                 // no contact: the last notes, quieter
+      } else if (reading) {                             // their first ten seconds: heard already, in the middle of each range
+        if (s.state !== "calibrating") { s.state = "calibrating"; s.since = now; }
+        st = s.harmony.feed(MIDDLE, now, { gain, fade: 0.25 });
+      } else {                                          // no contact, or no stream for a moment: the last notes, quieter
         if (s.state !== "held") { s.state = "held"; s.since = now; }
-        st = s.harmony.feed(s.z, now, { gain: gain * heldGain, fade: 0.6 });
-      } else {
-        s.harmony.feed([0, 0, 0, 0, 0], now, { on: NONE, gain: 0 });   // still taking their first ten seconds
+        st = s.harmony.feed(s.z || MIDDLE, now, { gain: gain * heldGain, fade: 0.6 });
       }
       told.push({ id: s.id, name: s.name, state: s.state, place: at[i], z: s.z ? s.z.map((v) => Math.round(v * 100) / 100) : null,
-                  notes: s.z ? st.targets.slice() : null, cents: s.z ? st.errors.map((v) => Math.round(v * 10) / 10) : null });
+                  notes: st.targets.slice(), cents: st.errors.map((v) => Math.round(v * 10) / 10) });
     });
-    drone.feed([0, 0, 0, 0, 0], now, { on: NONE, gain: list.length ? gain : 0, fade: 0.4 });
-    state.singers = list.length;
+    drone.feed(MIDDLE, now, { on: NONE, gain: ids.length ? gain : 0, fade: 0.4 });
+    state.singers = ids.length;
     state.ticks += 1;
     if (typeof api.onTick === "function") {
       try { api.onTick({ t: now, singers: told }); } catch { /* a listener's fault is not the music's */ }

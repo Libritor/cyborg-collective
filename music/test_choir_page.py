@@ -72,7 +72,16 @@ SPEAKER = """(() => {
       const real = d.get.call(this);
       const g = this.createGain(); g.connect(real);
       const a = this.createAnalyser(); a.fftSize = 4096; g.connect(a);
-      this.__spk = g; window.__speaker = a;
+      this.__spk = g; this.__spkEar = a;          // the page has more than one audio context: each keeps its own ear
+      const self = this;
+      // and what a small loudspeaker gives of it (the drone is a low B flat that a laptop hardly plays): above 200 Hz,
+      // written down ten times a second, so that a quiet stretch cannot pass unseen
+      const h1 = this.createBiquadFilter(); h1.type = 'highpass'; h1.frequency.value = 200;
+      const h2 = this.createBiquadFilter(); h2.type = 'highpass'; h2.frequency.value = 200;
+      const high = this.createAnalyser(); high.fftSize = 2048; g.connect(h1); h1.connect(h2); h2.connect(high);
+      window.__spkLog = window.__spkLog || [];
+      setInterval(() => { if (!window.__band || window.__band.ctx !== self) return;      // the band's own context only
+        const b = new Float32Array(high.fftSize); high.getFloatTimeDomainData(b); let s = 0; for (const v of b) s += v * v; window.__spkLog.push(Math.sqrt(s / b.length)); }, 100);
     }
     return this.__spk;
   } });
@@ -83,10 +92,19 @@ EARS = """() => {
   const ear = (node) => { const a = ctx.createAnalyser(); a.fftSize = 4096; node.connect(a); return a; };
   window.__ears = { choir: ear(window.__choir.output), one: ear(window.__harmony.output) };
 }"""
+QUIETEST = """() => {
+  const l = window.__spkLog.splice(0).sort((a, b) => a - b);
+  const r = (v) => Math.round(v * 10000) / 10000;
+  if (!l.length) return null;
+  console.log('LOUDNESS ' + JSON.stringify({ n: l.length, least: r(l[0]), tenth: r(l[Math.floor(l.length / 10)]), middle: r(l[l.length >> 1]), most: r(l[l.length - 1]) }));
+  return r(l[0]);
+}"""
+BLINK = """(who) => { clearInterval(window.__pretend[who]); delete window.__pretend[who]; }"""
+NOT_QUIET = 0.012          # above 200 Hz at the loudspeaker; the drone alone gives about 0.005 there
 HEAR = """async () => {
   const rms = (a) => { const b = new Float32Array(a.fftSize); a.getFloatTimeDomainData(b); let s = 0; for (const v of b) s += v * v; return Math.sqrt(s / b.length); };
   let choir = 0, one = 0, speaker = 0;
-  for (let i = 0; i < 12; i += 1) { choir = Math.max(choir, rms(window.__ears.choir)); one = Math.max(one, rms(window.__ears.one)); speaker = Math.max(speaker, rms(window.__speaker)); await new Promise((r) => setTimeout(r, 120)); }
+  for (let i = 0; i < 12; i += 1) { choir = Math.max(choir, rms(window.__ears.choir)); one = Math.max(one, rms(window.__ears.one)); speaker = Math.max(speaker, rms(window.__band.ctx.__spkEar)); await new Promise((r) => setTimeout(r, 120)); }
   return { choir, one, speaker };
 }"""
 
@@ -101,6 +119,7 @@ with sync_playwright() as p:
     ctx.add_init_script("window.WebSocket = class { constructor() { this.readyState = 0; } close() {} send() {} addEventListener() {} removeEventListener() {} };")
     page = ctx.new_page()
     page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: print("     " + m.text, flush=True) if m.text.startswith("LOUDNESS") else None)
     page.goto(URL, wait_until="load")
     page.wait_for_function("window.__band && window.__player && window.__player.playing", timeout=30000)
     check(page.evaluate("window.__player.engine") == "harmony" and page.evaluate("typeof window.__choir") == "object", "the page plays Muse Harmony and has a choir ready")
@@ -118,10 +137,14 @@ with sync_playwright() as p:
     check("Five voices, one per brain-wave band, over a drone" in note and "the person sharing now" in note, "the note says what it said before", note[:200])
 
     print("three people", flush=True)
+    page.evaluate(QUIETEST)
     page.evaluate(FEED, [{"who": "moth-owl-22", "name": "Bo", "drift": 1}, {"who": "wren-elk-33", "name": ""}])
     page.wait_for_function("window.__player.singers === 3", timeout=10000)
     check(True, "when two more arrive, three sing")
-    time.sleep(14)
+    time.sleep(8)
+    least = page.evaluate(QUIETEST)
+    check(least is not None and least > NOT_QUIET, "and there is no quiet stretch while the choir takes over: the newcomers are heard from their first moment", least)
+    time.sleep(6)
     singers = page.evaluate("window.__choir.list()")
     check([s["name"] for s in singers] == ["Ada", "Bo", "wren-elk-33"] and all(s["state"] == "singing" for s in singers), "each under their name (or pseudonym), all singing after their ten seconds", singers)
     heard = page.evaluate(HEAR)
@@ -145,10 +168,28 @@ with sync_playwright() as p:
         page.locator("#harmony").scroll_into_view_if_needed()
         page.screenshot(path=str(OUT / "choir_three.png"))
 
+    print("a stream that stops for a few seconds", flush=True)
+    page.evaluate(QUIETEST)
+    page.evaluate(BLINK, "moth-owl-22")
+    seen = set()
+    for _ in range(18):                            # nine seconds without a frame from Bo (the page calls a head silent after four)
+        time.sleep(0.5)
+        seen.add((page.evaluate("window.__player.singers"), next(s["state"] for s in page.evaluate("window.__choir.list()") if s["id"] == "moth-owl-22")))
+    check({n for n, _ in seen} == {3} and ("held" in {st for _, st in seen}), "the singer keeps their place, held; the choir does not start over", sorted(seen))
+    page.evaluate(FEED, [{"who": "moth-owl-22", "name": "Bo", "drift": 1}])
+    time.sleep(2.5)
+    check(next(s["state"] for s in page.evaluate("window.__choir.list()") if s["id"] == "moth-owl-22") == "singing", "and sings again as soon as the stream is back")
+    least = page.evaluate(QUIETEST)
+    check(least is not None and least > NOT_QUIET, "with no quiet stretch from beginning to end", least)
+
     print("back to one", flush=True)
     page.evaluate(LEAVE, ["moth-owl-22", "wren-elk-33"])
-    page.wait_for_function("window.__player.singers === 0 && window.__choir.state.running === false", timeout=10000)
+    time.sleep(6)
+    check(page.evaluate("window.__player.singers") == 3 and page.evaluate("window.__choir.state.running") is True, "when two leave, the choir holds them for a little while")
+    page.wait_for_function("window.__player.singers === 0 && window.__choir.state.running === false", timeout=40000)
     time.sleep(3)
+    least = page.evaluate(QUIETEST)
+    check(least is not None and least > NOT_QUIET, "and the change back to one head makes no quiet stretch either", least)
     heard = page.evaluate(HEAR)
     check(heard["one"] > 0.01 and heard["choir"] < 1e-3 and heard["speaker"] > 0.01, "when they leave, the one head sounds again, at the loudspeaker, and the choir falls silent", heard)
     check("3 people" not in page.evaluate("document.querySelector('#harmony').innerText"), "and the panel is the one person's again")
@@ -163,7 +204,9 @@ with sync_playwright() as p:
     check(page.evaluate("window.__choir.state.running") is False and page.evaluate("window.__player.singers") == 0 and heard["choir"] < 1e-3, "in the chains the choir does not sing", heard)
     page.locator('.style-option[data-engine="harmony"]').first.click()
     page.wait_for_function("window.__player.engine === 'harmony' && window.__player.singers === 2", timeout=15000)
-    check(True, "and back in Muse Harmony the two sing again")
+    time.sleep(1.5)
+    check(all(s["state"] == "singing" for s in page.evaluate("window.__choir.list()")), "and back in Muse Harmony the two sing again, at once: their readings were kept",
+          page.evaluate("window.__choir.list()"))
     check(not errors, "no errors on the page", errors[:3])
     browser.close()
 

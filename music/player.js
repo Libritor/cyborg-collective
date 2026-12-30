@@ -41,7 +41,7 @@ import { presetKey, bandPowerSeries, calibrationOf, logShares, DEFAULTS } from "
 // a live sharer's heart (a Garmin watch or a strap, sent from the Wearables build) steers both musics
 import { createHearts, chainsFromHeart, harmonyFromHeart, heartWords, heartNote } from "./heart.js?v=1";
 import { createHarmonyPanel } from "./harmonypanel.js?v=1";
-import { createChoir, singersFrom } from "./choir.js?v=1";
+import { createChoir, singersFrom, CHOIR } from "./choir.js?v=2";
 // "Music style": the two musics as two labelled options, one choice for the whole site (stylepicker.js)
 import { createStylePicker, savedStyle } from "./stylepicker.js?v=1";
 
@@ -347,12 +347,15 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     }
     return { kind: "powers", logp: logShares(pieceShares) };
   }
-  /** The people who each sing with five voices of their own: two or more of them, or nobody. */
+  /** The people who could each sing with five voices of their own: everybody live whose band powers have arrived. */
   function together() {
     const views = liveViews();
-    const many = views.length >= 2 ? singersFrom(views) : [];
-    return many.length >= 2 ? many : [];
+    return views.length ? singersFrom(views) : [];
   }
+  // The choir sings while two or more people play, and for a little while after one of them falls away: a stream
+  // that stops for a few seconds must not send the music back to one head and then start the choir over.
+  let choirOn = false;
+  let lastTwo = -Infinity;
   function harmonyLine(kind) {
     const live = liveViews().length;
     if (kind === "live") return `${live} ${live === 1 ? "person" : "people"} sharing live: ${harmony.state.center ? "playing" : "calibrating on the first ten seconds"}${state.heart ? ` · ${heartWords(state.heart)}` : ""}`;
@@ -370,22 +373,30 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     const heart = input.kind === "live" ? liveHeart() : null;
     if (input.kind !== "live") state.heart = null;           // nobody live: no heart to follow, and the line says so
     harmony.setHeart(harmonyFromHeart(heart, { hold: DEFAULTS.hold, glide: DEFAULTS.glide }));
-    const many = input.kind === "live" ? together() : [];
-    if (many.length) {
+    const at = ctx.currentTime;
+    const present = input.kind === "live" ? together() : [];
+    if (present.length >= 2) {
+      choirOn = true;
+      lastTwo = at;
+    } else if (choirOn && at - lastTwo > CHOIR.graceS) {
+      choirOn = false;
+    }
+    if (choirOn) {
       if (!choir.state.running) choir.start();
       choir.setHeart(harmony.heart);
-      choir.feed(many, ctx.currentTime);
+      choir.feed(present, at);                      // whoever has fallen silent is held in their place by the choir itself
     } else if (choir.state.running) {
       choir.stop(0.8);
     }
+    const many = choirOn ? choir.list() : [];
     if (state.singers !== many.length) {
       state.singers = many.length;
       showNote();                                   // the note says how many sing
     }
     // while the choir sings, the one head made of everybody's average is still fed, silently: it is ready when they leave
-    if (input.logp) harmony.feed(input.logp, ctx.currentTime, many.length ? { gain: 0, fade: 0.4 } : {});
+    if (input.logp) harmony.feed(input.logp, at, choirOn ? { gain: 0, fade: 0.4 } : {});
     if (harmonyPanel && state.playing) {
-      const who = many.length ? many[Math.floor(ctx.currentTime / 8) % many.length] : null;
+      const who = many.length ? many[Math.floor(at / 8) % many.length] : null;
       const theirs = who ? choir.stateOf(who.id) : null;
       if (theirs) harmonyPanel.show(theirs, `${many.length} people sharing live, each with five voices of their own · these are ${who.name}’s`);
       else harmonyPanel.show(harmony.state, harmonyLine(input.kind));
@@ -415,6 +426,7 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     barTimer = null;
     harmony.stop();
     choir.stop();
+    choirOn = false;
     state.singers = 0;
     if (harmonyPanel) harmonyPanel.hide();
   }

@@ -143,7 +143,10 @@ console.log("the choir");
   check(told.every((s) => s.notes.every((n, i) => n >= DEFAULT_RANGES[i][0] && n <= DEFAULT_RANGES[i][1] && inKey(n))), "every note is in the key and in its band's range, so the people are in tune whatever they do",
         JSON.stringify(told.map((s) => s.notes)));
   check(same(told.map((s) => s.id), ["ash", "moth", "wren"]) && same(told.map((s) => s.name), ["Ada", "moth", "Wim"]) && same(told.map((s) => s.place), [-0.7, 0, 0.7]), "what is told of a step names each singer and their place");
-  check(ticks.length === 49 && ticks[48].t === 12 && ticks[0].singers.every((s) => s.state === "calibrating" && s.notes === null), "every step is told to whoever listens, from the first, where nobody sings yet", String(ticks.length));
+  check(ticks.length === 49 && ticks[48].t === 12 && ticks[0].singers.every((s) => s.state === "calibrating" && s.z === null && s.notes.length === 5 && s.notes.every(inKey)),
+        "every step is told to whoever listens, from the first, where each holds the middle of their ranges while their reading is taken", JSON.stringify(ticks[0]));
+  check(same(ticks[0].singers[0].notes, ticks[0].singers[2].notes) && ticks[39].singers.every((s) => s.state === "calibrating") && ticks[40].singers.every((s) => s.state === "singing"),
+        "for their first ten seconds, and no longer", JSON.stringify([ticks[39].singers.map((s) => s.state), ticks[40].singers.map((s) => s.state)]));
 
   // now they part ways: ash stays, moth falls asleep, wren wakes
   for (let t = 12.25; t <= 60; t += 0.25) {
@@ -165,26 +168,51 @@ console.log("the choir");
   for (let t = 70.25; t <= 72; t += 0.25) { ctx.currentTime = t; told = choir.feed([person("ash", "Ada", AWAKE), person("moth", "moth", ASLEEP), person("wren", "Wim", AWAKE)], t); }
   check(told[1].state === "singing", "and sings again when the contact is back");
 
-  // somebody leaves; somebody new comes
-  ctx.currentTime = 73;
-  told = choir.feed([person("ash", "Ada", AWAKE), person("wren", "Wim", AWAKE)], 73);
-  check(choir.list().length === 2 && same(told.map((s) => s.place), [-0.7, 0.7]) && choir.stateOf("moth") === null, "when one leaves, the others stand either side of the middle");
-  ctx.currentTime = 74;
-  told = choir.feed([person("ash", "Ada", AWAKE), person("bee", "Bea", AWAKE), person("wren", "Wim", AWAKE)], 74);
-  check(told[1].id === "bee" && told[1].state === "calibrating" && told[1].notes === null && told[0].state === "singing", "a newcomer takes their own ten seconds while the others go on singing");
+  // somebody's stream stops for a moment: they keep their place, held, and are back at once
+  const mothNotes = choir.stateOf("moth").targets.slice();
+  for (let t = 72.25; t <= 80; t += 0.25) { ctx.currentTime = t; told = choir.feed([person("ash", "Ada", AWAKE), person("wren", "Wim", AWAKE)], t); }
+  check(choir.list().length === 3 && told[1].id === "moth" && told[1].state === "held" && same(told.map((s) => s.place), [-0.7, 0, 0.7]) && same(told[1].notes, mothNotes),
+        "a singer whose stream stops for a few seconds keeps their place and their notes", JSON.stringify(told[1]));
+  ctx.currentTime = 80.25;
+  told = choir.feed([person("ash", "Ada", AWAKE), person("moth", "moth", ASLEEP), person("wren", "Wim", AWAKE)], 80.25);
+  check(told[1].state === "singing" && ctx.made.started === 6 * 4, "and sings again the moment it is back, with no new start", `${told[1].state}, ${ctx.made.started} started`);
+
+  // somebody leaves for good; somebody new comes
+  for (let t = 80.5; t <= 100; t += 0.25) { ctx.currentTime = t; told = choir.feed([person("ash", "Ada", AWAKE), person("wren", "Wim", AWAKE)], t); }
+  check(choir.list().length === 3 && told[1].state === "held", "for twenty seconds they are still held");
+  for (let t = 100.25; t <= 102; t += 0.25) { ctx.currentTime = t; told = choir.feed([person("ash", "Ada", AWAKE), person("wren", "Wim", AWAKE)], t); }
+  check(choir.list().length === 2 && same(told.map((s) => s.place), [-0.7, 0.7]) && choir.stateOf("moth") === null, "then they are let go, and the others stand either side of the middle");
+  ctx.currentTime = 103;
+  told = choir.feed([person("ash", "Ada", AWAKE), person("bee", "Bea", AWAKE), person("wren", "Wim", AWAKE)], 103);
+  check(told[1].id === "bee" && told[1].state === "calibrating" && told[1].notes.length === 5 && told[1].z === null && told[0].state === "singing",
+        "a newcomer is heard at once, in the middle of their ranges, while the others go on singing", JSON.stringify(told[1]));
 
   // the levels: many voices are turned down together, and there is one drone
   const bus = ctx.made.gains.find((g) => near(g.gain.target, 0.85 / Math.sqrt(3), 1e-9));
   check(!!bus && ctx.made.compressors.length === 1, "three singers are turned down together (by the square root of three) and pass one limiter");
   check(choir.drone.mix.drone === DEFAULTS.drone, "the drone is the choir's own, at the level one head's drone has");
 
-  ctx.currentTime = 75;
+  // somebody who was let go comes back later: their reading is still there
+  for (let t = 103.25; t <= 130; t += 0.25) { ctx.currentTime = t; told = choir.feed([person("ash", "Ada", AWAKE), person("bee", "Bea", AWAKE), person("wren", "Wim", AWAKE)], t); }
+  ctx.currentTime = 400;
+  told = choir.feed([person("ash", "Ada", AWAKE), person("bee", "Bea", AWAKE), person("moth", "moth", ASLEEP), person("wren", "Wim", AWAKE)], 400);
+  const back = told.find((s) => s.id === "moth");
+  check(back.state === "singing" && back.z !== null, "somebody who comes back five minutes later sings at once: their reading was kept", JSON.stringify(back));
+  ctx.currentTime = 401;
   choir.stop();
   check(choir.state.running === false && choir.list().length === 0 && choir.state.singers === 0, "stopping it lets everybody go");
   choir.start();
-  told = choir.feed([person("ash", "Ada", AWAKE)], 76);
-  check(told.length === 1 && told[0].place === 0, "one person alone stands in the middle");
+  ctx.currentTime = 402;
+  told = choir.feed([person("ash", "Ada", AWAKE)], 402);
+  check(told.length === 1 && told[0].place === 0 && told[0].state === "singing", "one person alone stands in the middle, and a choir that starts again does not start their reading again", JSON.stringify(told));
   choir.stop(0);
+  const late = createChoir({ ctx: fakeContext(), key, rememberS: 60 });
+  late.start();
+  for (let t = 0; t <= 12; t += 0.25) late.feed([person("ash", "Ada", AWAKE)], t);
+  for (let t = 12.25; t <= 40; t += 0.25) late.feed([], t);
+  told = late.feed([person("ash", "Ada", AWAKE)], 200);
+  check(told[0].state === "calibrating", "a reading is not kept for ever: after a long while the person is read afresh", JSON.stringify(told[0]));
+  late.stop(0);
   let threw = false;
   const loud = createChoir({ ctx: fakeContext(), key });
   loud.onTick = () => { throw new Error("a listener that fails"); };
