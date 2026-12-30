@@ -774,13 +774,15 @@
   // in the snapshot, and again whenever a sensor has a new reading. Per sensor: the newest reading, the last day's
   // readings for the two small lines, and where the relay serves the sensor's newest picture from. One card for
   // all the sensors, kept last in the grid; it stays while the relay is away, and says how old its readings are.
-  // With them come a few words about the whole record the relay holds (how many sites, since when): the card
-  // links to the record's own page, water/, and stays for that link when no sensor has reported for a day.
+  // With them come a few words about the whole record the relay holds (how many sites, since when). The card
+  // shows that record too, a site at a time: its pictures under water and its two lines by day, drawn by
+  // water/water.js, which asks the relay for it. So the card stays, with those, when no sensor has reported for a
+  // day; and it links to the record's own page, water/.
   const WATER_DAY_S = 24 * 3600;
   const WATER_LATE_MS = 20 * 60000;            // a reading older than this is said to be late, and is not counted
   const WATER_BREAK_S = 20 * 60;               // a gap this long between two readings breaks the line
   const SPARK_W = 300, SPARK_H = 44, SPARK_PAD = 6;
-  let water = null, waterEl = null, waterSkew = 0;
+  let water = null, waterEl = null, waterSkew = 0, waterRec = null, waterRecSeen = "";
   const relayHttp = path => liveUrl.replace(/^ws/, "http").replace(/\/live\/?$/, "/" + path);
   const clock = ms => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   const agoWords = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`; };
@@ -791,8 +793,9 @@
       <h3 style="margin:0 0 4px;font-size:16px"><span class="name">Water</span><span class="badge tier">Digital Waters</span></h3>
       <div class="facts"><span class="fact heard"></span></div>
       <div class="sensors"></div>
+      <div class="water-rec" hidden></div>
       <p class="status water-record" hidden></p>
-      <p class="status water-note">From <a href="https://dashboard.digitalwaters.org/">Digital Waters</a>’ sensors, about one reading every five minutes, passed on by the relay with their permission. Turbidity is their model’s estimate, not a calibrated sensor. Nothing here says whether the water is safe.</p>`;
+      <p class="status water-note">From <a href="https://dashboard.digitalwaters.org/">Digital Waters</a>’ sensors, about one reading every five minutes, passed on by the relay with their permission, uncorrected. Turbidity is their model’s estimate, not a calibrated sensor. Nothing here says whether the water is safe.</p>`;
     return el;
   }
   function sensorBlock(id) {
@@ -903,8 +906,15 @@
     const list = water.sensors.filter(s => s && Number.isFinite(s.t) && now - s.t * 1000 < WATER_DAY_S * 1000).slice(0, 12);
     if ($("waters")) $("waters").textContent = list.filter(s => now - s.t * 1000 <= WATER_LATE_MS).length;
     const rec = water.record, kept = rec && Number.isInteger(rec.sites) && rec.sites > 0;
+    if (!kept && waterRec) { waterRec.stop(); waterRec = null; waterRecSeen = ""; if (waterEl) waterEl.querySelector(".water-rec").hidden = true; }
     if (!list.length && !kept) { if (waterEl) { waterEl.remove(); waterEl = null; } return; }
     if (!waterEl) { waterEl = waterCard(); grid.appendChild(waterEl); }
+    if (kept && window.WaterRecord && liveUrl) {          // the record itself: asked for when the relay says it has changed
+      if (!waterRec) waterRec = window.WaterRecord.mount(waterEl.querySelector(".water-rec"), relayHttp(""), "water/");
+      const seen = [rec.sites, rec.first, rec.last, rec.readings, rec.whole].join(" ");
+      if (waterRecSeen && waterRecSeen !== seen) waterRec.refresh();
+      waterRecSeen = seen;
+    }
     waterEl.querySelector(".heard").textContent = !list.length ? "No sensor has reported in the last day."
       : water.ok === false ? "the feed is not answering now; these are its last readings" : "";
     const line = waterEl.querySelector(".water-record");
