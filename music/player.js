@@ -526,7 +526,7 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     showCaption();
     if (ask) ask.hidden = !state.waiting;
     if (!state.playing) {
-      say(state.stopped ? "stopped · ♪ plays it again" : state.waiting ? "tap anywhere or press a key for sound" : "starting the band");
+      say(window.__bandYield ? "quiet while the recorded night plays" : state.stopped ? "stopped · ♪ plays it again" : state.waiting ? "tap anywhere or press a key for sound" : "starting the band");
       return;
     }
     if (ctx.state !== "running" && !document.hidden) {
@@ -545,13 +545,14 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
 
   let starting = false;
   async function start() {
-    if (state.playing || starting) return;
+    if (state.playing || starting || window.__bandYield) return;      // a recorded night has the floor (yieldTo)
     starting = true;
     // where the browser has not let the page sound yet, this waits for the gesture that does
     try {
       if (state.engine === "harmony") { await ctx.resume(); startHarmony(); }
       else await loop.play();
     } catch (err) { say("could not start audio: " + err.message); return; } finally { starting = false; }
+    if (window.__bandYield) { loop.stop(); stopHarmony(); describe(); return; }    // a recorded night began meanwhile
     state.playing = true;
     state.waiting = false;
     state.preview = false;
@@ -582,6 +583,14 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     if (chains) chains.hidden = true;
     chainView.clear();
     describe();
+  }
+
+  // Another sound of the page (the front page's recorded night) takes the floor: the band keeps quiet while it
+  // plays and goes on by itself afterwards, unless the visitor had stopped the band themselves.
+  function yieldTo(on) {
+    window.__bandYield = !!on;
+    if (on) { if (state.playing) stop(false); else describe(); return; }
+    if (!state.stopped && !state.playing) { audible.open(); ctx.resume().catch(() => {}); start(); } else describe();
   }
 
   // Which music: "Music style", two labelled options in the music's own column, right above the panel of the music it
@@ -617,8 +626,8 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   // a return from the background), and the next touch brings it back.
   const GESTURES = ["pointerdown", "keydown", "touchend", "click"];
   function onGesture(event) {
-    if (state.stopped) return;
-    if (event.target && event.target.closest && event.target.closest("#listen, #music-style")) return;   // the button and the picker speak for themselves
+    if (state.stopped || window.__bandYield) return;
+    if (event.target && event.target.closest && event.target.closest("#listen, #music-style, .night-bar")) return;   // the buttons and the picker speak for themselves
     if (state.playing) {
       if (document.hidden) return;
       if (audible.wants()) audible.open();
@@ -658,5 +667,5 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   button.disabled = false;
   describe();
   arrive();
-  return { start, stop, loop, relay, ctx, waves, harmony, choir, tap, picker };
+  return { start, stop, yieldTo, state, loop, relay, ctx, waves, harmony, choir, tap, picker };
 }

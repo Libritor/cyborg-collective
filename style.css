@@ -559,3 +559,8 @@ nav .music-style, .band-bar .music-style { flex-basis: 100%; }
 .average-progress { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin: 0 0 10px; }
 .average-progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.25s linear; }
 #average-music .harmony-panel { margin-top: 4px; }
+
+/* the front page's button for the newest recorded night, right above "Live now" (nights/button.js) */
+.night-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; font-size: 14px; }
+.night-bar a.night-play { display: inline-block; text-decoration: none; font-variant-numeric: tabular-nums; }
+.night-bar .night-about { color: var(--muted); }

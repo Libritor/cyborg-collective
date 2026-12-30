@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cyborg Collective</title>
 <meta name="description" content="A window the person opens, not a feed that is taken: live brain-sensing shared on the person's own terms, and the record of a year of wearable EEG experiments.">
-<link rel="stylesheet" href="style.css?v=1798601389">
+<link rel="stylesheet" href="style.css?v=1798613065">
 <link rel="stylesheet" href="water/water.css?v=4b3cacc2">
 <noscript><style>.needs-js { display: none !important; }</style></noscript>
 <link rel="stylesheet" href="menu.css?v=22ed2d2a" data-site-menu>
@@ -53,6 +53,9 @@
 <main>
 <noscript><p class="noscript-note">JavaScript is off in this browser, so the parts of this page that are live are left out: who is sharing now, the band, and the record's filters. What lasts is here without it: what this page is, above; how it is honest, at the foot; <a href="record.html">the record as a plain page</a>; <a href="people/">the people who put their names to their data</a>; <a href="projects/">the projects</a>, as cards; <a href="space/">the rooms</a>, whose films play without scripts too; and <a href="scans/">the scans</a>, listed with their pictures.</p></noscript>
 
+<!-- night-bar: written by publish_night.py from nights/nights.json; change that, not these lines -->
+<p class="night-bar"><a class="nav-btn night-play" id="night-play" href="nights/" data-nights="nights/nights.json" data-night="2026-12-30" data-first="nights/2026-12-30/0001.webm" data-began="1798608825.707" data-zone="-300" title="Plays here. The page of the night has all of it, with the brain waves">▶ hear the night of 30 December</a> <span class="night-about">Steve Mann and Alexander Vicol · 38 min of music their brain waves played · <a href="nights/">the whole night, with their brain waves</a></span></p>
+<!-- /night-bar -->
 <section id="live">
   <h2>Live now</h2>
   <p class="sub">People sharing their headband at this moment, each under a fresh pseudonym and only at the tier they chose: a name, activity and mood if they typed them; the headband model and battery; contact per electrode; band powers per channel; head motion; the gated activation estimate; heart rate and HRV; the optical channels; the raw trace. Cameras appear here too, when the computer they hang off opens its gateway: the picture comes from that computer to this browser, not through the relay. A headset can appear here as well, as a cloud of splats from its depth sensing, drawn in 3-D. Water is here too: <a href="https://dashboard.digitalwaters.org/">Digital Waters</a>, who watch Toronto’s water, let the relay pass on their sensors’ newest readings. <a href="water/">The water record</a> has every site’s history. <span id="link" class="status needs-js">connecting…</span></p>
@@ -165,6 +168,7 @@
 <script src="app.js?v=1798601389"></script>
 <script src="quotes.js?v=1797047292"></script>
 <script src="awake.js?v=eb966373" defer></script>
+<script src="nights/button.js?v=38b3ea2f" defer></script>
 <script>
 // The head. Three layers, each standing where the one above it is missing:
 //   1. the still picture, always there, a link to the head's own page, with the electrodes' names written over it
@@ -257,7 +261,7 @@
 </script>
 <script type="module">
 // Asked for at run time, so that a band that is missing or broken says so on the page and takes nothing else down with it.
-import("./music/player.js?v=1798608290")
+import("./music/player.js?v=1798613065")
   .then(({ mountPlayer }) => mountPlayer({ button: document.getElementById("listen"), status: document.getElementById("listen-status"),
               mark: document.getElementById("mark-6ense"), note: document.getElementById("listen-note"),
               panel: document.getElementById("swim"), caption: document.getElementById("swim-caption"),
