@@ -41,6 +41,7 @@ import { presetKey, bandPowerSeries, calibrationOf, logShares, DEFAULTS } from "
 // a live sharer's heart (a Garmin watch or a strap, sent from the Wearables build) steers both musics
 import { createHearts, chainsFromHeart, harmonyFromHeart, heartWords, heartNote } from "./heart.js?v=1";
 import { createHarmonyPanel } from "./harmonypanel.js?v=1";
+import { createChoir, singersFrom } from "./choir.js?v=1";
 // "Music style": the two musics as two labelled options, one choice for the whole site (stylepicker.js)
 import { createStylePicker, savedStyle } from "./stylepicker.js?v=1";
 
@@ -124,7 +125,7 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   const say = (text) => { if (status) status.textContent = text; };
   // waiting: the band has started but the browser is holding the sound back until the visitor touches the page;
   // preview: the wand is sweeping in that silence; stopped: the visitor pressed the button to stop it
-  const state = { playing: false, waiting: false, preview: false, stopped: false, mode: "idle", heads: 0, piece: null, bars: 0, waves: null, shares: null, engine: savedStyle("harmony"), heart: null, tempo: null };
+  const state = { playing: false, waiting: false, preview: false, stopped: false, mode: "idle", heads: 0, piece: null, bars: 0, waves: null, shares: null, singers: 0, engine: savedStyle("harmony"), heart: null, tempo: null };
   window.__player = state;
 
   let kit;
@@ -316,6 +317,9 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   const harmony = createHarmony({ ctx, key: presetKey(10, "Major pentatonic") });
   harmony.output.connect(tap);
   window.__harmony = harmony;
+  // several people at once: each keeps five voices of their own (choir.js); one person, or nobody, plays as before
+  const choir = createChoir({ ctx, destination: tap, key: presetKey(10, "Major pentatonic") });
+  window.__choir = choir;
   const recordSeries = recordSource ? bandPowerSeries({ read: recordSource.read, length: recordSource.length, fs: recordSource.fs }) : null;
   const recordCal = recordSeries && recordSeries.values.length ? calibrationOf(recordSeries.values) : null;
   let harmonyPanel = null;
@@ -342,6 +346,12 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     }
     return { kind: "powers", logp: logShares(pieceShares) };
   }
+  /** The people who each sing with five voices of their own: two or more of them, or nobody. */
+  function together() {
+    const views = liveViews();
+    const many = views.length >= 2 ? singersFrom(views) : [];
+    return many.length >= 2 ? many : [];
+  }
   function harmonyLine(kind) {
     const live = liveViews().length;
     if (kind === "live") return `${live} ${live === 1 ? "person" : "people"} sharing live: ${harmony.state.center ? "playing" : "calibrating on the first ten seconds"}${state.heart ? ` · ${heartWords(state.heart)}` : ""}`;
@@ -359,8 +369,26 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     const heart = input.kind === "live" ? liveHeart() : null;
     if (input.kind !== "live") state.heart = null;           // nobody live: no heart to follow, and the line says so
     harmony.setHeart(harmonyFromHeart(heart, { hold: DEFAULTS.hold, glide: DEFAULTS.glide }));
-    if (input.logp) harmony.feed(input.logp, ctx.currentTime);
-    if (harmonyPanel && state.playing) harmonyPanel.show(harmony.state, harmonyLine(input.kind));
+    const many = input.kind === "live" ? together() : [];
+    if (many.length) {
+      if (!choir.state.running) choir.start();
+      choir.setHeart(harmony.heart);
+      choir.feed(many, ctx.currentTime);
+    } else if (choir.state.running) {
+      choir.stop(0.8);
+    }
+    if (state.singers !== many.length) {
+      state.singers = many.length;
+      showNote();                                   // the note says how many sing
+    }
+    // while the choir sings, the one head made of everybody's average is still fed, silently: it is ready when they leave
+    if (input.logp) harmony.feed(input.logp, ctx.currentTime, many.length ? { gain: 0, fade: 0.4 } : {});
+    if (harmonyPanel && state.playing) {
+      const who = many.length ? many[Math.floor(ctx.currentTime / 8) % many.length] : null;
+      const theirs = who ? choir.stateOf(who.id) : null;
+      if (theirs) harmonyPanel.show(theirs, `${many.length} people sharing live, each with five voices of their own · these are ${who.name}’s`);
+      else harmonyPanel.show(harmony.state, harmonyLine(input.kind));
+    }
   }
   function harmonyBar() {
     if (!waves) return;
@@ -385,10 +413,13 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     feedTimer = null;
     barTimer = null;
     harmony.stop();
+    choir.stop();
+    state.singers = 0;
     if (harmonyPanel) harmonyPanel.hide();
   }
   /** The note, for Muse Harmony: the same layout, its own words. */
   function harmonyWords(base, live) {
+    const singing = live >= 2 ? state.singers : 0;
     const from = live
       ? `the ${live === 1 ? "person" : `${live} people`} sharing now`
       : recordCal ? `a stored minute of session ${state.piece}`
@@ -396,7 +427,9 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     return {
       ...base,
       title: "Muse Harmony",
-      what: `Five voices, one per brain-wave band, over a drone, made as it plays from ${from}.`,
+      what: singing
+        ? `Five voices for each of the ${singing} people sharing now, one per brain-wave band, over one drone.`
+        : `Five voices, one per brain-wave band, over a drone, made as it plays from ${from}.`,
       how: "When a band rises, its voice steps up the scale.",
       more: { text: "The other music shows every rule", href: base.more.href },
     };
@@ -411,7 +444,7 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     if (!note || noteClosed) return;
     const live = liveViews().length;
     const drawn = waveInfo();
-    const key = `${state.engine}|${live}|${state.piece}|${drawn ? `${drawn.kind}:${drawn.electrode}` : "none"}|${state.heart ? `${state.heart.source}:${Math.round(state.heart.bpm / 5)}` : "-"}`;
+    const key = `${state.engine}|${live}|${state.singers}|${state.piece}|${drawn ? `${drawn.kind}:${drawn.electrode}` : "none"}|${state.heart ? `${state.heart.source}:${Math.round(state.heart.bpm / 5)}` : "-"}`;
     if (key !== noteKey) {
       noteKey = key;
       const base = hearingNote({ live, piece: live ? null : (idle ? piece : null), waves: drawn });
@@ -612,5 +645,5 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
   button.disabled = false;
   describe();
   arrive();
-  return { start, stop, loop, relay, ctx, waves, harmony, picker };
+  return { start, stop, loop, relay, ctx, waves, harmony, choir, tap, picker };
 }

@@ -327,6 +327,7 @@ export function createRelay({
         pseudonym,
         name: null,
         playable: undefined,
+        logged: undefined,     // whether the person left "keep this share" on: the relay says so when they join
         stale: false,
         sharer: newSharer(pseudonym),
       };
@@ -357,6 +358,7 @@ export function createRelay({
       // is seated, and the view keeps only the channel names
       v.hsi = { ...r.sharer.hsi };
       v.name = r.name;
+      v.logged = r.logged === true;   // a recording of the music takes only people who also chose to be kept
       out.push(v);
     }
     out.sort((a, b) => (a.pseudonym < b.pseudonym ? -1 : a.pseudonym > b.pseudonym ? 1 : 0));
@@ -434,6 +436,7 @@ export function createRelay({
         seen.add(pseudonym);
         const r = record(pseudonym);
         if (typeof person.name === "string") r.name = person.name;
+        if (typeof person.logged === "boolean") r.logged = person.logged;
         const flag = playableOf(person);
         if (typeof flag === "boolean") r.playable = flag;
         // a sharer who was already streaming when we connected has no future
@@ -479,6 +482,7 @@ export function createRelay({
     if (!pseudonym) return true;             // checkins_changed, shares_changed, ...
     const r = record(pseudonym);
     if (typeof frame.name === "string") r.name = frame.name;
+    if (kind === "join" && typeof frame.logged === "boolean") r.logged = frame.logged;
     const flag = playableOf(frame);
     if (typeof flag === "boolean") {
       r.playable = flag;
