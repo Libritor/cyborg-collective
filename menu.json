@@ -91,6 +91,12 @@
           "label": "The band",
           "href": "music/listen.html?relay=1",
           "title": "Music made from brain waves: the whole instrument, with its desk and its keys"
+        },
+        {
+          "key": "nights",
+          "label": "Nights",
+          "href": "nights/",
+          "title": "Music played by people's brain waves through a night, recorded as it played, with the brain waves themselves"
         }
       ]
     }
@@ -113,7 +119,8 @@
     {"path": "avatar/index.html", "here": "people", "fixed": true},
     {"path": "trust/anticipation/index.html", "here": "record"},
     {"path": "music/listen.html", "here": "band"},
-    {"path": "water/index.html", "here": "water"}
+    {"path": "water/index.html", "here": "water"},
+    {"path": "nights/index.html", "here": "nights"}
   ],
   "not_pages": [
     "portfolio/index.html",

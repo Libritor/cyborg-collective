@@ -1,0 +1,124 @@
+{
+ "about": "The nights of music on this page, as publish_night.py wrote them: only the music and the names people typed on their shares.",
+ "nights": [
+  {
+   "id": "2026-12-30",
+   "title": "30 December 2026",
+   "names": [
+    "Steve Mann",
+    "Alexander Vicol"
+   ],
+   "zone": -300,
+   "began": 1798608825.707,
+   "ended": 1798611227.955,
+   "seconds": 2290.07,
+   "bytes": 16014122,
+   "parts": [
+    {
+     "file": "2026-12-30/0001.webm",
+     "began": 1798608825.707,
+     "seconds": 333.178,
+     "bytes": 4038013
+    },
+    {
+     "file": "2026-12-30/0002.webm",
+     "began": 1798609270.944,
+     "seconds": 600.239,
+     "bytes": 3673313
+    },
+    {
+     "file": "2026-12-30/0003.webm",
+     "began": 1798609871.202,
+     "seconds": 600.178,
+     "bytes": 3673062
+    },
+    {
+     "file": "2026-12-30/0004.webm",
+     "began": 1798610471.444,
+     "seconds": 600.236,
+     "bytes": 3673428
+    },
+    {
+     "file": "2026-12-30/0005.webm",
+     "began": 1798611071.716,
+     "seconds": 156.239,
+     "bytes": 956306
+    }
+   ],
+   "brain": {
+    "people": [
+     {
+      "name": "Steve Mann",
+      "slug": "steve-mann",
+      "picture": "steve-mann.png",
+      "blank": "steve-mann_blank.png",
+      "bands_file": "steve-mann_bands.jsonl.gz",
+      "bands_bytes": 362264,
+      "eeg": [
+       {
+        "file": "steve-mann_eeg_2026-12-30_00h.jsonl.gz",
+        "hour": 0,
+        "date": "2026-12-30",
+        "bytes": 4440146,
+        "messages": 23570
+       },
+       {
+        "file": "steve-mann_eeg_2026-12-30_01h.jsonl.gz",
+        "hour": 1,
+        "date": "2026-12-30",
+        "bytes": 2376409,
+        "messages": 12840
+       }
+      ],
+      "messages": {
+       "eeg": 36410,
+       "bands": 4032,
+       "quality": 1188
+      },
+      "first": 1798608823.574,
+      "last": 1798611199.907,
+      "minutes_shown": 39
+     },
+     {
+      "name": "Alexander Vicol",
+      "slug": "alexander-vicol",
+      "picture": "alexander-vicol.png",
+      "blank": "alexander-vicol_blank.png",
+      "bands_file": "alexander-vicol_bands.jsonl.gz",
+      "bands_bytes": 295741,
+      "eeg": [
+       {
+        "file": "alexander-vicol_eeg_2026-12-30_00h.jsonl.gz",
+        "hour": 0,
+        "date": "2026-12-30",
+        "bytes": 3711366,
+        "messages": 23505
+       },
+       {
+        "file": "alexander-vicol_eeg_2026-12-30_01h.jsonl.gz",
+        "hour": 1,
+        "date": "2026-12-30",
+        "bytes": 2100470,
+        "messages": 13141
+       }
+      ],
+      "messages": {
+       "eeg": 36646,
+       "bands": 3858,
+       "quality": 1968
+      },
+      "first": 1798608823.57,
+      "last": 1798611224.387,
+      "minutes_shown": 39
+     }
+    ],
+    "columns": 40,
+    "step_s": 60.056,
+    "row_px": 16,
+    "full": 0.7,
+    "need": 10,
+    "bytes": 13286396
+   }
+  }
+ ]
+}
