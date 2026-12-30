@@ -7,6 +7,7 @@
 (() => {
   "use strict";
   const DEFAULT_RELAY = "https://cyborg-collective-relay.onrender.com/";
+  const PUBLISHED = /(^|\.)6ense\.com$/i;         // the published site is files only: there the relay is the one above
   const PICTURE = /^water\/record\/picture\/\d{1,9}\/\d{1,6}\?c=\d{1,12}$/;
   const DAY_MS = 86400000;
   const SVG = "http://www.w3.org/2000/svg";
@@ -36,7 +37,7 @@
     const q = new URLSearchParams(location.search).get("relay");
     if (q && toHttp(q)) return toHttp(q);
     try { const saved = localStorage.getItem("collective.relay"); if (saved && toHttp(saved)) return toHttp(saved); } catch { /* no storage */ }
-    if (/^https?:$/.test(location.protocol)) {    // when the relay itself serves this page, it is one folder up
+    if (/^https?:$/.test(location.protocol) && !PUBLISHED.test(location.hostname)) {   // when a relay itself serves this page, it is one folder up
       try {
         const up = new URL("../", location.href).href;
         const r = await fetch(up + "stats", { cache: "no-store" });
