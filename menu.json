@@ -33,6 +33,12 @@
           "label": "The record",
           "href": "#record",
           "title": "Every recording behind the site, the poor ones too: when, how long, how good the contact was, and what was measured"
+        },
+        {
+          "key": "water",
+          "label": "Water",
+          "href": "water/",
+          "title": "Digital Waters' sensors in Toronto's water: a map of the sites, and what each has measured, day by day"
         }
       ]
     },
@@ -106,7 +112,8 @@
     {"path": "head/index.html", "here": "head", "fixed": true},
     {"path": "avatar/index.html", "here": "people", "fixed": true},
     {"path": "trust/anticipation/index.html", "here": "record"},
-    {"path": "music/listen.html", "here": "band"}
+    {"path": "music/listen.html", "here": "band"},
+    {"path": "water/index.html", "here": "water"}
   ],
   "not_pages": [
     "portfolio/index.html",

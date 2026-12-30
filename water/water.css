@@ -1,0 +1,85 @@
+/* The water record (water/): a map of Digital Waters' sites, and one site's history. Colours come from style.css;
+   the map's water has its own two, said here for the light look and for each way into the dark one. */
+:root { --wm-water: #cfe0ee; --wm-stream: #7aa6cc; --wm-land: #eef0ea; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wm-water: #1c2f42; --wm-stream: #3f6a91; --wm-land: #1b1e24; } }
+:root[data-theme="dark"] { --wm-water: #1c2f42; --wm-stream: #3f6a91; --wm-land: #1b1e24; }
+
+.wr-grid { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.wr-where { min-width: 0; }
+
+.wmap { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--wm-land); }
+.wmap .wm-land { fill: var(--wm-land); }
+.wmap .wm-water { fill: var(--wm-water); }
+.wmap .wm-river, .wmap .wm-creek { fill: none; stroke: var(--wm-stream); stroke-linecap: round; stroke-linejoin: round; }
+.wmap .wm-river { stroke-width: 7; }
+.wmap .wm-creek { stroke-width: 4.5; }
+.wmap .wm-names text { font: italic 30px/1 system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--muted); }
+.wmap .site { cursor: pointer; }
+.wmap .site .hit { fill: transparent; }
+.wmap .site .dot { fill: var(--accent); stroke: var(--card); stroke-width: 5; }
+.wmap .site.reporting .ring { fill: none; stroke: var(--accent); stroke-width: 3; }
+.wmap .site.chosen .dot { fill: var(--accent2); }
+.wmap .site:focus { outline: none; }
+.wmap .site:focus-visible .dot { stroke: var(--ink); }
+.wmap .label { font: 600 34px/1 system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--card); stroke-width: 9; stroke-linejoin: round; pointer-events: none; }
+.wr-credit { margin: 6px 0 12px; font-size: 12px; color: var(--muted); }
+
+.wr-sites { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.wr-sites button { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+.wr-sites button:hover { border-color: var(--accent); }
+.wr-sites button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.wr-sites .n { font-weight: 600; }
+.wr-sites .s { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.wr-sites .off { font-size: 12.5px; color: var(--muted); }
+
+.wr-site { min-width: 0; padding: 16px 18px 18px; }
+.wr-site h2 { margin: 0; font-size: 21px; }
+.wr-site .about { margin: 6px 0 0; font-size: 14px; }
+.wr-site .about .by { color: var(--muted); }
+.wr-site .facts { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+.wr-chart { margin: 18px 0 0; }
+.wr-chart h3 { margin: 0; font-size: 15px; }
+.wr-chart .how { margin: 2px 0 6px; font-size: 12.5px; color: var(--muted); }
+.wr-chart .none { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+.wr-plot { position: relative; touch-action: pan-y; }
+.wr-plot:focus { outline: none; }
+.wr-plot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.wr-plot svg { display: block; width: 100%; height: 200px; overflow: visible; }
+.wr-plot .grid { stroke: var(--line); stroke-width: 1; }
+.wr-plot .axis { font: 11px/1 system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--muted); }
+.wr-plot .band { fill: var(--accent); opacity: 0.2; }
+.wr-plot .stem { stroke: var(--accent); stroke-width: 2; opacity: 0.3; stroke-linecap: round; }
+.wr-plot .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.wr-plot .lone { fill: var(--accent); }
+.wr-plot .rule { stroke: var(--muted); stroke-width: 1; }
+.wr-plot .pick { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.wr-plot .tip { position: absolute; top: -4px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  font-size: 12.5px; padding: 3px 8px; border-radius: 6px; background: var(--ink); color: var(--card); z-index: 2; }
+.wr-plot .tip[hidden] { display: none; }
+
+.wr-pictures { margin: 18px 0 0; }
+.wr-pictures h3 { margin: 0 0 6px; font-size: 15px; }
+.wr-pictures .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.wr-pictures figure { margin: 0; }
+.wr-pictures img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--soft); }
+.wr-pictures figcaption { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+
+.wr-table { margin: 16px 0 0; font-size: 13.5px; }
+.wr-table summary { cursor: pointer; color: var(--muted); }
+.wr-table .scroll { max-height: 320px; overflow: auto; margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.wr-table table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.wr-table th, .wr-table td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.wr-table th:first-child, .wr-table td:first-child { text-align: left; }
+.wr-table thead th { position: sticky; top: 0; background: var(--card); font-weight: 600; }
+
+@media (max-width: 760px) {
+  .wr-grid { grid-template-columns: minmax(0, 1fr); }
+  .wmap { max-width: 420px; }
+  .wr-sites { display: flex; flex-wrap: wrap; }      /* a phone: the sites as a few short rows, so the chosen one is near */
+  .wr-sites button { width: auto; padding: 6px 10px; }
+  .wr-sites .s { display: none; }
+  .wr-sites .badge { display: none; }
+  .wr-pictures .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wr-site { padding: 14px; }
+}

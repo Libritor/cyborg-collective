@@ -774,6 +774,8 @@
   // in the snapshot, and again whenever a sensor has a new reading. Per sensor: the newest reading, the last day's
   // readings for the two small lines, and where the relay serves the sensor's newest picture from. One card for
   // all the sensors, kept last in the grid; it stays while the relay is away, and says how old its readings are.
+  // With them come a few words about the whole record the relay holds (how many sites, since when): the card
+  // links to the record's own page, water/, and stays for that link when no sensor has reported for a day.
   const WATER_DAY_S = 24 * 3600;
   const WATER_LATE_MS = 20 * 60000;            // a reading older than this is said to be late, and is not counted
   const WATER_BREAK_S = 20 * 60;               // a gap this long between two readings breaks the line
@@ -789,6 +791,7 @@
       <h3 style="margin:0 0 4px;font-size:16px"><span class="name">Water</span><span class="badge tier">Digital Waters</span></h3>
       <div class="facts"><span class="fact heard"></span></div>
       <div class="sensors"></div>
+      <p class="status water-record" hidden></p>
       <p class="status water-note">From <a href="https://dashboard.digitalwaters.org/">Digital Waters</a>’ sensors, about one reading every five minutes, passed on by the relay with their permission. Turbidity is their model’s estimate, not a calibrated sensor. Nothing here says whether the water is safe.</p>`;
     return el;
   }
@@ -899,9 +902,24 @@
     const now = Date.now() + waterSkew;
     const list = water.sensors.filter(s => s && Number.isFinite(s.t) && now - s.t * 1000 < WATER_DAY_S * 1000).slice(0, 12);
     if ($("waters")) $("waters").textContent = list.filter(s => now - s.t * 1000 <= WATER_LATE_MS).length;
-    if (!list.length) { if (waterEl) { waterEl.remove(); waterEl = null; } return; }
+    const rec = water.record, kept = rec && Number.isInteger(rec.sites) && rec.sites > 0;
+    if (!list.length && !kept) { if (waterEl) { waterEl.remove(); waterEl = null; } return; }
     if (!waterEl) { waterEl = waterCard(); grid.appendChild(waterEl); }
-    waterEl.querySelector(".heard").textContent = water.ok === false ? "the feed is not answering now; these are its last readings" : "";
+    waterEl.querySelector(".heard").textContent = !list.length ? "No sensor has reported in the last day."
+      : water.ok === false ? "the feed is not answering now; these are its last readings" : "";
+    const line = waterEl.querySelector(".water-record");
+    line.hidden = !kept;
+    if (kept) {
+      const since = /^\d{4}-\d\d-\d\d$/.test(rec.first || "") ? new Date(rec.first + "T00:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", month: "short", year: "numeric" }) : "";
+      const words = `: ${rec.sites} ${rec.sites === 1 ? "site" : "sites"}${since ? `, since ${since}` : ""}${rec.whole === false ? ", still being read" : ""}.`;
+      if (line.dataset.words !== words) {
+        const a = document.createElement("a");
+        a.href = "water/";
+        a.textContent = "The water record";
+        line.replaceChildren(a, document.createTextNode(words));
+        line.dataset.words = words;
+      }
+    }
     const box = waterEl.querySelector(".sensors"), seen = new Set();
     const late = s => now - s.t * 1000 > WATER_LATE_MS;
     list.sort((a, b) => late(a) - late(b) || String(a.name).localeCompare(String(b.name)));   // the ones reporting first
