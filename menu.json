@@ -33,12 +33,6 @@
           "label": "The record",
           "href": "#record",
           "title": "Every recording behind the site, the poor ones too: when, how long, how good the contact was, and what was measured"
-        },
-        {
-          "key": "water",
-          "label": "Water",
-          "href": "water/",
-          "title": "Digital Waters' sensors in Toronto's water: a map of the sites, and what each has measured, day by day"
         }
       ]
     },
@@ -56,6 +50,12 @@
           "label": "Pulse by camera",
           "href": "face/",
           "title": "Try it yourself, with no headband: your pulse and expression read in your own browser. Nothing is sent anywhere"
+        },
+        {
+          "key": "water",
+          "label": "Water",
+          "href": "water/",
+          "title": "Digital Waters' sensors in Toronto's water: a map of the sites, and what each has measured, day by day"
         },
         {
           "key": "mood",
