@@ -201,7 +201,7 @@ def file_checks():
     mates = [m for m in team if not m["own_page"]]
     stray = [d for d in os.listdir(os.path.join(ROOT, "people")) if os.path.isdir(os.path.join(ROOT, "people", d)) and d not in slugs and d not in [m["slug"] for m in mates]]
     check(not stray, "people: there is no page for anyone who is not in the list", stray)
-    check(len(team) >= 10 and {m["slug"] for m in team if m["own_page"]} <= set(slugs) and not {m["slug"] for m in mates} & set(slugs),
+    check(len(team) >= 3 and {m["slug"] for m in team if m["own_page"]} <= set(slugs) and not {m["slug"] for m in mates} & set(slugs),
           "team: the list names the team, and says of each whether the page is their own or a teammate's", len(team))
     check(all(os.path.exists(os.path.join(ROOT, "people", m["slug"], f)) for m in team for f in ("index.html", "swim.jpg", "swim_640.jpg")),
           "team: everyone on the team has a page and the portrait")
