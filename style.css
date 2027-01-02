@@ -564,3 +564,7 @@ nav .music-style, .band-bar .music-style { flex-basis: 100%; }
 .night-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; font-size: 14px; }
 .night-bar a.night-play { display: inline-block; text-decoration: none; font-variant-numeric: tabular-nums; }
 .night-bar .night-about { color: var(--muted); }
+
+/* the proceedings: one door that opens the volume where it is published */
+.door.proceedings { max-width: 720px; }
+.door .go { color: var(--accent); font-weight: 600; margin-top: 8px; }

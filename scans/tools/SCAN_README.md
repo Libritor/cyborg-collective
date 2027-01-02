@@ -96,8 +96,9 @@ Two separate things can go to 6ense.com, each only when asked for, because both 
 - Open3D cannot make a splat (0.20 reads, shows and converts them; it has no training). Its job here is the
   compression. The splat is made by Brush.
 
-On the site since 17 Nov 2026: `room-17-nov` (the first sitting's view, with its room model and diorama),
-`trex-test` and `triceratops-test` (the two synthetic scans, each labelled a test of the method, not a headset scan).
+On the site: `trex-test`, `triceratops-test`, `kentrosaurus-test` and `nessie-test` (synthetic scans, each labelled
+a test of the method, not a headset scan). `room-17-nov` (the first sitting's view, with its room model and diorama)
+was on the site from 17 Nov 2026 and was taken off on 1 Jan 2027.
 
 ## Scans from phones
 

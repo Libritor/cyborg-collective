@@ -1,15 +1,6 @@
 {
  "scans": [
   {
-   "id": "room-17-nov",
-   "title": "A room, from one seat",
-   "kind": "headset",
-   "mode": "view",
-   "made": "2026-11-17 16:47",
-   "published": "2026-11-17 19:29",
-   "splat_count": 400000
-  },
-  {
    "id": "nessie-test",
    "title": "Nessie, a Plesiosaurus (a test of the method)",
    "kind": "test",

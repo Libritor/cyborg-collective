@@ -1,8 +1,10 @@
 """The site's menu, written into the top of every page.
 
 One list (menu.json) and one stylesheet (menu.css) make the same strip on every page: whose site this is, and
-to its right every page of it, in one line. (An entry of menu.json may still be a group: {"group": name,
-"items": [...]}; since 1 Jan 2027 the list has none.) The strip is plain HTML inside each page, so it is there
+to its right the pages, in one line. (An entry of menu.json may still be a group: {"group": name,
+"items": [...]}; since 1 Jan 2027 the list has none.) Every entry opens a page of its own: what is a part of the
+front page (the people, the record, who is sharing now) is reached on the front page, not from the menu, and the
+pages under those have no place marked. The strip is plain HTML inside each page, so it is there
 with scripts off and it cannot differ from page to page. Links are relative, so a copy of the site served from
 another address works.
 
@@ -198,9 +200,12 @@ def problems(menu):
     keys = [leaf["key"] for leaf in leaves(menu)]
     if len(keys) != len(set(keys)):
         bad.append("menu.json: two entries share a key")
-    for page, _ in pages(menu):
-        if page.get("here") not in keys:
+    for page, _ in pages(menu):                       # a page may have no place in the menu (no "here"): then none is marked
+        if page.get("here") and page["here"] not in keys:
             bad.append("%s: its place in the menu (%r) is not an entry" % (page["path"], page.get("here")))
+    on_home = [leaf["label"] for leaf in leaves(menu) if leaf["href"].startswith("#")]
+    if on_home:                                       # since 1 Jan 2027: every entry opens a page of its own
+        bad.append("menu: %s only move down the front page; every entry opens a page of its own" % ", ".join(on_home))
     for leaf in list(leaves(menu)) + ([dict(menu["by"], label="the name")] if menu.get("by") else []):
         target = leaf["href"]
         if target.startswith("#"):

@@ -19,24 +19,6 @@
       "title": "The papers and projects of Alexander Vicol, who built this site, as cards that each open the project's own page: what happens to a person, in brain and body, when the sensing and the computing are worn"
     },
     {
-      "key": "people",
-      "label": "People",
-      "href": "#people",
-      "title": "The people who put their names to their data, and the models that answer from their papers, each made with the person's agreement and never passed off as the person"
-    },
-    {
-      "key": "record",
-      "label": "The record",
-      "href": "#record",
-      "title": "Every recording behind the site, the poor ones too: when, how long, how good the contact was, and what was measured"
-    },
-    {
-      "key": "live",
-      "label": "Sharing now",
-      "href": "#live",
-      "title": "Who is sharing a headband at this moment, each under a pseudonym and only as much as they chose"
-    },
-    {
       "key": "face",
       "label": "Pulse by camera",
       "href": "face/",
@@ -67,12 +49,6 @@
       "title": "Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer"
     },
     {
-      "key": "space",
-      "label": "Rooms",
-      "href": "space/",
-      "title": "Rooms rebuilt from a headset's pictures, to walk through in 3-D"
-    },
-    {
       "key": "band",
       "label": "The band",
       "href": "music/listen.html?relay=1",
@@ -87,27 +63,27 @@
   ],
   "pages": [
     {"path": "index.html", "here": "overview", "home": true},
-    {"path": "record.html", "here": "record"},
+    {"path": "record.html"},
     {"path": "mood.html", "here": "mood"},
     {"path": "projects/index.html", "here": "portfolio"},
     {"path": "projects/*/index.html", "here": "portfolio"},
-    {"path": "people/index.html", "here": "people"},
-    {"path": "people/*/index.html", "here": "people"},
+    {"path": "people/index.html"},
+    {"path": "people/*/index.html"},
     {"path": "face/index.html", "here": "face"},
     {"path": "scans/index.html", "here": "scans"},
     {"path": "scans/live.html", "here": "scans"},
     {"path": "scans/how.html", "here": "scans"},
     {"path": "scans/view.html", "here": "scans"},
-    {"path": "space/index.html", "here": "space", "fixed": true},
     {"path": "head/index.html", "here": "head", "fixed": true},
-    {"path": "avatar/index.html", "here": "people", "fixed": true},
-    {"path": "trust/anticipation/index.html", "here": "record"},
+    {"path": "avatar/index.html", "fixed": true},
+    {"path": "trust/anticipation/index.html"},
     {"path": "music/listen.html", "here": "band"},
     {"path": "water/index.html", "here": "water"},
     {"path": "nights/index.html", "here": "nights"}
   ],
   "not_pages": [
     "portfolio/index.html",
+    "space/index.html",
     "music/test_audio.html",
     "music/ui-demo.html"
   ]

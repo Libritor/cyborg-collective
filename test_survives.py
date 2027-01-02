@@ -4,11 +4,11 @@
 
 The site is built in layers, and each layer is allowed to fail without taking the ones under it down:
 
-    1. plain pages     index.html's words, record.html, the films under space/: no script needed
+    1. plain pages     index.html's words, record.html: no script needed
     2. the record      app.js fills the tables from data/*.json and projects.json
     3. live            the relay (another computer): who is sharing now, the lists it keeps
     4. the band        music/: sound and the two panels at the top
-    5. extras          splat-view.js, video-rtc.js, space/'s 3-D view
+    5. extras          splat-view.js, video-rtc.js, the 3-D views
 
 The checks below take the layers away one at a time and look at what is left. They also check the rules that
 keep it that way: nothing is loaded from another site, every file a page asks for is in the repository, each
@@ -168,8 +168,8 @@ def file_checks():
     back = [k for k in ('id="camera"', 'id="scans"', 'id="trust"', 'id="receipt"', 'id="tiers"', 'id="anticipation"', "#trust", "#scans", "#camera") if k in home]
     rec = home[home.index('<section id="record">'):]
     rec = rec[:rec.index("</section>")]
-    check(not back and re.findall(r'<section id="(\w+)">', home) == ["live", "people", "record"] and 'id="phone-scans"' in rec and 'id="phone-scan-rows"' in rec,
-          "the home page: its sections are Live now, People and The record, and the list of scans from phones stands in The record", back)
+    check(not back and re.findall(r'<section id="(\w+)">', home) == ["live", "proceedings", "people", "record"] and 'id="phone-scans"' in rec and 'id="phone-scan-rows"' in rec,
+          "the home page: its sections are Live now, Proceedings, People and The record, and the list of scans from phones stands in The record", back)
     check(not re.search(r'href="#(?:scans|trust|camera)"', read("app.js")), "the home page's script points at no section that is gone")
     check(os.path.exists(os.path.join(ROOT, "trust", "reality_gates_preprint_2026.pdf")), "the preprint keeps its address (trust/reality_gates_preprint_2026.pdf)")
 
@@ -367,13 +367,22 @@ def browser_checks(url, serve):
         stale = [w for w in ("connecting…", "loading…", "loading the band", "Nobody is sharing a headband right now") if pg.get_by_text(w, exact=False).first.is_visible()] if True else []
         check(not stale, "home, scripts off: nothing claims to be loading, connecting or empty", stale)
         check(pg.locator("table.sessions:visible").count() == 0 and pg.locator("#listen:visible").count() == 0, "home, scripts off: no empty tables, no dead button")
-        check(pg.locator('nav a[href="space/"]').count() == 1, "home: the menu links to the rooms")
+        check(pg.locator('a[href^="space/"], a[href="#people"], a[href="#record"], a[href="#live"]').count() == 0 and not os.path.exists(os.path.join(ROOT, "space", "runs")),
+              "home: the rooms are gone (no link, no files), and no link only moves down the page: the menu's entries each open a page of their own")
+        r = pg.context.request.get(url + "space/")
+        check(r.status == 200 and 'url=../scans/' in r.text() and "<script" not in r.text(), "the rooms' old address passes the visitor on to the scans, with no script", r.status)
         check(pg.locator('nav a[href="scans/"]').count() == 1, "home: the menu links to the scans")
+        # the proceedings are a plain link to where they are published. Nothing of Zenodo is loaded into the page:
+        # Zenodo does not let its pages be shown inside another site, and a frame that shows nothing would only
+        # add to its count of views without anybody having seen it.
+        check(pg.locator('#proceedings a[href="https://doi.org/10.5281/zenodo.25823937"]').count() == 1 and pg.locator("#proceedings").is_visible()
+              and pg.locator('iframe[src*="zenodo"], img[src*="zenodo"], script[src*="zenodo"], link[href*="zenodo"]').count() == 0,
+              "home, scripts off: the proceedings are there as a link to their DOI, and nothing of Zenodo is loaded into the page")
         check(pg.locator("#camera, #scans, #trust, #receipt, #tiers, #anticipation").count() == 0
               and pg.locator('a[href="#trust"], a[href="#scans"], a[href="#camera"]').count() == 0,
               "home, scripts off: the camera, scans and Trust sections are off the page, and nothing points at them")
         heads = [h.strip() for h in pg.locator("main h2").all_inner_texts()]
-        check(heads == ["Live now", "People", "The record"], "home, scripts off: its sections are Live now, People and The record", heads)
+        check(heads == ["Live now", "Proceedings", "People", "The record"], "home, scripts off: its sections are Live now, Proceedings, People and The record", heads)
         for f, kind in (("trust/reality_gates_preprint_2026.pdf", "application/pdf"), ("trust/danger_curve.svg", "image/svg+xml")):
             r = pg.context.request.get(url + f)
             check(r.status == 200 and kind in r.headers.get("content-type", ""), "trust: %s answers as %s" % (f, kind), (r.status, r.headers.get("content-type")))
@@ -411,12 +420,6 @@ def browser_checks(url, serve):
         n = pg.locator("table.sessions tbody tr").count()
         check(n == len(json.loads(read("data/index.json"))["sessions"]), "record.html, scripts off: every session is on the page (%d rows)" % n)
         check(any(name in pg.inner_text("body") for name in projects), "record.html: sessions carry their project names")
-        pg.goto(url + "space/", wait_until="load")
-        films = pg.locator("#plain a[href$='maps.mp4']")
-        check(films.count() == 4 and pg.locator("#plain").is_visible(), "rooms, scripts off: the four films are offered as plain links")
-        for i in range(films.count()):
-            r = pg.context.request.get(url + "space/" + films.nth(i).get_attribute("href"), headers={"Range": "bytes=0-1023"})
-            check(r.status in (200, 206) and "video/mp4" in r.headers.get("content-type", ""), "rooms: %s is a video file that answers" % films.nth(i).get_attribute("href"), r.status)
         pg.goto(url, wait_until="load")
         check(pg.locator('nav a[href="face/"]').count() == 1, "home, scripts off: the menu opens the camera page")
         pg.goto(url + "face/", wait_until="load")
@@ -600,7 +603,7 @@ def browser_checks(url, serve):
         pg.context.close()
 
         print("7. a phone: nothing slides sideways")
-        for path in ("", "record.html", "space/", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/", "projects/", "projects/sixense/", "projects/eye-as-a-camera/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
+        for path in ("", "record.html", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/", "projects/", "projects/sixense/", "projects/eye-as-a-camera/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
             pg, _ = page(width=390, height=844)
             pg.goto(url + path, wait_until="load")
             if path == "":
@@ -653,7 +656,7 @@ def browser_checks(url, serve):
         logged = {s.get("id") for s in json.loads(read("data/shares.json")).get("shares", [])}
         want = sum(1 for q in pidx for i in q["share_ids"] if i in logged)
         check(set(links) <= {"people/%s/" % q["slug"] for q in pidx} and len(links) == want, "home: a name in the share log links to a person's page only for the shares the list gives them", (len(links), want))
-        check(pg.locator('nav a[href="#people"]').count() == 1 and pg.locator("#people a.door.person").count() == len(pidx), "home: the menu and the People section name each of them")
+        check(pg.locator("#people a.door.person").count() == len(pidx), "home: the People section names each of them")
         pg.context.close()
 
         print("9. projects: the cards stand with scripts off, five across on a wide screen and two on a phone")
@@ -774,7 +777,7 @@ def menu_file_checks():
     plain = [p["path"] for p, _ in sm.pages(menu) if not p.get("fixed")]
     block = re.compile(r"<!-- site-menu:.*?<!-- /site-menu -->", re.S)
     with_script = [p for p in plain if "<script" in (block.search(read(p)) or [""])[0]]
-    check(not with_script, "the menu brings no script to a page, except the three that fill the window with a 3-D view", with_script)
+    check(not with_script, "the menu brings no script to a page, except those that fill the window with a 3-D view", with_script)
 
 
 OWN_LOOK = ("music/listen.html",)      # the band's page keeps its own look; its stylesheet names its colour scheme, so the browser's bars follow it
@@ -839,11 +842,12 @@ def menu_checks(url):
             pg.wait_for_timeout(300)
             r = pg.evaluate(MENU_LOOK)
             # a line saying who built the site is shown only if menu.json has "by" (taken out on 15 Dec 2026), and never
-            # on the three full-window pages, which carry a one-line strip (the name and the pages)
+            # on the full-window pages, which carry a smaller strip
             by = 1 if menu.get("by") and not q.get("fixed") else 0
             ok = bool(r) and r["shown"] and r["top"] == 0 and r["bottom"] <= 130 and r["labels"] == want and r["seen"] == len(want) and r["brand"] and r["by"] == by and r["spill"] <= 0
             check(ok, "%s: the menu is at the top, every page in it in sight, and no line on who built the site unless menu.json has one" % q["path"], r and {k: r[k] for k in ("top", "bottom", "seen", "links", "by", "spill")})
-            check(bool(r) and r["here"] == [label[q["here"]]], "%s: the menu marks where the visitor is (%s)" % (q["path"], label[q["here"]]), r and r["here"])
+            place = [label[q["here"]]] if q.get("here") else []      # a page under a part of the front page (a person, the record) has no entry of its own
+            check(bool(r) and r["here"] == place, "%s: the menu marks where the visitor is (%s)" % (q["path"], place[0] if place else "no entry: none marked"), r and r["here"])
             if q["path"] not in OWN_LOOK:
                 bar = pg.evaluate("() => getComputedStyle(document.documentElement).scrollbarColor")
                 check(bar not in ("auto", "", None), "%s: the scroll bars are in the site's colours" % q["path"], bar)
@@ -873,7 +877,7 @@ def menu_checks(url):
         for q in listed:
             pg.goto(address(q), wait_until="load", timeout=90000)
             r = pg.evaluate(MENU_LOOK)
-            check(bool(r) and r["top"] == 0 and r["seen"] == len(want) and r["here"] == [label[q["here"]]], "%s, scripts off: the menu is there whole" % q["path"], r and {k: r[k] for k in ("top", "seen", "here")})
+            check(bool(r) and r["top"] == 0 and r["seen"] == len(want) and r["here"] == ([label[q["here"]]] if q.get("here") else []), "%s, scripts off: the menu is there whole" % q["path"], r and {k: r[k] for k in ("top", "seen", "here")})
         c.close()
 
         # a phone: a line of the pages under the name as the page opens, to slide sideways; "Menu" opens the whole list.
@@ -918,9 +922,9 @@ def main():
     scroll_bar_checks()
     server = None
     if not url:
-        spec = importlib.util.spec_from_file_location("space_page", os.path.join(ROOT, "space", "test_space_page.py"))
+        spec = importlib.util.spec_from_file_location("test_server", os.path.join(ROOT, "test_server.py"))
         sp = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(sp)                      # its little server answers byte ranges, which films need
+        spec.loader.exec_module(sp)                      # the little server answers byte ranges, which films need
         sp.Handler.extensions_map = dict(sp.Handler.extensions_map, **{".md": "text/markdown"})   # as GitHub Pages answers it; Python before 3.10 has no type for .md
         server = sp.Server(("127.0.0.1", 0), functools.partial(sp.Handler, directory=ROOT))
         threading.Thread(target=server.serve_forever, daemon=True).start()

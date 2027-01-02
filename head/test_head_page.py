@@ -55,7 +55,7 @@ def main():
     info = json.load(open(os.path.join(HERE, "head.json"), encoding="utf-8"))
     server = None
     if not url:
-        spec = importlib.util.spec_from_file_location("space_page", os.path.join(ROOT, "space", "test_space_page.py"))
+        spec = importlib.util.spec_from_file_location("test_server", os.path.join(ROOT, "test_server.py"))
         sp = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(sp)
         server = sp.Server(("127.0.0.1", 0), functools.partial(sp.Handler, directory=ROOT))

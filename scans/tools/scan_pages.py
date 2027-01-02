@@ -51,7 +51,7 @@ def head(title, description, stamp):
 
 
 def menu(here):
-    items = [("../", "Home"), ("./", "Scans"), ("live.html", "Live"), ("how.html", "How a scan is made"), ("../space/", "Rooms in 3-D"), ("../record.html", "The record")]
+    items = [("../", "Home"), ("./", "Scans"), ("live.html", "Live"), ("how.html", "How a scan is made"), ("../record.html", "The record")]
     return '<nav aria-label="Scans">\n  ' + "".join(
         f'<a href="{h}"' + (' aria-current="page"' if h == here else "") + f">{t}</a>" for h, t in items) + "\n</nav>\n"
 
@@ -114,7 +114,7 @@ def honest():
     <li>The headset has no lidar: its depth is what it works out from its two tracking cameras.</li>
     <li>Not yet done, and said where it matters: a walk all the way round one object with the headset; the live view from the headset itself (made-up rooms have been sent so far); AR and VR inside the headset from this site; a print.</li>
   </ul>
-  <p>In a headset, AR and VR need a secure address, which 6ense.com does not have yet: the same pages are at <a href="{SECURE_COPY}">{SECURE_COPY.split("//", 1)[1]}</a>, where a scan has an Enter AR or Enter VR button. Part of <a href="../">6ense.com</a> · <a href="../space/">rooms rebuilt from walks</a> · <a href="../record.html">the record as a plain page</a>.</p>
+  <p>In a headset, AR and VR need a secure address, which 6ense.com does not have yet: the same pages are at <a href="{SECURE_COPY}">{SECURE_COPY.split("//", 1)[1]}</a>, where a scan has an Enter AR or Enter VR button. Part of <a href="../">6ense.com</a> · <a href="../record.html">the record as a plain page</a>.</p>
 </footer>
 </body>
 </html>
