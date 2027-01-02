@@ -1,8 +1,10 @@
 """The site's menu, written into the top of every page.
 
 One list (menu.json) and one stylesheet (menu.css) make the same strip on every page: whose site this is, and
-every page of it, in groups. The strip is plain HTML inside each page, so it is there with scripts off and it
-cannot differ from page to page. Links are relative, so a copy of the site served from another address works.
+to its right every page of it, in one line. (An entry of menu.json may still be a group: {"group": name,
+"items": [...]}; since 1 Jan 2027 the list has none.) The strip is plain HTML inside each page, so it is there
+with scripts off and it cannot differ from page to page. Links are relative, so a copy of the site served from
+another address works.
 
     python site_menu.py            write the menu into every page listed in menu.json
     python site_menu.py --check    change nothing; fail if a page lacks the current menu, if a page is not
@@ -89,15 +91,17 @@ def block(menu, page, nl="\n"):
         else:
             rows.append("<li>%s</li>" % link(it))
     b, by = menu["brand"], menu.get("by")             # "by" (a line saying who built the site) is there only if menu.json has it
+    tag = menu.get("tag")                             # so is "tag" (a line of words after the name): the pages stand there now
     by_html = '%s <a href="%s" title="%s">%s</a>' % (esc(by["text"]), esc(href_for(by["href"], root, home)), esc(by["title"]), esc(by["name"])) if by else ""
     lines = [
         START,
         '<div id="site-menu" data-here="%s"%s>' % (esc(here), " data-fixed" if page.get("fixed") else ""),
         '<a class="sm-skip" href="#sm-after">Skip the menu</a>',
         '<input class="sm-switch" id="sm-switch" type="checkbox" aria-label="Show the whole list of pages">',
-        '<div class="sm-top"><a class="sm-brand" href="%s" title="%s"><b>%s</b>%s</a><p class="sm-tag">%s</p>%s'
+        '<div class="sm-top"><a class="sm-brand" href="%s" title="%s"><b>%s</b>%s</a>%s%s'
         '<label class="sm-open" for="sm-switch">Menu</label></div>'
-        % (esc(href_for("", root, home)), esc(b["title"]), esc(b["mark"]), esc(b["name"]), esc(menu["tag"]), '<p class="sm-by">%s</p>' % by_html if by else ""),
+        % (esc(href_for("", root, home)), esc(b["title"]), esc(b["mark"]), esc(b["name"]),
+           '<p class="sm-tag">%s</p>' % esc(tag) if tag else "", '<p class="sm-by">%s</p>' % by_html if by else ""),
         '<nav aria-label="The pages of this site"><ul>',
     ] + rows + [
         "</ul></nav>",

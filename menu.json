@@ -5,7 +5,6 @@
     "name": "Cyborg Collective",
     "title": "The front page: what the Cyborg Collective is, and who is sharing now"
   },
-  "tag": "A window the person opens, not a feed that is taken.",
   "items": [
     {
       "key": "overview",
@@ -26,79 +25,64 @@
       "title": "The people who put their names to their data, and the models that answer from their papers, each made with the person's agreement and never passed off as the person"
     },
     {
-      "group": "Research",
-      "items": [
-        {
-          "key": "record",
-          "label": "The record",
-          "href": "#record",
-          "title": "Every recording behind the site, the poor ones too: when, how long, how good the contact was, and what was measured"
-        }
-      ]
+      "key": "record",
+      "label": "The record",
+      "href": "#record",
+      "title": "Every recording behind the site, the poor ones too: when, how long, how good the contact was, and what was measured"
     },
     {
-      "group": "Live",
-      "items": [
-        {
-          "key": "live",
-          "label": "Sharing now",
-          "href": "#live",
-          "title": "Who is sharing a headband at this moment, each under a pseudonym and only as much as they chose"
-        },
-        {
-          "key": "face",
-          "label": "Pulse by camera",
-          "href": "face/",
-          "title": "Try it yourself, with no headband: your pulse and expression read in your own browser. Nothing is sent anywhere"
-        },
-        {
-          "key": "water",
-          "label": "Water",
-          "href": "water/",
-          "title": "Digital Waters' sensors in Toronto's water: a map of the sites, and what each has measured, day by day"
-        },
-        {
-          "key": "mood",
-          "label": "Room mood",
-          "href": "mood.html",
-          "title": "How the room is doing, as people rate it themselves, counted anonymously from the phones that chose to be counted"
-        }
-      ]
+      "key": "live",
+      "label": "Sharing now",
+      "href": "#live",
+      "title": "Who is sharing a headband at this moment, each under a pseudonym and only as much as they chose"
     },
     {
-      "group": "3-D and sound",
-      "items": [
-        {
-          "key": "head",
-          "label": "A head",
-          "href": "head/",
-          "title": "A head from a real CT scan, shown with the person's agreement, to turn and to open"
-        },
-        {
-          "key": "scans",
-          "label": "Scans",
-          "href": "scans/",
-          "title": "Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer"
-        },
-        {
-          "key": "space",
-          "label": "Rooms",
-          "href": "space/",
-          "title": "Rooms rebuilt from a headset's pictures, to walk through in 3-D"
-        },
-        {
-          "key": "band",
-          "label": "The band",
-          "href": "music/listen.html?relay=1",
-          "title": "Music made from brain waves: the whole instrument, with its desk and its keys"
-        },
-        {
-          "key": "nights",
-          "label": "Nights",
-          "href": "nights/",
-          "title": "Music played by people's brain waves through a night, recorded as it played, with the brain waves themselves"
-        }
-      ]
+      "key": "face",
+      "label": "Pulse by camera",
+      "href": "face/",
+      "title": "Try it yourself, with no headband: your pulse and expression read in your own browser. Nothing is sent anywhere"
+    },
+    {
+      "key": "water",
+      "label": "Water",
+      "href": "water/",
+      "title": "Digital Waters' sensors in Toronto's water: a map of the sites, and what each has measured, day by day"
+    },
+    {
+      "key": "mood",
+      "label": "Room mood",
+      "href": "mood.html",
+      "title": "How the room is doing, as people rate it themselves, counted anonymously from the phones that chose to be counted"
+    },
+    {
+      "key": "head",
+      "label": "A head",
+      "href": "head/",
+      "title": "A head from a real CT scan, shown with the person's agreement, to turn and to open"
+    },
+    {
+      "key": "scans",
+      "label": "Scans",
+      "href": "scans/",
+      "title": "Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer"
+    },
+    {
+      "key": "space",
+      "label": "Rooms",
+      "href": "space/",
+      "title": "Rooms rebuilt from a headset's pictures, to walk through in 3-D"
+    },
+    {
+      "key": "band",
+      "label": "The band",
+      "href": "music/listen.html?relay=1",
+      "title": "Music made from brain waves: the whole instrument, with its desk and its keys"
+    },
+    {
+      "key": "nights",
+      "label": "Nights",
+      "href": "nights/",
+      "title": "Music played by people's brain waves through a night, recorded as it played, with the brain waves themselves"
     }
   ],
   "pages": [

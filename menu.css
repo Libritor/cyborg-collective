@@ -1,7 +1,8 @@
 /* The site's menu: the same strip at the top of every page, written into each page by site_menu.py from
-   menu.json. It carries its own colours and type, and every rule starts from #site-menu, so that no page's
-   stylesheet changes it and it changes no page. It needs no script: on a narrow screen the pages are one line that
-   slides sideways, and "Menu", a plain checkbox, opens the whole list. */
+   menu.json: the site's name, and to its right the pages, in one line. It carries its own colours and type, and
+   every rule starts from #site-menu, so that no page's stylesheet changes it and it changes no page. It needs no
+   script: on a narrow screen the pages are one line under the name that slides sideways, and "Menu", a plain
+   checkbox, opens the whole list. */
 #site-menu {
   --sm-bg: #0b0d12; --sm-ink: #eef0f4; --sm-muted: #a8aebb; --sm-line: #2b303b; --sm-here: #f2c14e;
   box-sizing: border-box; position: relative; z-index: 60; margin: 0; padding: 9px 24px 7px; border: 0;
@@ -19,7 +20,7 @@
   background: var(--sm-ink); color: var(--sm-bg); transform: translateY(-220%); }
 #site-menu .sm-skip:focus { transform: none; z-index: 2; }
 
-/* first line: whose page this is */
+/* at the left: whose page this is */
 #site-menu .sm-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin: 0; padding: 0; }
 #site-menu .sm-brand { font-size: 15px; font-weight: 600; white-space: nowrap; }
 #site-menu .sm-brand b { font-weight: 800; margin-right: 6px; }
@@ -29,7 +30,7 @@
 #site-menu .sm-by a:hover { border-bottom-color: var(--sm-ink); }
 #site-menu[data-here="overview"] .sm-tag { display: none; }       /* the front page says it under its own title */
 
-/* second line: the pages */
+/* the pages. (menu.json has no groups since 1 Jan 2027; the rules for a group stay for a list that has one) */
 #site-menu nav { position: static; display: block; max-width: none; margin: 5px 0 0; padding: 0; border: 0;
   background: none; font-size: 14px; }
 #site-menu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
@@ -44,6 +45,14 @@
 
 /* the switch is for narrow screens only */
 #site-menu .sm-switch, #site-menu .sm-open { display: none; }
+
+/* a screen wider than a phone: one line, the name and to its right the pages. Where they do not all fit in the
+   line they run on under themselves, still to the right of the name. */
+@media (min-width: 701px) {
+  #site-menu { display: flex; align-items: baseline; gap: 0 26px; padding: 6px 24px 5px; }
+  #site-menu .sm-top { flex: 0 0 auto; }
+  #site-menu nav { flex: 1 1 0; min-width: 0; margin: 0; }
+}
 
 @media (max-width: 700px) {
   #site-menu { padding: 8px 0 0; }
@@ -83,11 +92,11 @@
    the view and its panels begin under it. The script in the block measures the strip; with scripts off these
    pages show their plain text instead, and the menu stands in the ordinary way above it. */
 html.sm-fixed #site-menu { position: fixed; top: 0; left: 0; right: 0; }
-/* On those pages height is dear (the words beside the view are meant to fit without scrolling), so the strip is
-   one line: the name and the pages on a wide screen, the name and "Menu" on a narrow one. */
+/* On those pages height is dear (the words beside the view are meant to fit without scrolling), so the one line
+   is a little smaller and closer on a wide screen, and on a narrow one it is the name and "Menu" only. */
 #site-menu[data-fixed] .sm-tag, #site-menu[data-fixed] .sm-by { display: none; }
 @media (min-width: 701px) {
-  #site-menu[data-fixed] { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; padding: 3px 24px 2px; font-size: 13.5px; }
+  #site-menu[data-fixed] { gap: 0 20px; padding: 3px 24px 2px; font-size: 13.5px; }
   #site-menu[data-fixed] .sm-brand { font-size: 14px; }
   #site-menu[data-fixed] nav { margin: 0; font-size: 13.5px; }
   #site-menu[data-fixed] ul { gap: 0 13px; }
