@@ -78,7 +78,8 @@ def file_checks():
     load = re.compile(r"""<(?:script|link|img|iframe|video|audio|source)\b[^>]*?\b(?:src|href)=["']?(https?:)?//[^"'\s>]+""", re.I)
     for rel in pages():
         text = read(rel)
-        outside += ["%s: %s" % (rel, m.group(0)[-80:]) for m in load.finditer(text)]
+        # a page's canonical address (site_menu.py) is a <link> that loads nothing: it says where the page itself stands
+        outside += ["%s: %s" % (rel, m.group(0)[-80:]) for m in load.finditer(text) if not re.match(r'<link rel="canonical" href="https://6ense\.com/', m.group(0))]
         for m in re.finditer(r'<script type="importmap">(.*?)</script>', text, re.S):
             outside += ["%s: importmap %s" % (rel, u) for u in re.findall(r'"(https?://[^"]+)"', m.group(1))]
     for rel in scripts():
@@ -194,8 +195,39 @@ def file_checks():
     pidx = json.loads(read("people/index.json"))["people"]
     slugs = [p["slug"] for p in pidx]
     check(len(slugs) >= 1 and all(os.path.exists(os.path.join(ROOT, "people", s, "index.html")) for s in slugs), "people: everyone in people/index.json has a page", slugs)
-    stray = [d for d in os.listdir(os.path.join(ROOT, "people")) if os.path.isdir(os.path.join(ROOT, "people", d)) and d not in slugs]
+    # the Mersivity team (build_team.py): everyone its team page shows has a page here, with the portrait; a teammate
+    # without a page of the kind above has one that holds the name, the role and the portrait, and claims nothing more
+    team = json.loads(read("people/index.json")).get("team", [])
+    mates = [m for m in team if not m["own_page"]]
+    stray = [d for d in os.listdir(os.path.join(ROOT, "people")) if os.path.isdir(os.path.join(ROOT, "people", d)) and d not in slugs and d not in [m["slug"] for m in mates]]
     check(not stray, "people: there is no page for anyone who is not in the list", stray)
+    check(len(team) >= 10 and {m["slug"] for m in team if m["own_page"]} <= set(slugs) and not {m["slug"] for m in mates} & set(slugs),
+          "team: the list names the team, and says of each whether the page is their own or a teammate's", len(team))
+    check(all(os.path.exists(os.path.join(ROOT, "people", m["slug"], f)) for m in team for f in ("index.html", "swim.jpg", "swim_640.jpg")),
+          "team: everyone on the team has a page and the portrait")
+    for m in mates:
+        text = read("people/%s/index.html" % m["slug"])
+        check(m["name"] in text and html.escape(m["role"]) in text and "https://www.mersivity.com/team.htm" in text and 'src="swim.jpg"' in text,
+              "people/%s: a teammate's page has the name, the role, the portrait and the way to the team page" % m["slug"])
+        check("<script" not in text.lower() and 'class="agreed"' not in text and "passages.json" not in text and "no recordings under this name" in text,
+              "people/%s: a teammate's page brings no script, claims no agreement and no model, and says nothing was recorded" % m["slug"])
+        check(sorted(os.listdir(os.path.join(ROOT, "people", m["slug"]))) == ["index.html", "swim.jpg", "swim_640.jpg"],
+              "people/%s: the folder holds the page and the portrait and nothing else" % m["slug"])
+    home_, list_ = read("index.html"), read("people/index.html")
+    check(all('href="people/%s/"' % m["slug"] in home_ and 'href="%s/"' % m["slug"] in list_ for m in team),
+          "team: the front page and the People page lead to every teammate")
+
+    # search engines: the front page names the site the ways it is written, and every page says where it stands
+    m_ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', home_, re.S)
+    ld = json.loads(m_ld.group(1)) if m_ld else {}
+    check(ld.get("name") == "6ense" and {"Sixth Sense", "6th Sense", "SixthSense", "6thSense", "6ense.com"} <= set(ld.get("alternateName", [])) and ld.get("url") == "https://6ense.com/",
+          "search: the front page gives the site's name and the ways it is written", ld.get("alternateName"))
+    check("6sense" not in home_.lower().replace("6sense.com", ""), "search: the front page does not take 6sense, another company's name")
+    check(re.search(r"<title>6ense\b", home_) and '<link rel="canonical" href="https://6ense.com/"' in home_ and 'property="og:title"' in home_,
+          "search: the front page's title begins with 6ense, and it has its address and what a shared link shows")
+    check("also written 6th Sense" in home_, "search: the other ways of writing 6ense are words a visitor can read, not hidden ones")
+    check("https://6ense.com/people/jett-lu/" in read("sitemap.xml") and "Sitemap: https://6ense.com/sitemap.xml" in read("robots.txt"),
+          "search: the sitemap lists the pages and robots.txt names it")
     claimed = [i for p in pidx for i in p["share_ids"]]
     check(len(claimed) == len(set(claimed)), "people: no share is listed under two people")
     logged = json.loads(read("data/shares.json")).get("shares", [])
@@ -603,7 +635,7 @@ def browser_checks(url, serve):
         pg.context.close()
 
         print("7. a phone: nothing slides sideways")
-        for path in ("", "record.html", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/", "projects/", "projects/sixense/", "projects/eye-as-a-camera/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
+        for path in ("", "record.html", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/", "projects/", "projects/sixense/", "projects/eye-as-a-camera/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"] + json.loads(read("people/index.json")).get("team", [])[2:4]):
             pg, _ = page(width=390, height=844)
             pg.goto(url + path, wait_until="load")
             if path == "":

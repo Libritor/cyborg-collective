@@ -25,7 +25,7 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SCANS = os.path.join(ROOT, "scans")
 MENU = re.compile(r"<!-- site-menu:.*?<!-- /site-menu -->\n?", re.S)
-MENU_LINK = re.compile(r'<link rel="stylesheet" href="[^"]*menu\.css[^"]*" data-site-menu>\n?')
+MENU_LINK = re.compile(r'<link\b[^>]*\bdata-site-menu>\n?')      # the menu's stylesheet and the page's canonical address
 STAMP = re.compile(r'(href="scans\.css\?v=)[0-9a-f]{8}(")')
 
 

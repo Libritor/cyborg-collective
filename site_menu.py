@@ -8,9 +8,15 @@ pages under those have no place marked. The strip is plain HTML inside each page
 with scripts off and it cannot differ from page to page. Links are relative, so a copy of the site served from
 another address works.
 
-    python site_menu.py            write the menu into every page listed in menu.json
+The same list says which pages the site has, so this file also tells search engines where each one stands: a
+canonical address in each page's head (https://6ense.com/..., a folder's index.html being the folder), and beside
+the pages sitemap.xml (every page's address) and robots.txt (which names the sitemap). A page whose content depends
+on what follows the "?" in its address ("no_address" in menu.json) gets no canonical address and is not in the sitemap.
+
+    python site_menu.py            write the menu into every page listed in menu.json, and sitemap.xml and robots.txt
     python site_menu.py --check    change nothing; fail if a page lacks the current menu, if a page is not
-                                   listed, or if the menu points at something that is not there
+                                   listed, if the menu points at something that is not there, or if the sitemap
+                                   is not the list of pages
     python site_menu.py --file PATH --as index.html
                                    write it into a file kept somewhere else (the front page's source), as if it
                                    stood at that place in the site
@@ -30,7 +36,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 START = "<!-- site-menu: written by site_menu.py from menu.json; change those, not these lines -->"
 END = "<!-- /site-menu -->"
 BLOCK = re.compile(r"[ \t]*<!-- site-menu:.*?<!-- /site-menu -->[ \t]*\r?\n?", re.S)
-LINK = re.compile(r"[ \t]*<link\b[^>]*\bdata-site-menu\b[^>]*>[ \t]*\r?\n?")
+LINK = re.compile(r"[ \t]*<link\b[^>]*\bdata-site-menu\b[^>]*>[ \t]*\r?\n?")      # the stylesheet's link and the canonical address
+SITE = "https://6ense.com/"
 BODY = re.compile(r"<body\b[^>]*>[ \t]*\r?\n?")
 SKIP_DIRS = {".git", "node_modules", "vendor", "__pycache__"}
 
@@ -113,13 +120,31 @@ def block(menu, page, nl="\n"):
     return nl.join(lines) + nl
 
 
+def address(path):
+    """Where a page stands on the web: a folder's index.html is the folder itself."""
+    return SITE + (path[:-len("index.html")] if path.endswith("index.html") else path)
+
+
+def sitemap(menu):
+    """sitemap.xml: the address of every page that has one, in the order of menu.json."""
+    rows = ["  <url><loc>%s</loc></url>" % html.escape(address(page["path"])) for page, f in pages(menu)
+            if not page.get("no_address") and os.path.exists(f)]
+    return "\n".join(['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'] + rows + ["</urlset>", ""])
+
+
+ROBOTS = "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % SITE
+
+
 def stamp_text(text, page, menu=None, ver=None):
-    """The page's HTML with the current menu at the top of its body and the stylesheet's link in its head."""
+    """The page's HTML with the current menu at the top of its body, and in its head the stylesheet's link and the
+    page's canonical address."""
     menu = menu or load()
     ver = ver or version()
     nl = "\r\n" if "\r\n" in text else "\n"
     root = "../" * page["path"].count("/")
     link = '<link rel="stylesheet" href="%smenu.css?v=%s" data-site-menu>%s' % (root, ver, nl)
+    if not page.get("no_address"):
+        link = '<link rel="canonical" href="%s" data-site-menu>%s' % (html.escape(address(page["path"])), nl) + link
     text = LINK.sub("", text)
     at = text.lower().find("</head>")
     if at < 0:
@@ -203,6 +228,10 @@ def problems(menu):
     for page, _ in pages(menu):                       # a page may have no place in the menu (no "here"): then none is marked
         if page.get("here") and page["here"] not in keys:
             bad.append("%s: its place in the menu (%r) is not an entry" % (page["path"], page.get("here")))
+    for name, want in (("sitemap.xml", sitemap(menu)), ("robots.txt", ROBOTS)):
+        f = os.path.join(HERE, name)
+        if not os.path.exists(f) or read(f).replace("\r\n", "\n") != want:
+            bad.append("%s: not the list of pages as menu.json has it (run: python site_menu.py)" % name)
     on_home = [leaf["label"] for leaf in leaves(menu) if leaf["href"].startswith("#")]
     if on_home:                                       # since 1 Jan 2027: every entry opens a page of its own
         bad.append("menu: %s only move down the front page; every entry opens a page of its own" % ", ".join(on_home))
@@ -246,6 +275,11 @@ def main():
         if stamp_file(f, page["path"], menu):
             changed += 1
             print("written:", page["path"])
+    for name, want in (("sitemap.xml", sitemap(menu)), ("robots.txt", ROBOTS)):
+        f = os.path.join(HERE, name)
+        if not os.path.exists(f) or read(f).replace("\r\n", "\n") != want:
+            write(f, want)
+            print("written:", name)
     print("menu %s: %d pages, %d changed" % (version(), len(pages(menu)), changed))
 
 

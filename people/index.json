@@ -69,5 +69,67 @@
    "share_ids": []
   }
  ],
- "built": "2026-12-02T16:11:38"
+ "built": "2026-12-02T16:11:38",
+ "team": [
+  {
+   "slug": "alexander-vicol",
+   "name": "Alexander Vicol",
+   "role": "Co-President and Chief Engineer",
+   "own_page": true
+  },
+  {
+   "slug": "michel-herrera-viyella",
+   "name": "Michel Herrera Viyella",
+   "role": "Co-President",
+   "own_page": true
+  },
+  {
+   "slug": "menyelek-dawit-adefris",
+   "name": "Menyelek Dawit Adefris",
+   "role": "VP Science Strategy",
+   "own_page": false
+  },
+  {
+   "slug": "eshaa-chenthuran",
+   "name": "Eshaa Chenthuran",
+   "role": "VP of Outreach",
+   "own_page": false
+  },
+  {
+   "slug": "syed-ali-sher",
+   "name": "Syed Ali Sher",
+   "role": "Deputy Chief Engineer",
+   "own_page": false
+  },
+  {
+   "slug": "oliver-cai",
+   "name": "Oliver Cai",
+   "role": "IEEE UofT Student Branch Rep",
+   "own_page": false
+  },
+  {
+   "slug": "clemen-chan",
+   "name": "Clemen Chan",
+   "role": "UTESCA Representative",
+   "own_page": false
+  },
+  {
+   "slug": "jett-lu",
+   "name": "Jett Lu",
+   "role": "VP of Social Media",
+   "own_page": false
+  },
+  {
+   "slug": "aydin-hosseingholizadeh",
+   "name": "Aydin Hosseingholizadeh",
+   "role": "Lab Advisor",
+   "own_page": false
+  },
+  {
+   "slug": "steve-mann",
+   "name": "Steve Mann",
+   "role": "Faculty Member Advisor",
+   "own_page": true
+  }
+ ]
 }
