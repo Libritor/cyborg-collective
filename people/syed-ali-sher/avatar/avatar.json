@@ -1,0 +1,145 @@
+{
+ "camera": {
+  "distance": 3.0,
+  "lens_mm_35": null,
+  "exposure_s": null
+ },
+ "what": "A photograph raised into relief. Colours: the photograph. Depth: a model's estimate from that one picture, scaled to a face mesh's proportions. Not a scan.",
+ "built": "2027-01-02",
+ "photo": {
+  "file": "Syed_Ali_Sher.jpg",
+  "px": [
+   1600,
+   1067
+  ],
+  "frame": [
+   485,
+   31,
+   608
+  ]
+ },
+ "grid": 512,
+ "height": {
+  "unit": "frame widths",
+  "low": -0.14761,
+  "high": 0.04515,
+  "packed": "red*256+green, 0..65535 from low to high; blue = how much of the person is there"
+ },
+ "face": {
+  "height": 0.303,
+  "eyes_apart": 0.1702,
+  "nose": [
+   0.5092,
+   0.4373,
+   0.0108
+  ],
+  "chin": [
+   0.4832,
+   0.5894,
+   0.0135
+  ],
+  "forehead": [
+   0.5168,
+   0.2883,
+   -0.0417
+  ],
+  "mouth": [
+   [
+    0.4454,
+    0.4981,
+    -0.0052
+   ],
+   [
+    0.5385,
+    0.5118,
+    -0.0076
+   ],
+   [
+    0.4958,
+    0.4989,
+    -0.0007
+   ],
+   [
+    0.4955,
+    0.5004,
+    -0.0007
+   ]
+  ],
+  "eyes": [
+   [
+    0.4177,
+    0.3717,
+    -0.0576
+   ],
+   [
+    0.5869,
+    0.3903,
+    -0.072
+   ]
+  ]
+ },
+ "sites": {
+  "AF8": [
+   0.4293,
+   0.3055,
+   -0.0497
+  ],
+  "AF7": [
+   0.5907,
+   0.3235,
+   -0.0751
+  ],
+  "TP10": [
+   0.3566,
+   0.4113,
+   -0.0967
+  ],
+  "TP9": [
+   0.6169,
+   0.4412,
+   -0.1159
+  ]
+ },
+ "back": {
+  "file": "back.jpg",
+  "mask": "back_mask.png",
+  "dark": [
+   0,
+   5,
+   27
+  ],
+  "edge": [
+   21,
+   42,
+   83
+  ],
+  "px": [
+   1536,
+   1024
+  ],
+  "frame": [
+   465.6,
+   29.76,
+   583.68
+  ]
+ },
+ "models": {
+  "depth": "depth-anything/Depth-Anything-V2-Small-hf",
+  "face": "MediaPipe face landmarker (478 points)",
+  "outline": "the depth map's near part; checked against MediaPipe's selfie segmenter"
+ },
+ "depth_run": {
+  "run": "onnxruntime 1.19.2, the model's ONNX export",
+  "fine_px": 770
+ },
+ "checks": {
+  "face_fit_r2": 0.849,
+  "face_fit_middle_miss": 0.0296,
+  "landmarks_used": 466,
+  "near_far_separation": 3.71,
+  "outline_agrees_with_segmenter": 0.987,
+  "person_share_of_frame": 0.376,
+  "nose_to_ear_over_face_height": 0.418,
+  "chest_kept": 0.35
+ }
+}

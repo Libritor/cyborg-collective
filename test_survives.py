@@ -195,27 +195,15 @@ def file_checks():
     pidx = json.loads(read("people/index.json"))["people"]
     slugs = [p["slug"] for p in pidx]
     check(len(slugs) >= 1 and all(os.path.exists(os.path.join(ROOT, "people", s, "index.html")) for s in slugs), "people: everyone in people/index.json has a page", slugs)
-    # the Mersivity team (build_team.py): everyone its team page shows has a page here, with the portrait; a teammate
-    # without a page of the kind above has one that holds the name, the role and the portrait, and claims nothing more
-    team = json.loads(read("people/index.json")).get("team", [])
-    mates = [m for m in team if not m["own_page"]]
-    stray = [d for d in os.listdir(os.path.join(ROOT, "people")) if os.path.isdir(os.path.join(ROOT, "people", d)) and d not in slugs and d not in [m["slug"] for m in mates]]
+    # nobody has a page who is not in the list, and the front page and the People page lead to everyone in it. (The
+    # Mersivity team's row of portraits is gone since 2 Jan 2027: everyone on it who is here has a page of this kind.)
+    stray = [d for d in os.listdir(os.path.join(ROOT, "people")) if os.path.isdir(os.path.join(ROOT, "people", d)) and d not in slugs]
     check(not stray, "people: there is no page for anyone who is not in the list", stray)
-    check(len(team) >= 3 and {m["slug"] for m in team if m["own_page"]} <= set(slugs) and not {m["slug"] for m in mates} & set(slugs),
-          "team: the list names the team, and says of each whether the page is their own or a teammate's", len(team))
-    check(all(os.path.exists(os.path.join(ROOT, "people", m["slug"], f)) for m in team for f in ("index.html", "swim.jpg", "swim_640.jpg")),
-          "team: everyone on the team has a page and the portrait")
-    for m in mates:
-        text = read("people/%s/index.html" % m["slug"])
-        check(m["name"] in text and html.escape(m["role"]) in text and "https://www.mersivity.com/team.htm" in text and 'src="swim.jpg"' in text,
-              "people/%s: a teammate's page has the name, the role, the portrait and the way to the team page" % m["slug"])
-        check("<script" not in text.lower() and 'class="agreed"' not in text and "passages.json" not in text and "no recordings under this name" in text,
-              "people/%s: a teammate's page brings no script, claims no agreement and no model, and says nothing was recorded" % m["slug"])
-        check(sorted(os.listdir(os.path.join(ROOT, "people", m["slug"]))) == ["index.html", "swim.jpg", "swim_640.jpg"],
-              "people/%s: the folder holds the page and the portrait and nothing else" % m["slug"])
     home_, list_ = read("index.html"), read("people/index.html")
-    check(all('href="people/%s/"' % m["slug"] in home_ and 'href="%s/"' % m["slug"] in list_ for m in team),
-          "team: the front page and the People page lead to every teammate")
+    check(all('href="people/%s/"' % s in home_ and 'href="%s/"' % s in list_ for s in slugs), "people: the front page and the People page lead to everyone in the list", slugs)
+    check("team" not in json.loads(read("people/index.json")) and 'class="doors team"' not in home_ + list_
+          and not [s for s in slugs if os.path.exists(os.path.join(ROOT, "people", s, "swim.jpg"))],
+          "people: the team's row of portraits is not on the site a second time beside the people's own cards")
 
     # search engines: the front page names the site the ways it is written, and every page says where it stands
     m_ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', home_, re.S)
@@ -243,7 +231,10 @@ def file_checks():
         check('href="people/%s/"' % p["slug"] in home, "home: links to the page of %s" % p["name"])
         gone = [n for n in re.findall(r'src="(previews/[^"]+)"', text) if not os.path.exists(os.path.join(ROOT, "people", p["slug"], n))]
         check(not gone, "people/%s: every picture the page shows is in the repository" % p["slug"], gone[:3])
-        leaks = [n for n in others if re.search(r"\b%s\b" % re.escape(n), text)]
+        # (outside the list of papers: a paper's printed line of authors is public and is no share. A co-author of Jett
+        # Lu's is printed "Victor Stanica", and somebody else typed "Victor" when sharing.)
+        shares_side = re.sub(r"<!--reading-->.*?<!--/reading-->", "", text, flags=re.S)
+        leaks = [n for n in others if re.search(r"\b%s\b" % re.escape(n), shares_side)]
         check(not leaks, "people/%s: a name somebody else typed is not on the page" % p["slug"], leaks)
         check("bpm" not in text or "not steady" in text or "steady" in text, "people/%s: a pulse is printed with its rule beside it" % p["slug"])
 
@@ -635,7 +626,7 @@ def browser_checks(url, serve):
         pg.context.close()
 
         print("7. a phone: nothing slides sideways")
-        for path in ("", "record.html", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/", "projects/", "projects/sixense/", "projects/eye-as-a-camera/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"] + json.loads(read("people/index.json")).get("team", [])[2:4]):
+        for path in ("", "record.html", "head/", "face/", "scans/", "scans/how.html", "scans/live.html?relay=off", "trust/anticipation/", "people/", "projects/", "projects/sixense/", "projects/eye-as-a-camera/") + tuple("people/%s/" % q["slug"] for q in json.loads(read("people/index.json"))["people"]):
             pg, _ = page(width=390, height=844)
             pg.goto(url + path, wait_until="load")
             if path == "":

@@ -1,0 +1,145 @@
+{
+ "camera": {
+  "distance": 3.0,
+  "lens_mm_35": null,
+  "exposure_s": null
+ },
+ "what": "A photograph raised into relief. Colours: the photograph. Depth: a model's estimate from that one picture, scaled to a face mesh's proportions. Not a scan.",
+ "built": "2027-01-02",
+ "photo": {
+  "file": "Eshaa_Chenthuran.jpg",
+  "px": [
+   1600,
+   1067
+  ],
+  "frame": [
+   579,
+   81,
+   484
+  ]
+ },
+ "grid": 512,
+ "height": {
+  "unit": "frame widths",
+  "low": -0.10942,
+  "high": 0.06241,
+  "packed": "red*256+green, 0..65535 from low to high; blue = how much of the person is there"
+ },
+ "face": {
+  "height": 0.3028,
+  "eyes_apart": 0.1649,
+  "nose": [
+   0.4986,
+   0.4584,
+   0.0619
+  ],
+  "chin": [
+   0.4914,
+   0.59,
+   0.0076
+  ],
+  "forehead": [
+   0.5054,
+   0.2875,
+   -0.007
+  ],
+  "mouth": [
+   [
+    0.4478,
+    0.5004,
+    0.0252
+   ],
+   [
+    0.5462,
+    0.5043,
+    0.0215
+   ],
+   [
+    0.4973,
+    0.5051,
+    0.0361
+   ],
+   [
+    0.4974,
+    0.5056,
+    0.0361
+   ]
+  ],
+  "eyes": [
+   [
+    0.4185,
+    0.38,
+    -0.0142
+   ],
+   [
+    0.5834,
+    0.385,
+    -0.0159
+   ]
+  ]
+ },
+ "sites": {
+  "AF8": [
+   0.4255,
+   0.3122,
+   -0.0081
+  ],
+  "AF7": [
+   0.5809,
+   0.3192,
+   -0.0066
+  ],
+  "TP10": [
+   0.3798,
+   0.4105,
+   -0.0307
+  ],
+  "TP9": [
+   0.6334,
+   0.4196,
+   -0.053
+  ]
+ },
+ "back": {
+  "file": "back.jpg",
+  "mask": "back_mask.png",
+  "dark": [
+   0,
+   3,
+   13
+  ],
+  "edge": [
+   9,
+   35,
+   42
+  ],
+  "px": [
+   1536,
+   1024
+  ],
+  "frame": [
+   555.84,
+   77.76,
+   464.64
+  ]
+ },
+ "models": {
+  "depth": "depth-anything/Depth-Anything-V2-Small-hf",
+  "face": "MediaPipe face landmarker (478 points)",
+  "outline": "the depth map's near part; checked against MediaPipe's selfie segmenter"
+ },
+ "depth_run": {
+  "run": "onnxruntime 1.19.2, the model's ONNX export",
+  "fine_px": 770
+ },
+ "checks": {
+  "face_fit_r2": 0.803,
+  "face_fit_middle_miss": 0.0255,
+  "landmarks_used": 468,
+  "near_far_separation": 2.68,
+  "outline_agrees_with_segmenter": 0.97,
+  "person_share_of_frame": 0.445,
+  "nose_to_ear_over_face_height": 0.38,
+  "chest_kept": 0.35
+ }
+}

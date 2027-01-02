@@ -573,12 +573,3 @@ nav .music-style, .band-bar .music-style { flex-basis: 100%; }
 .door.proceedings { max-width: 720px; }
 .door .go { color: var(--accent); font-weight: 600; margin-top: 8px; }
 
-/* The Mersivity team (build_team.py, from team.json): the portraits its team page shows, as doors; a teammate's page is the portrait, whole. */
-.doors.team { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.door.teammate img { aspect-ratio: 640 / 427; object-fit: cover; }
-.door.teammate b { font-size: 15px; overflow-wrap: anywhere; }
-@media (max-width: 1000px) { .doors.team { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .doors.team { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
-.swim-portrait { margin: 0 0 12px; }
-.swim-portrait img { display: block; width: 100%; max-width: 1100px; height: auto; border-radius: 12px; background: #0b0e14; }
-.swim-portrait figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
