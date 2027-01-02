@@ -780,7 +780,7 @@ def menu_file_checks():
     check(not with_script, "the menu brings no script to a page, except those that fill the window with a 3-D view", with_script)
 
 
-OWN_LOOK = ("music/listen.html",)      # the band's page keeps its own look; its stylesheet names its colour scheme, so the browser's bars follow it
+OWN_LOOK = ()      # pages with a look of their own. None since 2 Jan 2027: the band's page (music/listen.html) wears the site's look
 
 
 def scroll_bar_checks():
@@ -792,7 +792,12 @@ def scroll_bar_checks():
     bare = [q["path"] for q, _ in sm.pages(sm.load())
             if q["path"] not in OWN_LOOK and "style.css" not in read(q["path"]) and "scrollbar-color" not in read(q["path"])]
     check(not bare, "every page takes the scroll bars' colours from style.css or says them itself", bare)
-    check("color-scheme" in read("music/margoth.css"), "the band's page names its colour scheme, so its scroll bars follow its own look")
+    band, band_css = read("music/listen.html"), read("music/margoth.css")
+    check('href="../style.css"' in band and band.index('href="../style.css"') < band.index("margoth.css"),
+          "the band's page wears the site's look: it takes style.css first, and its own stylesheet adds only what that page has")
+    caps = [v.strip() for v in re.findall(r"[^-]max-width:([^;}]+)", re.sub(r"@media[^{]*|/\*.*?\*/", "", band_css, flags=re.S))]
+    check("--page" not in band_css and all(v.endswith("ch") or v in ("168px", "150px") for v in caps),
+          "the band's page takes the whole width: its stylesheet stops only a line of words (ch) and the small drawings at a width", caps)
 
 
 MENU_LOOK = """() => {
@@ -848,6 +853,11 @@ def menu_checks(url):
             check(ok, "%s: the menu is at the top, every page in it in sight, and no line on who built the site unless menu.json has one" % q["path"], r and {k: r[k] for k in ("top", "bottom", "seen", "links", "by", "spill")})
             place = [label[q["here"]]] if q.get("here") else []      # a page under a part of the front page (a person, the record) has no entry of its own
             check(bool(r) and r["here"] == place, "%s: the menu marks where the visitor is (%s)" % (q["path"], place[0] if place else "no entry: none marked"), r and r["here"])
+            if q["path"] == "music/listen.html":      # the whole width of the window, in the colours of the front page
+                w = pg.evaluate("() => { const r = (s) => Math.round(document.querySelector(s).getBoundingClientRect().width); return { page: document.documentElement.clientWidth, main: r('main'), bar: r('.mg-bar'), desk: r('.mg-stage'), gutter: parseFloat(getComputedStyle(document.querySelector('main')).paddingLeft), ground: getComputedStyle(document.body).backgroundColor, type: getComputedStyle(document.querySelector('h1')).fontFamily }; }")
+                check(w["main"] == w["bar"] == w["page"] and w["desk"] == w["page"] - 2 * w["gutter"] and w["gutter"] <= 24,
+                      "the band's page takes the whole width of the window, with the site's margin at the sides", w)
+                check(w["type"].startswith("system-ui"), "the band's page is set in the site's type", w["type"])
             if q["path"] not in OWN_LOOK:
                 bar = pg.evaluate("() => getComputedStyle(document.documentElement).scrollbarColor")
                 check(bar not in ("auto", "", None), "%s: the scroll bars are in the site's colours" % q["path"], bar)
