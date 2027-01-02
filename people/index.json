@@ -1,21 +1,6 @@
 {
  "people": [
   {
-   "slug": "steve-mann",
-   "name": "Steve Mann",
-   "share_ids": [
-    "1794536286548-f6ada7d9",
-    "1794536811949-f6ada7d9",
-    "1794537221131-f6ada7d9",
-    "1794537256034-f6ada7d9",
-    "1794776510004-f6ada7d9",
-    "1794776540380-f6ada7d9",
-    "1794778697935-f6ada7d9",
-    "1794778714000-f6ada7d9",
-    "1794778739805-f6ada7d9"
-   ]
-  },
-  {
    "slug": "alexander-vicol",
    "name": "Alexander Vicol",
    "share_ids": [
@@ -64,6 +49,21 @@
    ]
   },
   {
+   "slug": "steve-mann",
+   "name": "Steve Mann",
+   "share_ids": [
+    "1794536286548-f6ada7d9",
+    "1794536811949-f6ada7d9",
+    "1794537221131-f6ada7d9",
+    "1794537256034-f6ada7d9",
+    "1794776510004-f6ada7d9",
+    "1794776540380-f6ada7d9",
+    "1794778697935-f6ada7d9",
+    "1794778714000-f6ada7d9",
+    "1794778739805-f6ada7d9"
+   ]
+  },
+  {
    "slug": "michel-herrera-viyella",
    "name": "Michel Alejandro Herrera Viyella",
    "share_ids": []
@@ -75,6 +75,12 @@
    "slug": "alexander-vicol",
    "name": "Alexander Vicol",
    "role": "Co-President and Chief Engineer",
+   "own_page": true
+  },
+  {
+   "slug": "steve-mann",
+   "name": "Steve Mann",
+   "role": "Faculty Member Advisor",
    "own_page": true
   },
   {
@@ -124,12 +130,6 @@
    "name": "Aydin Hosseingholizadeh",
    "role": "Lab Advisor",
    "own_page": false
-  },
-  {
-   "slug": "steve-mann",
-   "name": "Steve Mann",
-   "role": "Faculty Member Advisor",
-   "own_page": true
   }
  ]
 }
