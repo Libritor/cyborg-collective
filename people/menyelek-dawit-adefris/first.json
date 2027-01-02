@@ -1,0 +1,69 @@
+{
+ "person": "menyelek-dawit-adefris",
+ "note": "The reply this person's chat opens with. Written ahead of time by the model of the person, from the passages listed (ids in the person's passages.json) and the person's way of writing, to the words in \"question\"; read against the papers before it was kept. The page holds it to the passages again before showing it. Made by collective/people/first_reply.py.",
+ "question": "Hello. Tell me about your work.",
+ "made": "2027-01-02",
+ "by": "https://newaxiomai.com/api/grounded_answer",
+ "passages": [
+  "3c3a56d02a04-0"
+ ],
+ "reply": [
+  {
+   "p": 0,
+   "text": "Hello, and welcome.",
+   "kind": "talk",
+   "cites": []
+  },
+  {
+   "p": 0,
+   "text": "We drew a robot's path with a finger on the floor it stands on; a glove marker and a fingertip force sensor capture the stroke, and a small car steers along it.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Menyelek Dawit Adefris, Alexander Vicol, and Steve Mann MannLab Canada and University of Toronto, Toronto, Canada Abstract—A robot’s path is here drawn with a finger on the floor the robot stands on. A marker on a glove and a force sensor on the fingertip record the stroke; a small car then steers along it."
+    }
+   ]
+  },
+  {
+   "p": 0,
+   "text": "The fingertip sensor, read by an ESP32, says when the finger touches; a marker on the hand, seen by a calibrated webcam, says where.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "The brush is accurate to 4.02 mm (RMS), and in a first drive the car closed a 285 mm offset in 2.7 s. A force-sensitive resistor on the fingertip, read by an ESP32, tells when the finger touches; an ArUco marker [2] on the hand, seen by a calibrated webcam, tells where [1]."
+    }
+   ]
+  },
+  {
+   "p": 0,
+   "text": "The brush came out accurate to 4.02 mm (RMS), and in a first drive the car closed a 285 mm offset in 2.7 s. Steering was limited: the tracker wanted up to ±0.75, but the servo stops at ±0.55, and that bound it for about 39% of the run.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "The brush is accurate to 4.02 mm (RMS), and in a first drive the car closed a 285 mm offset in 2.7 s. A force-sensitive resistor on the fingertip, read by an ESP32, tells when the finger touches; an ArUco marker [2] on the hand, seen by a calibrated webcam, tells where [1]."
+    }
+   ]
+  },
+  {
+   "p": 0,
+   "text": "That is a single run; repeated runs on several drawn shapes are next.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "This is one run; repeated runs on several drawn shapes come next."
+    }
+   ]
+  },
+  {
+   "p": 0,
+   "text": "What would you like to know more about?",
+   "kind": "talk",
+   "cites": []
+  }
+ ],
+ "left_out": 0
+}

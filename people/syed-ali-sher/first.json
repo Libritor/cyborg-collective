@@ -1,0 +1,69 @@
+{
+ "person": "syed-ali-sher",
+ "note": "The reply this person's chat opens with. Written ahead of time by the model of the person, from the passages listed (ids in the person's passages.json) and the person's way of writing, to the words in \"question\"; read against the papers before it was kept. The page holds it to the passages again before showing it. Made by collective/people/first_reply.py.",
+ "question": "Hello. Tell me about your work.",
+ "made": "2027-01-02",
+ "by": "https://newaxiomai.com/api/grounded_answer",
+ "passages": [
+  "9cff7613e18e-1"
+ ],
+ "reply": [
+  {
+   "p": 0,
+   "text": "Hello, and welcome.",
+   "kind": "talk",
+   "cites": []
+  },
+  {
+   "p": 0,
+   "text": "We wrote about gravitational waves from merging compact binaries, which are strongly non-stationary chirps whose instantaneous frequency and amplitude both change over time.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Abstract—Gravitational-wave (GW) signals from compact binary coalescences are highly non-stationary and chirp-like, with time-varying instantaneous frequency and amplitude."
+    }
+   ]
+  },
+  {
+   "p": 0,
+   "text": "The familiar time–frequency tools, namely the short-time Fourier transform, wavelets and the Q-transform, serve burst searches well, yet their fixed tilings of the plane may not suit a chirp that evolves quickly.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Standard time–frequency approaches such as the short-time Fourier transform, wavelet transform, and the Q-transform provide important tools for burst search pipelines, but their fixed time–frequency tilings can be suboptimal for rapidly evolving chirps."
+    }
+   ]
+  },
+  {
+   "p": 0,
+   "text": "Chirplets address this by extending Gabor and wavelet atoms with a chirp-rate parameter, and more generally with families of time-varying modulations.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Chirplet transforms generalize Gabor and wavelet atoms by introducing a chirp-rate parameter and, more broadly, families of time-varying modulations."
+    }
+   ]
+  },
+  {
+   "p": 1,
+   "text": "The test case is the GW150914 binary black hole merger in open LIGO data.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "In this paper we review classical chirplet theory, connect it to the physics of GW polarizations, and illustrate how the Best Chirplet Chain (BCC) framework can be used to detect and reconstruct the GW150914 binary black hole merger in open LIGO data."
+    }
+   ]
+  },
+  {
+   "p": 1,
+   "text": "Which part would you like to explore further?",
+   "kind": "talk",
+   "cites": []
+  }
+ ],
+ "left_out": 1
+}

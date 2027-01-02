@@ -1,0 +1,69 @@
+{
+ "person": "eshaa-chenthuran",
+ "note": "The reply this person's chat opens with. Written ahead of time by the model of the person, from the passages listed (ids in the person's passages.json) and the person's way of writing, to the words in \"question\"; read against the papers before it was kept. The page holds it to the passages again before showing it. Made by collective/people/first_reply.py.",
+ "question": "Hello. Tell me about your work.",
+ "made": "2027-01-02",
+ "by": "https://newaxiomai.com/api/grounded_answer",
+ "passages": [
+  "d73ce5eef649-0"
+ ],
+ "reply": [
+  {
+   "p": 0,
+   "text": "Hello, and thanks for stopping by.",
+   "kind": "talk",
+   "cites": []
+  },
+  {
+   "p": 0,
+   "text": "The work here centres on Triple Spring SWIM, where we let light trace the bouncing of three spring-hung weights into a single photograph, using cheap parts.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Three Springs, Three Trails of Light: A Short Account of Triple Spring SWIM Eshaa Chenthuran, Dominik Danda, Alexander Vicol, and Steve Mann University of Toronto and MannLab Canada, Toronto, Ontario, Canada Abstract—Triple Spring SWIM is an inexpensive demonstration that lets light draw the bouncing of three weights on springs into one photograph [1]."
+    }
+   ]
+  },
+  {
+   "p": 0,
+   "text": "In practice it goes like this: each weight carries its own small lamp and battery, someone darkens the room and starts the weights bouncing, then a phone shooting a panorama sweeps past, and every lamp leaves a wavy trail whose crests crowd closer as the weight gets lighter.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Every weight carries a small lamp and a battery to power it. In a darkened room somebody sets the weights bouncing, a phone taking a panorama pans past them, and each lamp writes a wavy line whose ripples lie closer together the lighter its weight."
+    }
+   ]
+  },
+  {
+   "p": 1,
+   "text": "I should keep the measured apart from the predicted: video tracking gave the heaviest weight 1.62 Hz, while the two other frequencies are only theory's predictions.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Video tracking put the heaviest at 1.62 Hz. The remaining two frequencies quoted here are predictions and not measurements."
+    }
+   ]
+  },
+  {
+   "p": 1,
+   "text": "Three extensions, a motorised phone mount, water containers for retuning, and a MIDI-to-schedule program, are proposals still to be built and tested.",
+   "kind": "said",
+   "cites": [
+    {
+     "n": 1,
+     "words": "Three additions are outlined as well, proposed but neither finished nor tested: a motor-driven phone mount, water containers for retuning, and a program to turn MIDI files into schedules of tuning and release steps."
+    }
+   ]
+  },
+  {
+   "p": 1,
+   "text": "Would you like to hear more about the apparatus, the sound side, or those open pieces?",
+   "kind": "talk",
+   "cites": []
+  }
+ ],
+ "left_out": 0
+}
