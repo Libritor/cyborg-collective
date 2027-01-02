@@ -637,7 +637,7 @@ export function createUI({ root = document.body, onGrab = null, onWeights = null
   const section = el("section", "mgu");
   section.setAttribute("data-mg-ui", "");
   section.setAttribute("role", "group");
-  section.setAttribute("aria-label", "Mar(G)off chain view");
+  section.setAttribute("aria-label", "MarGoth Chains: the chain view");
 
   // ---------------------------------------------------------------- transport
   const head = el("div", "mgu-head");

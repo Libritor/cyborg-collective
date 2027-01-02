@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cyborg Collective</title>
 <meta name="description" content="A window the person opens, not a feed that is taken: live brain-sensing shared on the person's own terms, and the record of a year of wearable EEG experiments.">
-<link rel="stylesheet" href="style.css?v=1798859061">
+<link rel="stylesheet" href="style.css?v=1798862307">
 <link rel="stylesheet" href="water/water.css?v=4b3cacc2">
 <noscript><style>.needs-js { display: none !important; }</style></noscript>
 <link rel="stylesheet" href="menu.css?v=6f483b4f" data-site-menu>
@@ -24,8 +24,7 @@
 <li><a href="mood.html" title="How the room is doing, as people rate it themselves, counted anonymously from the phones that chose to be counted">Room mood</a></li>
 <li><a href="head/" title="A head from a real CT scan, shown with the person&#x27;s agreement, to turn and to open">A head</a></li>
 <li><a href="scans/" title="Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer">Scans</a></li>
-<li><a href="music/listen.html?relay=1" title="Music made from brain waves: the whole instrument, with its desk and its keys">The band</a></li>
-<li><a href="nights/" title="Music played by people&#x27;s brain waves through a night, recorded as it played, with the brain waves themselves">Nights</a></li>
+<li><a href="nights/" title="Music played by people&#x27;s brain waves through a night, recorded as it played, with the brain waves themselves">Dream Music</a></li>
 </ul></nav>
 </div><span id="sm-after" tabindex="-1"></span>
 <!-- /site-menu -->
@@ -167,7 +166,7 @@
     <li>Scans: each one says whether a headset saw it or whether it is a test of the method, drawn on a computer from a shape that is known so that the result can be measured. What is published of a scan was computed from its pictures (the splat, the solid, renders, print files); the camera pictures themselves are not here. The live Gaussians on <a href="scans/live.html">the live page</a> are placed from depth, not trained. A scan from a phone is a splat trained afterwards from the phone's pictures on a computer, never on the phone or the relay; a head scan shows a face, and is here because the person it belongs to sent it.</li>
     <li>Camera: <a href="face/">the camera page</a> reads the visitor's own camera in the visitor's own browser. No picture and no number from it reaches this site, the relay or anyone else: a rule at the top of that page, kept by the browser, lets it talk to no other site, and its test fails if it tries. Its pulse is an estimate by a published method, shown with its signal quality, left out when that is low, and called steady only when the same rhythm has held for eight seconds; it was checked against films of a face made to pulse at a known rate and against hours of made-up colour with no pulse in it, not against a sensor on a person. Its expression is a rule over the shape of the face: it names expressions, not feelings. It scores nothing about lying or guilt.</li>
     <li>People: a named page exists only for someone who agreed to it, and says what the agreement covers. A live share is on a person's page because that name was typed on the phone that sent it and the keeper of this site accepted it; a lab file because its own name carried the person's first name. The comparison on each page is with the rest of this record, which is one lab's recordings and not a sample of people. A pulse is printed under a name only where the optical reading was steady. The model of the person is kept apart from the measurements: it cannot read them, and nothing it says is counted as data.</li>
-    <li>The relay keeps a stream only when the person switched “keep this share” on; it then holds what was streamed, lists the session under The record, and removes all of it when the person asks from their phone. Published check-ins work the same way. The Collective may also record a night of music on its own computer, only from people who switched on both that and the music; it stays private unless the people in it ask for it to be shown, and then it is on <a href="nights/">Nights</a>, with their brain data only if they asked for that too. Other raw recordings stay with the person who made them.</li>
+    <li>The relay keeps a stream only when the person switched “keep this share” on; it then holds what was streamed, lists the session under The record, and removes all of it when the person asks from their phone. Published check-ins work the same way. The Collective may also record a night of music on its own computer, only from people who switched on both that and the music; it stays private unless the people in it ask for it to be shown, and then it is on <a href="nights/">Dream Music</a>, with their brain data only if they asked for that too. Other raw recordings stay with the person who made them.</li>
     <li>Your screen: while this page is in front, it asks your device to keep its screen on, so that the music does not stop. Nothing else on your device is changed.</li>
     <li>The band's waves: the dots in the brain-wave panel at the top of the page are samples, not decoration, drawn in microvolts against seconds. With nobody live, and while the band is silent, they are one minute of one electrode of the session the day's piece is made from, published exactly as the recording stores it by the person who recorded it (<a href="music/eeg/index.json"><code>music/eeg/</code></a> lists every session this is done for; nothing else of any recording is here). With a live sharer who opened their headband to the music and sends the raw trace, they are that trace as it arrives. Where there are only band powers, the waves show those, and the note under the menu says which of the three you are looking at.</li>
     <li>The chains: under the brain-wave panel, while the music plays, are the two chains the band runs on, drawn for the bar that is sounding from that bar and the numbers it was generated from: the chord walk (which step of which progression, and the generator's own reason for it) and the signal chain (what sets the concentration C, which devices C opens, which voices sound). Nothing in the drawing is decided by the drawing; <a href="music/listen.html?relay=1">the desk</a> shows the same chains with every rule beside them.</li>
@@ -272,7 +271,7 @@
 </script>
 <script type="module">
 // Asked for at run time, so that a band that is missing or broken says so on the page and takes nothing else down with it.
-import("./music/player.js?v=1798613065")
+import("./music/player.js?v=1798862307")
   .then(({ mountPlayer }) => mountPlayer({ button: document.getElementById("listen"), status: document.getElementById("listen-status"),
               mark: document.getElementById("mark-6ense"), note: document.getElementById("listen-note"),
               panel: document.getElementById("swim"), caption: document.getElementById("swim-caption"),

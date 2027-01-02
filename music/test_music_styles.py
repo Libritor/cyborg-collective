@@ -38,6 +38,9 @@ def check(ok, label, detail=""):
     print(("  ok   " if ok else "  FAIL ") + label + (("  [" + str(detail) + "]") if detail != "" else ""))
 
 
+# the link under the options that leads to the page of the chosen style (the front page: the band's own page)
+MORE_JS = "() => { const a = document.querySelector('#music-style .ms-more'); return a ? { shown: !a.hidden && a.getBoundingClientRect().height > 0, href: a.getAttribute('href'), words: a.textContent } : null; }"
+
 RMS_JS = """async () => {
   const target = window.__harmony.output, ctx = target.context;
   const a = ctx.createAnalyser(); a.fftSize = 2048; target.connect(a);
@@ -80,13 +83,15 @@ with sync_playwright() as p:
     ctx, page = page_at(BASE)
     page.wait_for_selector("#music-style .style-option", timeout=30000)
     opts = page.eval_on_selector_all("#music-style .style-option", "els => els.map(e => [e.dataset.engine, e.querySelector('b').textContent])")
-    check(opts == [["harmony", "Muse Harmony"], ["chains", "The Chains of Mar(G)off"]], "Music style offers both, each with its name, Muse Harmony first (on the left)", opts)
+    check(opts == [["harmony", "Muse Harmony"], ["chains", "MarGoth Chains"]], "Music style offers both, each with its name, Muse Harmony first (on the left)", opts)
     check(page.text_content("#music-style .ms-label") == "Music style", "under a visible label")
     check(page.evaluate("document.getElementById('music-style').nextElementSibling.id === 'chains' && document.querySelector('.band-col').contains(document.getElementById('music-style'))"), "in the music's column, right above the panel of the music it picks")
     page.wait_for_function("window.__player && window.__player.playing", timeout=30000)
     check(checked(page, "#music-style") == ["harmony"] and page.evaluate("window.__player.engine") == "harmony",
           "Muse Harmony is chosen by default, for a browser that has never chosen")
     check(page.evaluate("localStorage.getItem('collective.music.engine')") is None, "and nothing is written down until the visitor chooses")
+    more = page.evaluate(MORE_JS)
+    check(bool(more) and not more["shown"], "while Muse Harmony is the choice there is no See more", more)
     time.sleep(3)
     check(page.evaluate("window.__harmony.synth.state.running") and not page.evaluate("document.getElementById('harmony').hidden")
           and page.evaluate("document.getElementById('chains').hidden"), "Muse Harmony plays, with its panel, and the chains panel stays away")
@@ -97,6 +102,10 @@ with sync_playwright() as p:
     page.click("#music-style [data-engine=chains]")
     page.wait_for_function("window.__player.playing && window.__player.engine === 'chains'", timeout=30000)
     check(checked(page, "#music-style") == ["chains"] and not page.evaluate("document.getElementById('chains').hidden"), "picking the chains marks them and brings their panel")
+    more = page.evaluate(MORE_JS)
+    check(bool(more) and more["shown"] and more["href"] == "music/listen.html?relay=1" and more["words"].startswith("See more"),
+          "picked to be heard, MarGoth Chains shows a See more that leads to the band's own page", more)
+    check(page.evaluate("document.querySelector('#site-menu a[href*=\"listen.html\"]') === null"), "and that page is not in the site's menu")
     page.focus("#music-style [data-engine=chains]")
     page.keyboard.press("ArrowRight")
     page.wait_for_function("window.__player.playing && window.__player.engine === 'harmony'", timeout=15000)
@@ -189,7 +198,7 @@ with sync_playwright() as p:
         page.click("#person-style [data-engine=chains]")
         check(checked(page, "#average-style") == ["chains"] and checked(page, "#person-style") == ["chains"], "picking it at the top moves the choice in the section as well")
         page.wait_for_function("window.__average.state.playing && window.__average.state.engine === 'chains'", timeout=15000)
-        page.wait_for_function("document.querySelector('#person-music').textContent.includes('Mar(G)off') && document.querySelector('#person-music').textContent.includes('bpm')", timeout=60000)
+        page.wait_for_function("document.querySelector('#person-music').textContent.includes('MarGoth Chains') && document.querySelector('#person-music').textContent.includes('bpm')", timeout=60000)
         check(True, "picking the chains switches the music")
         tempo = page.evaluate("window.__average.chains && window.__average.chains.bpm")
         check(tempo == sig["chains"] and ("%d bpm" % sig["chains"]) in (page.text_content("#person-music") or ""), "the chains play at the person's tempo, the one the page prints", tempo)

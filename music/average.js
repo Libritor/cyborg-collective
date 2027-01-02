@@ -8,7 +8,7 @@
 //   Muse Harmony: the arrangement in time (harmony.js timeline): the average, then the person's own recordings
 //     one after another, each pulled part of the way back toward the average, then the average again; read against
 //     the whole record, so a band the person has more of than most sits higher in its voice. It goes round again.
-//   The Chains of Mar(G)off: the band's idle piece (idle.js), generated from the average as if it were one session.
+//   MarGoth Chains: the band's idle piece (idle.js), generated from the average as if it were one session.
 // Both carry the person's signature (signature.js): how often their recordings are calm and how often aroused.
 // In Muse Harmony a bell (pulse.js) strikes on every beat, low for a calm recording and high for an aroused one,
 // at a pace that runs from slow (calm) to quick (aroused), and the voices that lead change with it; the chains
@@ -22,7 +22,7 @@
 import { createHarmony } from "./harmonysynth.js?v=1";
 import { presetKey, timeline, defaultArrangement, degrees, DEFAULTS, DEFAULT_VOLUMES } from "./harmony.js?v=1";
 import { createHarmonyPanel } from "./harmonypanel.js?v=1";
-import { createStylePicker, savedStyle, styleName } from "./stylepicker.js?v=1";
+import { createStylePicker, savedStyle, styleName } from "./stylepicker.js?v=2";
 import { createAudible } from "./audible.js";
 import { readTendency, soundOf, pattern, bellNotes, leanWords, chainsPlan, homeBpm, chainsBpm, BELL } from "./signature.js?v=1";
 import { createPulse } from "./pulse.js?v=1";

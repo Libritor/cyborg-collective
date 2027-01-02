@@ -43,7 +43,7 @@ import { createHearts, chainsFromHeart, harmonyFromHeart, heartWords, heartNote 
 import { createHarmonyPanel } from "./harmonypanel.js?v=1";
 import { createChoir, singersFrom, CHOIR } from "./choir.js?v=2";
 // "Music style": the two musics as two labelled options, one choice for the whole site (stylepicker.js)
-import { createStylePicker, savedStyle } from "./stylepicker.js?v=1";
+import { createStylePicker, savedStyle } from "./stylepicker.js?v=2";
 
 /** A stable small hash, so the day's piece is the same for every visitor that day. */
 function hash(text) {
@@ -606,7 +606,10 @@ export async function mountPlayer({ button, status, mark = null, note = null, pa
     if (was || !state.stopped) { audible.open(); ctx.resume().catch(() => {}); start(); }
     else describe();
   }
-  const picker = createStylePicker({ value: state.engine, onChange: switchTo });
+  // "See more": once MarGoth Chains is the chosen style a link to the band's own page stands under the options. It is
+  // the way to that page (asked for on 1 Jan 2027: out of the site's menu, on a "See more" where it is picked to be heard).
+  const picker = createStylePicker({ value: state.engine, onChange: switchTo,
+    more: { key: "chains", href: "music/listen.html?relay=1", text: "See more →", title: "MarGoth Chains: the whole instrument, with its desk and its keys" } });
   if (chains && chains.parentNode) chains.parentNode.insertBefore(picker.el, chains);
   else (status || button).insertAdjacentElement("afterend", picker.el);
 

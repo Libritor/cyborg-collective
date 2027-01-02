@@ -49,14 +49,8 @@
       "title": "Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer"
     },
     {
-      "key": "band",
-      "label": "The band",
-      "href": "music/listen.html?relay=1",
-      "title": "Music made from brain waves: the whole instrument, with its desk and its keys"
-    },
-    {
       "key": "nights",
-      "label": "Nights",
+      "label": "Dream Music",
       "href": "nights/",
       "title": "Music played by people's brain waves through a night, recorded as it played, with the brain waves themselves"
     }
@@ -77,7 +71,7 @@
     {"path": "head/index.html", "here": "head", "fixed": true},
     {"path": "avatar/index.html", "fixed": true},
     {"path": "trust/anticipation/index.html"},
-    {"path": "music/listen.html", "here": "band"},
+    {"path": "music/listen.html"},
     {"path": "water/index.html", "here": "water"},
     {"path": "nights/index.html", "here": "nights"}
   ],

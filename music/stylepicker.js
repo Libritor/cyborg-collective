@@ -5,7 +5,7 @@
 
 export const STYLES = Object.freeze([
   { key: "harmony", name: "Muse Harmony", line: "five voices, one for each brain-wave band, over a drone" },
-  { key: "chains", name: "The Chains of Mar(G)off", line: "a goth band whose chords walk a Markov chain, steered by the headband" },
+  { key: "chains", name: "MarGoth Chains", line: "a goth band whose chords walk a Markov chain, steered by the headband" },
 ]);
 const STORE = "collective.music.engine";
 const known = (key) => STYLES.some((s) => s.key === key);
@@ -32,8 +32,12 @@ export function styleName(key) {
 /**
  * The picker: a radio group of two buttons, each with the style's name and one line about it. onChange(key) is
  * called when the visitor picks the other one (clicking, or the arrow keys as in any radio group).
+ *
+ * more: { key, href, text, title } puts a link under the options that is in sight only while the style `key` is the
+ * chosen one. The front page gives it for the chains ("See more"): the band's own page is reached from there, once
+ * a visitor has picked it to hear it play, and is not in the site's menu.
  */
-export function createStylePicker({ value = "harmony", onChange = null, id = "music-style", label = "Music style", compact = false } = {}) {
+export function createStylePicker({ value = "harmony", onChange = null, id = "music-style", label = "Music style", compact = false, more = null } = {}) {
   const box = document.createElement("div");
   box.className = compact ? "music-style compact" : "music-style";       // compact: the names only, on one line
   box.id = id;
@@ -58,10 +62,21 @@ export function createStylePicker({ value = "harmony", onChange = null, id = "mu
     box.append(b);
     return b;
   });
+  let moreLink = null;
+  if (more && known(more.key) && more.href) {
+    moreLink = document.createElement("a");
+    moreLink.className = "ms-more";
+    moreLink.href = more.href;
+    moreLink.textContent = more.text || "See more";
+    if (more.title) moreLink.title = more.title;
+    moreLink.hidden = true;
+    box.append(moreLink);
+  }
   let current = known(value) ? value : "harmony";
   function set(key) {
     if (!known(key)) return;
     current = key;
+    if (moreLink) moreLink.hidden = key !== more.key;
     for (const b of buttons) {
       const on = b.dataset.engine === key;
       b.setAttribute("aria-checked", on ? "true" : "false");

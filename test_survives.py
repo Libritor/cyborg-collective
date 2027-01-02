@@ -774,6 +774,10 @@ def menu_file_checks():
     check(not bad, "every page carries the current menu, every page is listed in menu.json, and the menu points only at what is there", bad[:4])
     hrefs = [leaf["href"] for leaf in sm.leaves(menu)] + ([menu["by"]["href"]] if menu.get("by") else [])
     check(not any("//" in h or h.startswith("/") for h in hrefs), "the menu's links are all inside the site and relative", hrefs)
+    check(not any("listen.html" in h for h in hrefs) and 'href: "music/listen.html?relay=1"' in read("music/player.js"),
+          "the band's page (MarGoth Chains) is not in the menu: the front page leads to it, on a See more under the music style once it is picked")
+    check("Dream Music" in [leaf["label"] for leaf in sm.leaves(menu)] and "<h1>Dream Music</h1>" in read("nights/index.html"),
+          "the recorded nights are called Dream Music, in the menu and on their page")
     plain = [p["path"] for p, _ in sm.pages(menu) if not p.get("fixed")]
     block = re.compile(r"<!-- site-menu:.*?<!-- /site-menu -->", re.S)
     with_script = [p for p in plain if "<script" in (block.search(read(p)) or [""])[0]]
