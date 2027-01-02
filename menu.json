@@ -13,6 +13,12 @@
       "title": "What the Cyborg Collective is, who is sharing now, and a way into everything else"
     },
     {
+      "key": "scans",
+      "label": "Scans",
+      "href": "scans/",
+      "title": "Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer"
+    },
+    {
       "key": "portfolio",
       "label": "Portfolio",
       "href": "projects/",
@@ -41,12 +47,6 @@
       "label": "A head",
       "href": "head/",
       "title": "A head from a real CT scan, shown with the person's agreement, to turn and to open"
-    },
-    {
-      "key": "scans",
-      "label": "Scans",
-      "href": "scans/",
-      "title": "Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer"
     },
     {
       "key": "nights",

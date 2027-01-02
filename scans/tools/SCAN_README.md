@@ -85,7 +85,9 @@ Two separate things can go to 6ense.com, each only when asked for, because both 
   links to it. Placed, not trained: the trained splat is the one `-Publish` puts up afterwards.
 - **The look.** The four scans pages (list, how a scan is made, viewer, live) are laid out as the home page is:
   full width, a masthead with the words on the left and a dark panel on the right (the chain from headset to
-  print, or the 3-D stage), tiles, cards, and a footer that says how the pages are honest. The home page opens
+  print, or the 3-D stage), tiles, cards, and a footer that says how the pages are honest. The list is laid out
+  differently since 1 Jan 2027: it opens with the scans, one to a row, each picture as large as the row allows,
+  and the numbers, the two doors and the chain are its last section ("How they are made"). The home page opens
   them from its "Scans in 3-D" section. `python scans/test_scans_page.py` compares each page's colours and type
   with the home page's, in light and in dark (83 checks).
 - **The tools themselves** are on the site as plain files, `6ense.com/scans/tools/`, listed with what each is for

@@ -109,6 +109,27 @@ def browser_checks(url, listed, shots):
         check(not outside, "the list asks nothing of another site", outside[:3])
         pg.context.close()
 
+        print("1a. the list opens with the scans, their pictures large; the numbers and the chain stand at its foot")
+        ORDER = """() => { const r = (e) => { const b = e.getBoundingClientRect(); return { top: Math.round(b.top + scrollY), bottom: Math.round(b.bottom + scrollY), wide: Math.round(b.width) }; };
+          const cards = [...document.querySelectorAll('article.scan')], pics = cards.map(c => c.querySelector('.scan-pic img')), box = document.querySelector('.scan-pic');
+          return { window: [document.documentElement.clientWidth, innerHeight], first: r(pics[0]), pics: pics.map(p => r(p).wide), last: r(cards[cards.length - 1]).bottom,
+                   chain: r(document.querySelector('.chain-panel')).top, tiles: r(document.querySelector('.tiles')).top, doors: r(document.querySelector('.doors')).top,
+                   slides: box.scrollWidth - box.clientWidth }; }"""
+        pg, errors, outside = page(js=False, width=1280, height=800)
+        pg.goto(url + "scans/", wait_until="load")
+        o = pg.evaluate(ORDER)
+        check(o["first"]["top"] < o["window"][1] * 0.45 and min(o["pics"]) >= 0.85 * (o["window"][0] - 48),
+              "the first scan's picture begins in the upper half of the first screen, and every picture is nearly as wide as the page", o)
+        check(min(o["chain"], o["tiles"], o["doors"]) > o["last"], "the numbers, the two doors and the chain come after the last scan", o)
+        pg.context.close()
+        pg, errors, outside = page(js=False, width=390, height=844)
+        pg.goto(url + "scans/", wait_until="load")
+        o = pg.evaluate(ORDER)
+        check(o["first"]["wide"] >= 1.8 * (o["window"][0] - 50) and o["slides"] > 0 and pg.evaluate(SIDEWAYS) <= 0,
+              "on a phone a picture is twice the screen's width and is pushed sideways in its own box; the page itself does not slide", o)
+        check(o["chain"] > o["last"] and o["chain"] > o["doors"] > o["tiles"], "and there the chain is the last thing before the foot", o)
+        pg.context.close()
+
         print("1b. the look: the home page's, full width, and reachable from it")
         LOOK = """() => { const b = getComputedStyle(document.body), a = document.querySelector('nav a:not([aria-current])'), h = document.querySelector('header.top h1'), m = document.querySelector('.masthead');
           return { bg: b.backgroundColor, ink: b.color, font: b.fontFamily, size: b.fontSize, nav: a ? getComputedStyle(a).color : null,

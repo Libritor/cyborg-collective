@@ -9,6 +9,9 @@ The pages wear the home page's look: each loads the home page's stylesheet (../s
 adds what only these pages have. They are plain pages with no script (the two with a 3-D stage aside), laid out as
 the home page is: a masthead with the words on the left and a dark panel on the right, tiles, cards, and a footer
 that says how the page is honest.
+
+The list is the exception since 1 Jan 2027: it opens with the scans themselves, each with its picture as large as the
+window allows, and keeps the numbers, the two doors and the chain for the foot of the page ("How they are made").
 """
 import html
 import re
@@ -187,31 +190,23 @@ def list_page(metas, stamp):
     title = "Scans in 3-D"
     desc = ("What a person wearing a headset looks at, rebuilt in 3-D: drawn as Gaussians while they look, trained into a Gaussian splat "
             "minutes later, and for an object made into a solid that can be printed and held.")
-    parts = [head(title, desc, stamp), f"""<div class="masthead">
+    # The scans come first: the title, one line, and then the scans with their pictures. What used to stand at the
+    # top (the numbers, the two doors, the chain) is the last section of the page.
+    parts = [head(title, desc, stamp), f"""<div class="masthead solo">
 <header class="top">
   <p class="crumb"><a href="../">Cyborg Collective</a> · <span class="mark6">6ense™</span></p>
   <h1>{title}</h1>
   <p class="tag">{e(desc)}</p>
-  <p class="about">A headset on the head is a camera that knows where it is. These pages use that and little else: its pictures, its own positions, and the depth it works out from its two tracking cameras (it has no lidar). A laptop does the rest, with tools that are published beside the results, and every result says what it is: seen by a headset, or a test of the method against a shape that is known.</p>
 </header>
-{menu("./")}<div class="side">
-{tiles(metas)}<div class="doors">
-  <a class="card door" href="live.html"><b>Live Gaussian splatting</b><span>What a headset is scanning now, drawn as Gaussians while it scans. When nobody is scanning, the most recent finished scan.</span></a>
-  <a class="card door" href="how.html"><b>How a scan is made</b><span>The chain from headset to print file, what has been checked and what has not, and every tool as a plain file.</span></a>
-</div>
-</div>
-<div class="band-col">
-{chain_figure()}</div>
-</div>
+{menu("./")}</div>
 <main>
-<section id="scans">
-  <h2>The scans</h2>
-  <p class="sub">Each opens in 3-D: an object to turn round, beside the solid made from it; a place to look round from where it was photographed. “Pictures kept back”: a tenth of the pictures are not used for training, and the number says how closely the splat reproduces them (higher is closer).</p>
+<section id="scans" aria-label="The scans">
+  <p class="sub">Each opens in 3-D: an object to turn round, beside the solid made from it; a place to look round from where it was photographed.</p>
 """]
     if not metas:
         parts.append('  <div class="card">No scan is published at the moment.</div>\n')
     else:
-        parts.append('  <div class="grid">\n')
+        parts.append('  <div class="scans-list">\n')
         for m in metas:
             sid = m["id"]
             pics = "".join(f'<img src="runs/{sid}/{e(p["file"])}" alt="{e(p["alt"])}" width="{p["w"]}" height="{p["h"]}">' for p in m["pictures_shown"])
@@ -223,15 +218,32 @@ def list_page(metas, stamp):
             opener = "Look round it in 3-D" if m["mode"] == "view" else "Turn it round in 3-D"
             parts.append(f"""  <article class="card scan" id="{sid}">
     <a class="scan-pic" href="view.html?scan={sid}">{pics}</a>
-    <h3>{e(m["title"])}</h3>
-    <div>{badge}</div>
-    <p class="note">{e(m["note"])}</p>
-    <dl>{rows}</dl>
-    <p class="actions"><a class="btn primary open" href="view.html?scan={sid}">{opener}</a><span class="files">{files}</span></p>
+    <div class="scan-words">
+      <div class="scan-head"><h3>{e(m["title"])}</h3>{badge}<a class="btn primary open" href="view.html?scan={sid}">{opener}</a></div>
+      <p class="note">{e(m["note"])}</p>
+      <dl>{rows}</dl>
+      <p class="files">{files}</p>
+    </div>
   </article>
 """)
         parts.append("  </div>\n")
-    parts.append("</section>\n</main>\n")
+        parts.append('  <p class="sub after">“Pictures kept back”: a tenth of the pictures are not used for training, and the number says how closely the splat reproduces them (higher is closer).</p>\n')
+    parts.append(f"""</section>
+
+<section id="made">
+  <h2>How they are made</h2>
+  <p class="sub">A headset on the head is a camera that knows where it is. These pages use that and little else: its pictures, its own positions, and the depth it works out from its two tracking cameras (it has no lidar). A laptop does the rest, with tools that are published beside the results, and every result says what it is: seen by a headset, or a test of the method against a shape that is known.</p>
+  <div class="made">
+<div class="side">
+{tiles(metas)}<div class="doors">
+  <a class="card door" href="live.html"><b>Live Gaussian splatting</b><span>What a headset is scanning now, drawn as Gaussians while it scans. When nobody is scanning, the most recent finished scan.</span></a>
+  <a class="card door" href="how.html"><b>How a scan is made</b><span>The chain from headset to print file, what has been checked and what has not, and every tool as a plain file.</span></a>
+</div>
+</div>
+{chain_figure()}  </div>
+</section>
+</main>
+""")
     parts.append(honest())
     return "".join(parts)
 

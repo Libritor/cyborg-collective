@@ -109,16 +109,50 @@ nav a[aria-current="page"] { color: var(--ink); border-color: var(--ink); }
 .pc-what { fill: #8b94a1; font-size: 10.5px; }
 .pc-name.gold { fill: #e0b366; } .pc-name.live { fill: #37d67a; }
 
-/* a scan on the list: a card, as a person's card on the home page */
-.scan { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.scan-pic { display: block; margin: -14px -14px 2px; border-radius: 12px 12px 0 0; overflow: hidden; background: #fff; line-height: 0; }
-.scan-pic img { display: block; width: 100%; height: auto; }
-.scan h3 { margin: 0; font-size: 17px; }
+/* The list opens with the scans (since 1 Jan 2027): a title, one line, and the scans, so the top of the list page is
+   one column, with less air over it than a page that has a dark panel beside its words. */
+.masthead.solo { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 16px 24px 0; }
+#scans { margin-top: 12px; }
+#scans > .sub { margin-bottom: 10px; }
+#scans > .sub.after { margin: 12px 0 0; }
+
+/* A scan on the list: one to a row, its picture as large as the row allows (and no larger than it was drawn: 1400 px,
+   in the middle of its white ground), the words under it side by side. On a very wide window the words stand beside
+   the picture instead. On a phone the picture is twice the screen's width and is pushed sideways, so each of its
+   views stays large enough to see. */
+.scans-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.scan { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; overflow: hidden; min-width: 0; }
+.scan-pic { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; line-height: 0; }
+.scan-pic img { display: block; width: 100%; max-width: 1400px; height: auto; }
+.scan-words { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; min-width: 0; padding: 12px 14px 14px; border-top: 1px solid var(--line); }
+.scan-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.scan-head .open { margin-left: auto; }
+.scan h3 { margin: 0; font-size: 19px; }
 .scan .note { margin: 0; font-size: 14px; }
 .scan dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 14px; margin: 0; font-size: 13px; }
 .scan dt { color: var(--muted); } .scan dd { margin: 0; }
-.scan .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: auto 0 0; padding-top: 6px; font-size: 13px; }
-.scan .files { color: var(--muted); }
+.scan .files { margin: 0; font-size: 13px; color: var(--muted); }
+@media (min-width: 901px) {
+  .scan-words { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); column-gap: 28px; }
+  .scan-head, .scan .files { grid-column: 1 / -1; }
+}
+@media (min-width: 1700px) {
+  .scan { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
+  .scan-words { grid-template-columns: minmax(0, 1fr); padding: 16px 18px; border-top: 0; border-left: 1px solid var(--line); }
+  .scan-head .open { margin-left: 0; }
+}
+@media (max-width: 700px) {
+  .scan-pic { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .scan-pic img { width: 200%; max-width: none; }
+  .scan-head .open { margin-left: 0; }
+}
+
+/* under the scans, "How they are made": the numbers and the two doors at the left, the chain at the right; in one
+   column, the chain last, where the window is narrow */
+.made { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px 28px; align-items: start; margin: 10px 0 0; }
+.made > .side { min-width: 0; }
+.made > .side .tiles { margin: 0; }
+@media (max-width: 900px) { .made { grid-template-columns: minmax(0, 1fr); } }
 .badge.seen { color: var(--good); } .badge.test { color: var(--ok); }
 .badge.first { margin-left: 0; }
 

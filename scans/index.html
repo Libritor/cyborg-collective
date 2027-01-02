@@ -11,7 +11,7 @@
 <meta property="og:image" content="http://6ense.com/scans/cover.jpg">
 <!-- Written by scan_publish.py (scan_pages.py). No script on this page. -->
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="scans.css?v=53740d06">
+<link rel="stylesheet" href="scans.css?v=135a25ce">
 <link rel="stylesheet" href="../menu.css?v=6f483b4f" data-site-menu>
 </head>
 <body>
@@ -22,26 +22,74 @@
 <div class="sm-top"><a class="sm-brand" href="../" title="The front page: what the Cyborg Collective is, and who is sharing now"><b>6ense™</b>Cyborg Collective</a><label class="sm-open" for="sm-switch">Menu</label></div>
 <nav aria-label="The pages of this site"><ul>
 <li><a href="../" title="What the Cyborg Collective is, who is sharing now, and a way into everything else">Overview</a></li>
+<li><a href="../scans/" title="Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer" aria-current="page">Scans</a></li>
 <li><a href="../projects/" title="The papers and projects of Alexander Vicol, who built this site, as cards that each open the project&#x27;s own page: what happens to a person, in brain and body, when the sensing and the computing are worn">Portfolio</a></li>
 <li><a href="../face/" title="Try it yourself, with no headband: your pulse and expression read in your own browser. Nothing is sent anywhere">Pulse by camera</a></li>
 <li><a href="../water/" title="Digital Waters&#x27; sensors in Toronto&#x27;s water: a map of the sites, and what each has measured, day by day">Water</a></li>
 <li><a href="../mood.html" title="How the room is doing, as people rate it themselves, counted anonymously from the phones that chose to be counted">Room mood</a></li>
 <li><a href="../head/" title="A head from a real CT scan, shown with the person&#x27;s agreement, to turn and to open">A head</a></li>
-<li><a href="../scans/" title="Things and places scanned with a headset, to turn round in 3-D, with the solids made from them for a 3-D printer" aria-current="page">Scans</a></li>
 <li><a href="../nights/" title="Music played by people&#x27;s brain waves through a night, recorded as it played, with the brain waves themselves">Dream Music</a></li>
 </ul></nav>
 </div><span id="sm-after" tabindex="-1"></span>
 <!-- /site-menu -->
-<div class="masthead">
+<div class="masthead solo">
 <header class="top">
   <p class="crumb"><a href="../">Cyborg Collective</a> · <span class="mark6">6ense™</span></p>
   <h1>Scans in 3-D</h1>
   <p class="tag">What a person wearing a headset looks at, rebuilt in 3-D: drawn as Gaussians while they look, trained into a Gaussian splat minutes later, and for an object made into a solid that can be printed and held.</p>
-  <p class="about">A headset on the head is a camera that knows where it is. These pages use that and little else: its pictures, its own positions, and the depth it works out from its two tracking cameras (it has no lidar). A laptop does the rest, with tools that are published beside the results, and every result says what it is: seen by a headset, or a test of the method against a shape that is known.</p>
 </header>
 <nav aria-label="Scans">
   <a href="../">Home</a><a href="./" aria-current="page">Scans</a><a href="live.html">Live</a><a href="how.html">How a scan is made</a><a href="../record.html">The record</a>
 </nav>
+</div>
+<main>
+<section id="scans" aria-label="The scans">
+  <p class="sub">Each opens in 3-D: an object to turn round, beside the solid made from it; a place to look round from where it was photographed.</p>
+  <div class="scans-list">
+  <article class="card scan" id="nessie-test">
+    <a class="scan-pic" href="view.html?scan=nessie-test"><img src="runs/nessie-test/picture.jpg" alt="The splat (top row) and the solid made from it (bottom row), from six sides" width="1400" height="467"></a>
+    <div class="scan-words">
+      <div class="scan-head"><h3>Nessie, a Plesiosaurus (a test of the method)</h3><span class="badge test first">a test of the method</span><a class="btn primary open" href="view.html?scan=nessie-test">Turn it round in 3-D</a></div>
+      <p class="note">Not a headset scan. A Plesiosaurus (a sea reptile of the dinosaurs&#x27; time, not a dinosaur; the Loch Ness monster is usually drawn as one) was sculpted on the computer and drawn from 111 viewpoints all round it, 61 cm away, with the Quest 3S camera&#x27;s geometry and with noise added to the depth, and those pictures went through the same steps as a real scan. Because the true shape is known, the solid can be measured against it: half of its surface lies within 0.45 mm of the true one.</p>
+      <dl><dt>Real size</dt><dd>18.1 × 15.3 × 12.6 cm high</dd><dt>Pictures</dt><dd>111</dd><dt>Splat</dt><dd>473,962 Gaussians, 8,000 steps; 3,797 are the object</dd><dt>Pictures kept back</dt><dd>reproduced at 37.87 dB</dd><dt>From the true shape</dt><dd>0.45 mm for half the surface, 1.79 mm for 95 %</dd><dt>Print</dt><dd>120 × 102 × 84 mm; 1h 24m 8s, 24.90 g PLA</dd></dl>
+      <p class="files"><a href="runs/nessie-test/object.spz" download>the splat (.spz)</a> 63 kB · <a href="runs/nessie-test/object_print.stl" download>STL to print (120 mm)</a> 4.2 MB · <a href="runs/nessie-test/object_h2c.3mf" download>sliced for a Bambu H2C (.3mf)</a> 4.8 MB</p>
+    </div>
+  </article>
+  <article class="card scan" id="kentrosaurus-test">
+    <a class="scan-pic" href="view.html?scan=kentrosaurus-test"><img src="runs/kentrosaurus-test/picture.jpg" alt="The splat (top row) and the solid made from it (bottom row), from six sides" width="1400" height="467"></a>
+    <div class="scan-words">
+      <div class="scan-head"><h3>Kentrosaurus (a test of the method)</h3><span class="badge test first">a test of the method</span><a class="btn primary open" href="view.html?scan=kentrosaurus-test">Turn it round in 3-D</a></div>
+      <p class="note">Not a headset scan. A Kentrosaurus, Stegosaurus&#x27;s smaller and spikier cousin, was sculpted on the computer and drawn from 111 viewpoints all round it, 62 cm away, with the Quest 3S camera&#x27;s geometry and with noise added to the depth, and those pictures went through the same steps as a real scan. Because the true shape is known, the solid can be measured against it: half of its surface lies within 0.46 mm of the true one, and its overall size comes out 2 % small.</p>
+      <dl><dt>Real size</dt><dd>18.5 × 13.6 × 10.5 cm high</dd><dt>Pictures</dt><dd>111</dd><dt>Splat</dt><dd>430,854 Gaussians, 8,000 steps; 5,876 are the object</dd><dt>Pictures kept back</dt><dd>reproduced at 37.91 dB</dd><dt>From the true shape</dt><dd>0.46 mm for half the surface, 1.87 mm for 95 %</dd><dt>Print</dt><dd>120 × 88 × 68 mm; 1h 39m 6s, 33.13 g PLA</dd></dl>
+      <p class="files"><a href="runs/kentrosaurus-test/object.spz" download>the splat (.spz)</a> 100 kB · <a href="runs/kentrosaurus-test/object_print.stl" download>STL to print (120 mm)</a> 5.8 MB · <a href="runs/kentrosaurus-test/object_h2c.3mf" download>sliced for a Bambu H2C (.3mf)</a> 6.9 MB</p>
+    </div>
+  </article>
+  <article class="card scan" id="trex-test">
+    <a class="scan-pic" href="view.html?scan=trex-test"><img src="runs/trex-test/picture.jpg" alt="The splat (top row) and the solid made from it (bottom row), from six sides" width="1400" height="467"></a>
+    <div class="scan-words">
+      <div class="scan-head"><h3>T. rex (a test of the method)</h3><span class="badge test first">a test of the method</span><a class="btn primary open" href="view.html?scan=trex-test">Turn it round in 3-D</a></div>
+      <p class="note">Not a headset scan. A T. rex model made for the Dino Print game was drawn on the computer from 111 viewpoints all round it, 61 cm away, with the Quest 3S camera&#x27;s geometry and with noise added to the depth, and those pictures went through the same steps as a real scan. Because the true shape is known, the solid can be measured against it: half of its surface lies within 0.47 mm of the true one.</p>
+      <dl><dt>Real size</dt><dd>18.2 × 13.0 × 11.3 cm high</dd><dt>Pictures</dt><dd>111</dd><dt>Splat</dt><dd>439,587 Gaussians, 8,000 steps; 5,491 are the object</dd><dt>Pictures kept back</dt><dd>reproduced at 37.71 dB</dd><dt>From the true shape</dt><dd>0.47 mm for half the surface, 1.57 mm for 95 %</dd><dt>Print</dt><dd>120 × 86 × 75 mm; 1h 33m 49s, 30.44 g PLA</dd></dl>
+      <p class="files"><a href="runs/trex-test/object.spz" download>the splat (.spz)</a> 97 kB · <a href="runs/trex-test/object_print.stl" download>STL to print (120 mm)</a> 4.7 MB · <a href="runs/trex-test/object_h2c.3mf" download>sliced for a Bambu H2C (.3mf)</a> 6.2 MB</p>
+    </div>
+  </article>
+  <article class="card scan" id="triceratops-test">
+    <a class="scan-pic" href="view.html?scan=triceratops-test"><img src="runs/triceratops-test/picture.jpg" alt="The splat (top row) and the solid made from it (bottom row), from six sides" width="1400" height="467"></a>
+    <div class="scan-words">
+      <div class="scan-head"><h3>Triceratops (a test of the method)</h3><span class="badge test first">a test of the method</span><a class="btn primary open" href="view.html?scan=triceratops-test">Turn it round in 3-D</a></div>
+      <p class="note">Not a headset scan. A Triceratops model made for the Dino Print game was drawn on the computer from 111 viewpoints all round it, 39 cm away, with the Quest 3S camera&#x27;s geometry and with noise added to the depth, and those pictures went through the same steps as a real scan. Because the true shape is known, the solid can be measured against it: half of its surface lies within 0.37 mm of the true one.</p>
+      <dl><dt>Real size</dt><dd>6.1 × 13.2 × 7.1 cm high</dd><dt>Pictures</dt><dd>111</dd><dt>Splat</dt><dd>293,371 Gaussians, 6,000 steps; 5,606 are the object</dd><dt>Pictures kept back</dt><dd>reproduced at 39.64 dB</dd><dt>From the true shape</dt><dd>0.37 mm for half the surface, 1.68 mm for 95 %</dd><dt>Print</dt><dd>56 × 120 × 65 mm</dd></dl>
+      <p class="files"><a href="runs/triceratops-test/object.spz" download>the splat (.spz)</a> 92 kB · <a href="runs/triceratops-test/object_print.stl" download>STL to print (120 mm)</a> 4.7 MB</p>
+    </div>
+  </article>
+  </div>
+  <p class="sub after">“Pictures kept back”: a tenth of the pictures are not used for training, and the number says how closely the splat reproduces them (higher is closer).</p>
+</section>
+
+<section id="made">
+  <h2>How they are made</h2>
+  <p class="sub">A headset on the head is a camera that knows where it is. These pages use that and little else: its pictures, its own positions, and the depth it works out from its two tracking cameras (it has no lidar). A laptop does the rest, with tools that are published beside the results, and every result says what it is: seen by a headset, or a test of the method against a shape that is known.</p>
+  <div class="made">
 <div class="side">
 <div class="tiles">
   <div class="tile"><b>4</b><span>scans here</span></div>
@@ -56,7 +104,6 @@
   <a class="card door" href="how.html"><b>How a scan is made</b><span>The chain from headset to print file, what has been checked and what has not, and every tool as a plain file.</span></a>
 </div>
 </div>
-<div class="band-col">
 <figure class="dark-panel chain-panel">
 <figcaption><b>6ense™</b> the chain · from what a headset sees to something that can be held</figcaption>
 <p class="how">Blue is what a laptop makes after the scan; <span style="color:#37d67a">green</span> goes out while the headset is still scanning; <span class="gold">gold</span> is this site.</p>
@@ -97,45 +144,6 @@
 <text class="pc-what" x="640" y="272">live · scans</text>
 </svg></div>
 </figure>
-</div>
-</div>
-<main>
-<section id="scans">
-  <h2>The scans</h2>
-  <p class="sub">Each opens in 3-D: an object to turn round, beside the solid made from it; a place to look round from where it was photographed. “Pictures kept back”: a tenth of the pictures are not used for training, and the number says how closely the splat reproduces them (higher is closer).</p>
-  <div class="grid">
-  <article class="card scan" id="nessie-test">
-    <a class="scan-pic" href="view.html?scan=nessie-test"><img src="runs/nessie-test/picture.jpg" alt="The splat (top row) and the solid made from it (bottom row), from six sides" width="1400" height="467"></a>
-    <h3>Nessie, a Plesiosaurus (a test of the method)</h3>
-    <div><span class="badge test first">a test of the method</span></div>
-    <p class="note">Not a headset scan. A Plesiosaurus (a sea reptile of the dinosaurs&#x27; time, not a dinosaur; the Loch Ness monster is usually drawn as one) was sculpted on the computer and drawn from 111 viewpoints all round it, 61 cm away, with the Quest 3S camera&#x27;s geometry and with noise added to the depth, and those pictures went through the same steps as a real scan. Because the true shape is known, the solid can be measured against it: half of its surface lies within 0.45 mm of the true one.</p>
-    <dl><dt>Real size</dt><dd>18.1 × 15.3 × 12.6 cm high</dd><dt>Pictures</dt><dd>111</dd><dt>Splat</dt><dd>473,962 Gaussians, 8,000 steps; 3,797 are the object</dd><dt>Pictures kept back</dt><dd>reproduced at 37.87 dB</dd><dt>From the true shape</dt><dd>0.45 mm for half the surface, 1.79 mm for 95 %</dd><dt>Print</dt><dd>120 × 102 × 84 mm; 1h 24m 8s, 24.90 g PLA</dd></dl>
-    <p class="actions"><a class="btn primary open" href="view.html?scan=nessie-test">Turn it round in 3-D</a><span class="files"><a href="runs/nessie-test/object.spz" download>the splat (.spz)</a> 63 kB · <a href="runs/nessie-test/object_print.stl" download>STL to print (120 mm)</a> 4.2 MB · <a href="runs/nessie-test/object_h2c.3mf" download>sliced for a Bambu H2C (.3mf)</a> 4.8 MB</span></p>
-  </article>
-  <article class="card scan" id="kentrosaurus-test">
-    <a class="scan-pic" href="view.html?scan=kentrosaurus-test"><img src="runs/kentrosaurus-test/picture.jpg" alt="The splat (top row) and the solid made from it (bottom row), from six sides" width="1400" height="467"></a>
-    <h3>Kentrosaurus (a test of the method)</h3>
-    <div><span class="badge test first">a test of the method</span></div>
-    <p class="note">Not a headset scan. A Kentrosaurus, Stegosaurus&#x27;s smaller and spikier cousin, was sculpted on the computer and drawn from 111 viewpoints all round it, 62 cm away, with the Quest 3S camera&#x27;s geometry and with noise added to the depth, and those pictures went through the same steps as a real scan. Because the true shape is known, the solid can be measured against it: half of its surface lies within 0.46 mm of the true one, and its overall size comes out 2 % small.</p>
-    <dl><dt>Real size</dt><dd>18.5 × 13.6 × 10.5 cm high</dd><dt>Pictures</dt><dd>111</dd><dt>Splat</dt><dd>430,854 Gaussians, 8,000 steps; 5,876 are the object</dd><dt>Pictures kept back</dt><dd>reproduced at 37.91 dB</dd><dt>From the true shape</dt><dd>0.46 mm for half the surface, 1.87 mm for 95 %</dd><dt>Print</dt><dd>120 × 88 × 68 mm; 1h 39m 6s, 33.13 g PLA</dd></dl>
-    <p class="actions"><a class="btn primary open" href="view.html?scan=kentrosaurus-test">Turn it round in 3-D</a><span class="files"><a href="runs/kentrosaurus-test/object.spz" download>the splat (.spz)</a> 100 kB · <a href="runs/kentrosaurus-test/object_print.stl" download>STL to print (120 mm)</a> 5.8 MB · <a href="runs/kentrosaurus-test/object_h2c.3mf" download>sliced for a Bambu H2C (.3mf)</a> 6.9 MB</span></p>
-  </article>
-  <article class="card scan" id="trex-test">
-    <a class="scan-pic" href="view.html?scan=trex-test"><img src="runs/trex-test/picture.jpg" alt="The splat (top row) and the solid made from it (bottom row), from six sides" width="1400" height="467"></a>
-    <h3>T. rex (a test of the method)</h3>
-    <div><span class="badge test first">a test of the method</span></div>
-    <p class="note">Not a headset scan. A T. rex model made for the Dino Print game was drawn on the computer from 111 viewpoints all round it, 61 cm away, with the Quest 3S camera&#x27;s geometry and with noise added to the depth, and those pictures went through the same steps as a real scan. Because the true shape is known, the solid can be measured against it: half of its surface lies within 0.47 mm of the true one.</p>
-    <dl><dt>Real size</dt><dd>18.2 × 13.0 × 11.3 cm high</dd><dt>Pictures</dt><dd>111</dd><dt>Splat</dt><dd>439,587 Gaussians, 8,000 steps; 5,491 are the object</dd><dt>Pictures kept back</dt><dd>reproduced at 37.71 dB</dd><dt>From the true shape</dt><dd>0.47 mm for half the surface, 1.57 mm for 95 %</dd><dt>Print</dt><dd>120 × 86 × 75 mm; 1h 33m 49s, 30.44 g PLA</dd></dl>
-    <p class="actions"><a class="btn primary open" href="view.html?scan=trex-test">Turn it round in 3-D</a><span class="files"><a href="runs/trex-test/object.spz" download>the splat (.spz)</a> 97 kB · <a href="runs/trex-test/object_print.stl" download>STL to print (120 mm)</a> 4.7 MB · <a href="runs/trex-test/object_h2c.3mf" download>sliced for a Bambu H2C (.3mf)</a> 6.2 MB</span></p>
-  </article>
-  <article class="card scan" id="triceratops-test">
-    <a class="scan-pic" href="view.html?scan=triceratops-test"><img src="runs/triceratops-test/picture.jpg" alt="The splat (top row) and the solid made from it (bottom row), from six sides" width="1400" height="467"></a>
-    <h3>Triceratops (a test of the method)</h3>
-    <div><span class="badge test first">a test of the method</span></div>
-    <p class="note">Not a headset scan. A Triceratops model made for the Dino Print game was drawn on the computer from 111 viewpoints all round it, 39 cm away, with the Quest 3S camera&#x27;s geometry and with noise added to the depth, and those pictures went through the same steps as a real scan. Because the true shape is known, the solid can be measured against it: half of its surface lies within 0.37 mm of the true one.</p>
-    <dl><dt>Real size</dt><dd>6.1 × 13.2 × 7.1 cm high</dd><dt>Pictures</dt><dd>111</dd><dt>Splat</dt><dd>293,371 Gaussians, 6,000 steps; 5,606 are the object</dd><dt>Pictures kept back</dt><dd>reproduced at 39.64 dB</dd><dt>From the true shape</dt><dd>0.37 mm for half the surface, 1.68 mm for 95 %</dd><dt>Print</dt><dd>56 × 120 × 65 mm</dd></dl>
-    <p class="actions"><a class="btn primary open" href="view.html?scan=triceratops-test">Turn it round in 3-D</a><span class="files"><a href="runs/triceratops-test/object.spz" download>the splat (.spz)</a> 92 kB · <a href="runs/triceratops-test/object_print.stl" download>STL to print (120 mm)</a> 4.7 MB</span></p>
-  </article>
   </div>
 </section>
 </main>

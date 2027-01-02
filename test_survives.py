@@ -778,6 +778,11 @@ def menu_file_checks():
           "the band's page (MarGoth Chains) is not in the menu: the front page leads to it, on a See more under the music style once it is picked")
     check("Dream Music" in [leaf["label"] for leaf in sm.leaves(menu)] and "<h1>Dream Music</h1>" in read("nights/index.html"),
           "the recorded nights are called Dream Music, in the menu and on their page")
+    labels = [leaf["label"] for leaf in sm.leaves(menu)]
+    check(labels[:3] == ["Overview", "Scans", "Portfolio"], "the scans stand right before the portfolio in the menu", labels)
+    scans = read("scans/index.html")
+    check(scans.index('class="card scan"') < scans.index('class="tiles"') < scans.index("chain-panel"),
+          "the Scans page opens with the scans; its numbers and the chain come after them")
     plain = [p["path"] for p, _ in sm.pages(menu) if not p.get("fixed")]
     block = re.compile(r"<!-- site-menu:.*?<!-- /site-menu -->", re.S)
     with_script = [p for p in plain if "<script" in (block.search(read(p)) or [""])[0]]
